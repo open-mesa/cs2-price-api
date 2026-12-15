@@ -1,0 +1,62 @@
+# 介绍
+
+> https://cs2.sh/zh-cn/docs/introduction
+
+cs2.sh 是 Counter-Strike 2 饰品的价格 API：来自每个主要市场的价格、实时挂单、成交和订单簿，历史数据最早可追溯至 2013 年。
+
+cs2.sh 是面向 Counter-Strike 2 饰品市场的价格 API。它提供 Youpin、BUFF、CSFloat、Steam、Skinport 和 C5Game 上的价格、实时挂单、价格历史和成交历史。
+
+## 为什么选择 cs2.sh
+
+- Youpin、BUFF、CSFloat、Steam、Skinport 和 C5Game 上的买/卖价（bid/ask），每 5 分钟更新一次
+- Youpin、CSFloat 和 Steam 上实时的挂单、求购订单、卖家店铺和搜索
+- 高频与长期价格历史
+- 成交价与成交量历史
+- Doppler、Gamma Doppler 和 Case Hardened 变体单独定价
+- 单笔成交，附带每件饰品的磨损、图案模板和印花
+- 按磨损区间划分的 BUFF 价格、饰品流动性，以及涵盖每一件 CS2 饰品的 schema
+- 每个套餐都不限请求量
+
+cs2.sh 的目标是提供最好的价格数据，并让它易于用来构建，因为它往往是网站、自动化交易系统、机器人或应用中不可或缺的一部分。我们承担持续、高频数据采集带来的所有麻烦（我们已累计 300 亿+ 事件，并且还在增加），让你可以专注于构建对你真正重要的东西。
+
+简而言之，cs2.sh 是用心打造、注重质量的产品。如果你也看重这一点，你大概会喜欢这个 API :)。
+
+## 你能得到什么
+
+| 板块 | 数据 |
+| --- | --- |
+| [价格](prices-overview.md) | 六个市场上每件饰品的买/卖价，约每 5 分钟更新一次。5m 至 1d 间隔的价格历史、3 年以上的小时级和日级历史，以及按磨损和渐变划分的 BUFF 价格。 |
+| [实时](live-overview.md) | Youpin、CSFloat 和 Steam 的实时挂单，带磨损、图案模板和印花，以及市场搜索、求购订单、卖家店铺、拍卖和租赁。 |
+| 成交 | 带磨损和印花的 [CSFloat 单笔成交](individual-sales.md)，以及 Youpin、BUFF、CSFloat 和 Steam 的[成交价与成交量历史](sale-history.md)，最早可追溯至 2013 年。 |
+| 订单簿 | [CSFloat 求购订单](csfloat-orderbook-latest.md)和完整深度的 [Steam 买卖订单簿](steam-orderbook-latest.md)，两者都有历史数据。 |
+
+按市场划分：
+
+| 市场 | 价格 | 实时 | 成交 | 订单簿 |
+| --- | --- | --- | --- | --- |
+| Youpin | 有 | 有 | 成交历史 | - |
+| BUFF | 有，另按磨损和渐变划分 | - | 成交历史 | - |
+| CSFloat | 有 | 有 | 单笔成交和成交历史 | 求购订单 |
+| Steam | 有 | 有 | 成交历史 | 买卖订单簿 |
+| Skinport | 有 | - | - | - |
+| C5Game | 有 | - | - | - |
+
+## 立即试用
+
+如果你想试用 API，可以在注册后到你的[仪表盘](https://cs2.sh/zh-cn/dashboard)上点击获取演示密钥，获得一个 24 小时的 developer 密钥。该密钥免费，并包含 [100 次实时请求](pricing.md#演示密钥)。我们还提供覆盖所有端点的实时交互式 API 演示，可以在[这里](https://cs2.sh/zh-cn/demo)查看。
+
+**免费 24 小时 `developer` 密钥**
+
+注册并试用 API。
+
+关于如何发起你的第一批请求，见[快速开始](quickstart.md)。
+
+## 支持
+
+请先查阅这些文档，它们几乎涵盖了端点、数据覆盖范围、套餐以及其他 API 相关问题的方方面面。
+
+如有其他问题，可以通过邮件（[hello@cs2.sh](mailto:hello@cs2.sh)）或通过 [Discord](https://discord.gg/5AJemzwBtq)（创建工单）联系我们。
+
+**加入我们的 [Discord](https://discord.gg/5AJemzwBtq)**
+
+用于公告与支持。

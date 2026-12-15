@@ -1,0 +1,36 @@
+name: sync
+
+# Rebuilds the repository from cs2.sh once a day and commits what changed.
+# A failed fetch or an unexpected page fails the run and commits nothing.
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: rebuild from cs2.sh
+        run: node scripts/sync.mjs
+      - name: commit what changed
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "no change"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Sync with cs2.sh"
+          git push
