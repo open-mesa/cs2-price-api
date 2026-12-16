@@ -49,7 +49,7 @@ If you'd like to try out the API, you can get a 24-hour developer key by signing
 
 Sign up & try the API.
 
-For your first requests, see the [Quickstart](quickstart.md).
+For your first requests, see the [Quickstart](quickstart.md). SDKs for Python, TypeScript, and Go are on [GitHub](https://github.com/open-mesa/cs2sh-sdks).
 
 ## Support
 

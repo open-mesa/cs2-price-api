@@ -10,6 +10,18 @@ Build with cs2.sh from an AI coding agent such as Claude Code or Codex.
 
 Subscribe to a [plan](pricing.md), then copy your key from the [dashboard](https://cs2.sh/dashboard). To try the API first, sign up and press Get demo key on your [dashboard](https://cs2.sh/dashboard) for a free 24-hour Developer key.
 
+## SDKs
+
+cs2.sh has SDKs for Python, TypeScript, and Go. Their source and examples are on GitHub at [open-mesa/cs2sh-sdks](https://github.com/open-mesa/cs2sh-sdks).
+
+| Language | Install |
+| --- | --- |
+| Python | `pip install cs2sh` |
+| TypeScript | `npm install @cs2sh/client` |
+| Go | `go get github.com/open-mesa/cs2sh-sdks/go` |
+
+Each SDK reads your key from the `CS2SH_API_KEY` environment variable.
+
 ## Give your agent the docs
 
 Paste this into your agent:

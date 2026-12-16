@@ -49,7 +49,7 @@ cs2.sh 的目标是提供最好的价格数据，并让它易于用来构建，�
 
 注册并试用 API。
 
-关于如何发起你的第一批请求，见[快速开始](quickstart.md)。
+关于如何发起你的第一批请求，见[快速开始](quickstart.md)。Python、TypeScript 和 Go 的 SDK 在 [GitHub](https://github.com/open-mesa/cs2sh-sdks) 上。
 
 ## 支持
 
