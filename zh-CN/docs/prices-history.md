@@ -2,11 +2,11 @@
 
 > https://cs2.sh/zh-cn/docs/prices-history
 
-Youpin、BUFF、CSFloat、Steam、Skinport 和 C5Game 上每件 CS2 饰品的 OHLC 价格历史，频率为 5m-1d，数据始于 2025 年 12 月 24 日。
+Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 和 CS.MONEY 上每件 CS2 饰品的 OHLC 价格历史，频率为 5m-1d，数据始于 2025 年 12 月 24 日。
 
 返回高频 OHLC（开盘价、最高价、最低价、收盘价）价格历史。它是 cs2.sh 的主要历史端点。
 
-Scale 套餐可用，限制为[每秒 10 次请求](using-the-api.md#限制)。每次请求最多接受 100 件饰品。
+Scale 套餐和[演示密钥](pricing.md#演示密钥)可用，限制为[每秒 10 次请求](using-the-api.md#限制)。每次请求最多接受 100 件饰品。
 
 价格默认以 USD 计，也可以使用任意受支持的[货币](using-the-api.md#货币)。数据持续更新。历史始于 2025 年 12 月 24 日。间隔为 `5m`（单次请求最多 14 天）、`30m`（90 天）、`1h`（365 天）和 `1d`（不限）。支持 Doppler、Gamma Doppler 和 Case Hardened 变体。
 
@@ -33,6 +33,12 @@ Scale 套餐可用，限制为[每秒 10 次请求](using-the-api.md#限制)。�
 | `steam` | `ask`, `bid`, `ask_volume`, `bid_volume` |
 | `skinport` | `ask`, `ask_volume` |
 | `c5game` | `ask`, `bid`, `ask_volume`, `bid_volume` |
+| `csmoney` | `ask`, `bid`, `ask_volume` |
+| `csmoney_trade` | `ask`, `bid`, `ask_volume` |
+
+在 CS.MONEY P2P Market `csmoney` 上，`bid` 是 CS.MONEY 的 [Instant Sell 价格](prices-overview.md#askbid-与数量)（即 CS.MONEY 以现金收购该饰品的价格）。在 `csmoney_trade` 上，`bid` 是以旧换新价值。
+
+CSFloat 的 `bid` 历史始于 2026 年 7 月 17 日。更早的 CSFloat 分桶中，bid 字段为 `null`。
 
 默认返回全部来源。
 
@@ -163,17 +169,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -355,9 +361,9 @@ data <- resp_body_json(resp)
 | `items.<name>.variants` | 每个变体的相同分桶结构。 |
 
 - 每个历史分桶上都存在 `bucket`。
-- 基础饰品的分桶包含全部六个来源的对象。在该分桶中没有数据的来源，其值为 `null`，`sample_count` 为 `0`。
+- 基础饰品的分桶包含全部八个来源的对象。在该分桶中没有数据的来源，其值为 `null`，`sample_count` 为 `0`。
 - 在变体分桶中，以及当 `sources` 排除了任何来源时，分桶仅包含在其中有数据的来源。
-- `csfloat` 包含 ask 与 bid OHLC，但没有 `bid_volume`；`skinport` 仅有卖价。
+- `csfloat`、`csmoney` 与 `csmoney_trade` 包含 ask 与 bid OHLC，但没有 `bid_volume`；`skinport` 仅有卖价。
 - 在请求区间内没有分桶的有效请求饰品会从 `items` 中省略。
 
 完整结构：[HistoryItem](objects.md#historyitem)、[HistoryBucket](objects.md#historybucket)，以及 [OHLC 来源数据](objects.md#ohlc-来源数据) 下的各来源类型。
@@ -386,6 +392,8 @@ data <- resp_body_json(resp)
 | `skinport` | [SkinportOHLCSourceData](objects.md#skinportohlcsourcedata) | 否 | Skinport ask 价格的 OHLC 分桶。 |
 | `c5game` | [C5GameOHLCSourceData](objects.md#c5gameohlcsourcedata) | 否 | C5Game ask 和 bid 价格的 OHLC 分桶。 |
 | `steam` | [SteamOHLCSourceData](objects.md#steamohlcsourcedata) | 否 | Steam Community Market ask 和 bid 价格的 OHLC 分桶。 |
+| `csmoney` | [CsmoneyOHLCSourceData](objects.md#csmoneyohlcsourcedata) | 否 | CS.MONEY Market ask 与 Instant Sell bid 价格的 OHLC 分桶。 |
+| `csmoney_trade` | [CsmoneyTradeOHLCSourceData](objects.md#csmoneytradeohlcsourcedata) | 否 | CS.MONEY Trade 商店价格（ask）与以旧换新价值（bid）的 OHLC 分桶。 |
 
 ## OHLC 来源数据
 

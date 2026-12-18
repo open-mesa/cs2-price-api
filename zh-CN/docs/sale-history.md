@@ -11,11 +11,11 @@ Youpin、BUFF、CSFloat 和 Steam 上 CS2 饰品的成交价与成交量历史�
 | 端点 | 每个数据点 | 频率 | 数据起始 |
 | --- | --- | --- | --- |
 | [POST /v1/archive/youpin](archive-youpin.md) | 一笔成交的价格 | `1h`、`4h`、`12h` | `12h` 自 2025 年 11 月 12 日起；`4h` 自 2026 年 6 月 27 日起；`1h` 自 2026 年 7 月 20 日起 |
-| [POST /v1/archive/buff](archive-buff.md) | 一笔成交的价格，附带 BUFF 当天的总供应量 | 近期成交间隔 1-3 小时，早期成交间隔数天 | 2024 年 9 月 6 日 |
-| [POST /v1/archive/csfloat](archive-csfloat.md) | 当天的平均成交价和成交笔数 | `1d` | 2022 年 |
+| [POST /v1/archive/buff](archive-buff.md) | 一笔成交的价格，附带 BUFF 当天的总供应量 | 近期成交间隔 1-3 小时，早期成交间隔数天 | 2024 年 9 月 5 日 |
+| [POST /v1/archive/csfloat](archive-csfloat.md) | 当天的平均成交价和成交笔数 | `1d` | 2020 年 4 月 |
 | [POST /v1/archive/steam](archive-steam.md) | Steam 的成交中位价和售出数量 | `1h`、`1d` | `1d` 自 2013 年 4 月 26 日起；`1h` 自 2026 年 5 月 9 日起 |
 
-四个端点每次请求最多接受 100 件饰品，并且都需要 Scale API 密钥。
+四个端点每次请求最多接受 100 件饰品，并且都需要 Scale API 密钥或[演示密钥](pricing.md#演示密钥)。
 
 ## 各市场的差异
 
@@ -29,4 +29,4 @@ Steam 的序列与 Steam 社区市场饰品页面上价格图的数据相同。
 
 Youpin、BUFF 和 CSFloat 的成交历史在每件饰品的 `variants` 下返回变体。Steam 成交历史不支持变体。
 
-成交历史每天约更新 1-2 次，Steam 最多 4 次。当前价格请使用[最新价格](prices-latest.md)。2023 年以来的买/卖价请使用 [POST /v1/archive/history](archive-history.md)。
+成交历史每天约更新 1-2 次，Steam 最多 4 次。当前价格请使用[最新价格](prices-latest.md)。2022 年 12 月以来的买/卖价请使用 [POST /v1/archive/history](archive-history.md)。

@@ -2,9 +2,9 @@
 
 > https://cs2.sh/zh-cn/docs/prices-latest
 
-一次请求获取 Youpin、BUFF、CSFloat、Steam、Skinport 和 C5Game 上每件 CS2 饰品的实时买/卖价，约每 5 分钟更新一次。
+一次请求获取 Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 和 CS.MONEY 上每件 CS2 饰品的实时买/卖价，约每 5 分钟更新一次。
 
-在一次响应中返回 Youpin、BUFF、CSFloat、Steam、Skinport 和 C5Game 上每件饰品的最新买/卖价。它是 cs2.sh 的主要最新价格端点。
+在一次响应中返回 Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 和 CS.MONEY 上每件饰品的最新买/卖价。它是 cs2.sh 的主要最新价格端点。
 
 所有套餐均可使用，限制为[每秒 10 次请求](using-the-api.md#限制)。GET 返回所有饰品，POST 返回最多 100 件饰品。
 
@@ -24,6 +24,10 @@
 | `steam` | `ask`, `bid`, `ask_volume`, `bid_volume` |
 | `skinport` | `ask`, `ask_volume`, `max_ask`, `mean_ask`, `median_ask`, `24h_history`, `7d_history`, `30d_history`, `90d_history` |
 | `c5game` | `ask`, `bid`, `ask_volume`, `bid_volume` |
+| `csmoney` | `ask`, `bid`, `ask_volume` |
+| `csmoney_trade` | `ask`, `bid`, `ask_volume` |
+
+在 CS.MONEY P2P Market `csmoney` 上，`bid` 是 CS.MONEY 的 [Instant Sell 价格](prices-overview.md#askbid-与数量)（即 CS.MONEY 以现金收购该饰品的价格）。在 `csmoney_trade` 上，`bid` 是以旧换新价值。
 
 具有 Doppler、Gamma Doppler 或 Case Hardened 价格的饰品可以包含 `variants`；见[变体](using-the-api.md#变体)。
 
@@ -101,17 +105,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -242,7 +246,7 @@ data <- resp_body_json(resp)
 | `items.<name>.<source>` | 该市场上最新的 `ask`/`bid` 价格与成交量，附带 `updated_at` 和 `collected_at`。 |
 | `items.<name>.variants` | Doppler 和 Case Hardened 变体的相同来源结构。 |
 
-- 基础饰品的来源对象是密集的：一旦任一来源对该饰品有数据，`buff`、`youpin`、`csfloat`、`skinport`、`steam` 和 `c5game` 即会出现。
+- 基础饰品的来源对象是密集的：一旦任一来源对该饰品有数据，`buff`、`youpin`、`csfloat`、`skinport`、`steam`、`c5game`、`csmoney` 和 `csmoney_trade` 即会出现。
 - 不可用的来源字段为 `null`。
 - 变体来源对象是稀疏的，仅在该来源有变体数据时出现。
 - 使用 `sources` 时，仅返回所选来源，在这些来源中没有数据的饰品会被省略。
@@ -262,6 +266,8 @@ data <- resp_body_json(resp)
 | `skinport` | [SkinportSourceData](objects.md#skinportsourcedata) | 否 | 来自 Skinport 的价格数据，包括 Skinport 提供的滚动历史窗口。 |
 | `c5game` | [C5GameSourceData](objects.md#c5gamesourcedata) | 否 | 来自 C5Game 的价格数据。Ask 和 bid 来自独立采集流程，因此同一饰品的时间戳可能不同。 |
 | `steam` | [SteamSourceData](objects.md#steamsourcedata) | 否 | 来自 Steam 社区市场的价格数据。 |
+| `csmoney` | [CsmoneySourceData](objects.md#csmoneysourcedata) | 否 | 来自 CS.MONEY P2P Market 的价格数据。`bid` 是 Instant Sell 价格，不是求购单。Doppler 或 Gamma Doppler 基础饰品没有 `bid`。在 Market 上没有挂单的饰品可以有 `bid` 而没有 `ask`。 |
+| `csmoney_trade` | [CsmoneyTradeSourceData](objects.md#csmoneytradesourcedata) | 否 | 来自 CS.MONEY Trade 商店的价格数据。价格是 CS.MONEY 交易余额而非现金，且高于 Market 价格。 |
 | `variants` | [`Record<string, Variant>`](objects.md#variant) | 否 | 带有 Doppler 与 Gamma Doppler 相位或 Case Hardened 分层的饰品的逐变体价格数据。按显示名称作为键。 |
 
 ### Variant
@@ -280,6 +286,8 @@ data <- resp_body_json(resp)
 | `skinport` | [SkinportSourceData](objects.md#skinportsourcedata) | 否 | 来自 Skinport 的价格数据，包括 Skinport 提供的滚动历史窗口。 |
 | `c5game` | [C5GameSourceData](objects.md#c5gamesourcedata) | 否 | 来自 C5Game 的价格数据。Ask 和 bid 来自独立采集流程，因此同一饰品的时间戳可能不同。 |
 | `steam` | [SteamSourceData](objects.md#steamsourcedata) | 否 | 来自 Steam 社区市场的价格数据。 |
+| `csmoney` | [CsmoneySourceData](objects.md#csmoneysourcedata) | 否 | 来自 CS.MONEY P2P Market 的价格数据。`bid` 是 Instant Sell 价格，不是求购单。Doppler 或 Gamma Doppler 基础饰品没有 `bid`。在 Market 上没有挂单的饰品可以有 `bid` 而没有 `ask`。 |
+| `csmoney_trade` | [CsmoneyTradeSourceData](objects.md#csmoneytradesourcedata) | 否 | 来自 CS.MONEY Trade 商店的价格数据。价格是 CS.MONEY 交易余额而非现金，且高于 Market 价格。 |
 
 ## 最新价格来源数据
 
@@ -506,17 +514,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

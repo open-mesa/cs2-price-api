@@ -12,7 +12,7 @@ CS2 饰品在 CSFloat 上的单笔成交，每笔成交一行，包含价格、�
 | --- | --- | --- |
 | [POST /v1/sales/csfloat](sales-csfloat.md) | Doppler 和 Gamma Doppler 相位 | `listing_type`、`listed_at` 以及印花位置 |
 
-需要 Scale API 密钥。
+需要 Scale API 密钥或[演示密钥](pricing.md#演示密钥)。
 
 ## 成交与饰品字段
 
@@ -25,7 +25,7 @@ CS2 饰品在 CSFloat 上的单笔成交，每笔成交一行，包含价格、�
 | `paint_seed` | 图案模板，用于确定图案。 |
 | `paint_index` | 涂装编号（paint index），用于确定涂装。对 Doppler 而言，它确定相位。 |
 | `variant` | 成交的变体，例如 `Phase 2`。饰品没有变体时为 `null`。 |
-| `stickers` | 已贴印花，每个包含 `name`、`slot` 和 `wear`。 |
+| `stickers` | 已贴印花，每个包含 `name`、`slot` 和 `wear`，即印花的刮擦程度，取值 0 到 1。CSFloat 不报告未刮擦印花的磨损，因此大多数印花的 `wear` 为 `null`，且从不为 `0`。 |
 | `charms` | 已挂挂件，每个包含 `name`、`slot` 和 `pattern`。 |
 | `patches` | 已贴布章，每个包含 `name` 和 `slot`。 |
 

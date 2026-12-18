@@ -6,7 +6,7 @@ Youpin (youpin898) sale prices for CS2 items at 1h-12h frequency, with data from
 
 Returns Youpin sale price history at three independent intervals.
 
-Available on Scale, at [10 requests per second](using-the-api.md#limits). Each request takes up to 100 items.
+Available on Scale and [demo keys](pricing.md#demo-key), at [10 requests per second](using-the-api.md#limits). Each request takes up to 100 items.
 
 Prices are in USD by default, or in any supported [currency](using-the-api.md#currency). Data updates ~1-2x per day. `12h` history starts November 12, 2025, `4h` history June 27, 2026, and `1h` history July 20, 2026. Intervals are `1h`, `4h`, and `12h`. Doppler, Gamma Doppler, and Case Hardened variants are supported.
 
@@ -141,17 +141,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

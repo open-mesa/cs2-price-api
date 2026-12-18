@@ -2,13 +2,13 @@
 
 > https://cs2.sh/zh-cn/docs/archive-history
 
-来自 Youpin、BUFF 和 C5Game 的长期 CS2 挂单价格、供应量和成交量历史，频率为 1h-1d，数据始于 2023 年。
+来自 Youpin、BUFF 和 C5Game 的长期 CS2 挂单价格、供应量和成交量历史，频率为 1h-1d，数据始于 2022 年 12 月。
 
 返回 Youpin、BUFF、C5Game 以及 `aggregate` 序列的长期挂单价格历史。[价格历史](prices-history.md)始于 2025 年 12 月 24 日，在此之前的价格请使用此端点。
 
-Scale 套餐可用，限制为[每秒 10 次请求](using-the-api.md#限制)。每次请求最多接受 100 件饰品。
+Scale 套餐和[演示密钥](pricing.md#演示密钥)可用，限制为[每秒 10 次请求](using-the-api.md#限制)。每次请求最多接受 100 件饰品。
 
-价格默认以 USD 计，也可以使用任意受支持的[货币](using-the-api.md#货币)。数据每天约更新 1-2 次。历史始于 2023 年。间隔为 `1h` 和 `1d`。支持 Doppler、Gamma Doppler 和 Case Hardened 变体。
+价格默认以 USD 计，也可以使用任意受支持的[货币](using-the-api.md#货币)。数据每天约更新 1-2 次。历史始于 2022 年 12 月 25 日。间隔为 `1h` 和 `1d`。支持 Doppler、Gamma Doppler 和 Case Hardened 变体。
 
 `aggregate` 合并了 Youpin 和 BUFF，取两者中较低的卖价和较高的买价。它是唯一带有 `hourly_volume` 和 `total_supply` 的序列。
 
@@ -157,17 +157,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

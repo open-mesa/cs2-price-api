@@ -4,7 +4,7 @@
 
 cs2.sh CS2 价格 API 套餐：Developer 每月 $75，Scale 每月 $200。对比端点、实时限额和价格历史，并可用免费的 24 小时演示密钥试用。
 
-每个套餐都包含所有市场和不限量请求。请求改为受速率限制：除实时端点外，每个端点[每秒 10 次请求](using-the-api.md#限制)，实时端点则使用[每分钟限额](#实时限额)。你可以先用免费的 24 小时[演示密钥](#演示密钥)试用 API。
+每个套餐都包含所有市场和不限量请求。请求改为受速率限制：除实时端点外，每个端点[每秒 10 次请求](using-the-api.md#限制)，实时端点则使用[每分钟限额](#实时限额)。你可以先用免费的 24 小时[演示密钥](#演示密钥)试用所有端点。
 
 ## 套餐
 
@@ -15,7 +15,7 @@ cs2.sh CS2 价格 API 套餐：Developer 每月 $75，Scale 每月 $200。对比
 | [BUFF 磨损与渐变区间](buff-float-latest.md)，最新数据 | 包含 | 包含 |
 | [Steam 订单簿](steam-orderbook-latest.md)，最新数据 | 包含 | 包含 |
 | [饰品 schema](schema.md) 和[汇率](fx.md) | 包含 | 包含 |
-| [Youpin、CSFloat 和 Steam 实时数据](live-overview.md)，全部 13 个操作 | 包含，按 Developer 的[实时限额](#实时限额) | 包含，限额约为 Developer 的 6 倍 |
+| [Youpin、CSFloat 和 Steam 实时数据](live-overview.md)，全部 14 个操作 | 包含，按 Developer 的[实时限额](#实时限额) | 包含，限额约为 Developer 的 6 倍 |
 | [价格历史](prices-history.md)和[长期价格历史](archive-history.md) | - | 包含 |
 | [BUFF 磨损与渐变历史](buff-float-history.md) | - | 包含 |
 | [CSFloat 订单簿](csfloat-orderbook-latest.md)，最新数据与历史 | - | 包含 |
@@ -24,7 +24,7 @@ cs2.sh CS2 价格 API 套餐：Developer 每月 $75，Scale 每月 $200。对比
 | [CSFloat 单笔成交](individual-sales.md) | - | 包含 |
 | [流动性估算](liquidity-items.md) | - | 包含 |
 
-使用 Developer 密钥和演示密钥时，Developer 一列之外的端点返回 `403`，`error` 为 `forbidden`。
+使用 Developer 密钥时，Developer 一列之外的端点返回 `403`，`error` 为 `forbidden`。[演示密钥](#演示密钥)可以调用所有端点。
 
 Enterprise 是在 Scale 的基础上，加上几乎可用于任何需求的定制私有端点（例如实时的 CSFloat 挂单 websocket），以及任意端点（包括实时端点）更高的限额。[联系我们](introduction.md#支持)即可开通。
 
@@ -40,6 +40,7 @@ Enterprise 是在 Scale 的基础上，加上几乎可用于任何需求的定�
 | Youpin | [店铺](live-youpin-store.md) | 6 | 36 |
 | Youpin | [求购订单](live-youpin-buy-orders.md) | 4 | 20 |
 | Youpin | [挂单详情](live-youpin-listing-detail.md) | 4 | 20 |
+| Youpin | [检视链接](live-youpin-inspect-links.md) | 12 | 72 |
 | Youpin | 可选值（所有操作合计） | 30 | 180 |
 | CSFloat | [挂单](live-csfloat-listings.md) | 6 | 36 |
 | CSFloat | [求购订单](live-csfloat-buy-orders.md) | 6 | 36 |
@@ -76,24 +77,86 @@ Enterprise 是在 Scale 的基础上，加上几乎可用于任何需求的定�
 
 ## 演示密钥
 
-演示密钥是免费的 24 小时 Developer 密钥。要获取演示密钥，请先注册，然后在你的[仪表盘](https://cs2.sh/zh-cn/dashboard)上点击获取演示密钥。
+演示密钥是免费的 API 密钥，有效期 24 小时，可以在下列限制内调用所有端点，包括 Scale 端点。要获取演示密钥，请先注册，然后在你的[仪表盘](https://cs2.sh/zh-cn/dashboard)上点击获取演示密钥。每个账户只能获取一个演示密钥。
 
 **免费 24 小时 `developer` 密钥**
 
 注册并试用 API。
 
+| | 演示密钥 | Developer 和 Scale |
+| --- | --- | --- |
+| 有效期 | 24 小时 | 不过期 |
+| 端点 | 所有端点 | [套餐](#套餐)中该套餐一列的内容 |
+| 请求 | 总共 100 次，实时端点以外的所有端点合计 | 无总次数上限 |
+| 每次请求的饰品数 | 10 | 100 |
+| 历史范围 | 最近 30 天 | 从各端点的起始日期开始 |
+| 实时请求 | 总共 100 次，每 5 秒一次 | 该套餐的[实时限额](#实时限额) |
+
+演示密钥与所有套餐一样，限制为[每秒 10 次请求](using-the-api.md#限制)。它的总次数不会恢复。订阅后你会得到一个常规密钥，使用你所选套餐的限额。
+
+### 什么算作一次请求
+
+这 100 次请求覆盖实时端点以外的所有 `/v1` 端点：最新价格、BUFF 磨损价格、订单簿、价格历史、成交历史、单笔成交和流动性。返回全部饰品的 GET 请求（例如 `GET /v1/prices/latest`）算一次请求，单笔成交的每一页也算一次请求。只有成功的响应才计数，因此返回错误的请求不占用次数。
+
+以下端点从不计数：
+
+- [`GET /v1/account`](account.md)
+- [`GET /v1/schema`](schema.md)
+- [`GET /v1/fx`](fx.md)
+- [`GET /v1/live/capabilities`](live-capabilities.md)
+
+实时请求使用演示密钥另外的[实时请求次数](#演示密钥的实时请求)。
+
+### 饰品数量与历史范围
+
+在所有接受 `items` 列表的端点上，演示密钥每次最多可以发送 10 个饰品。超过这个数量的请求返回 `400`，`details.code` 为 `demo_items_limit`。
+
+在所有接受 `start` 和 `end` 的端点上，演示密钥可以读取最近 30 天：价格历史、BUFF 磨损历史、订单簿历史、长期价格历史、成交历史和单笔成交。`start` 必须不早于 30 天前那一天的 UTC 00:00。
+
+更早的 `start` 返回 `400`，`details.code` 为 `demo_history_limit`。如果端点的默认范围超过 30 天，不带 `start` 的请求也会返回这个错误，因此每个历史请求都要发送 `start`。错误中的 `details.earliest_start` 是该密钥可以发送的最早 `start`，把它作为 `start` 发送即可被接受。cs2.sh 不会为了符合限制而缩短范围。
+
+### 演示密钥的实时请求
+
+演示密钥总共有 100 次实时数据请求，而不是按每分钟[实时限额](#实时限额)计算。
+
 | | 演示密钥 |
 | --- | --- |
-| 有效期 | 24 小时 |
-| 端点 | [套餐](#套餐)中 Developer 一列的全部内容，包括实时端点 |
-| 价格、schema 和汇率请求 | 不限量，与所有套餐相同 |
 | 实时请求 | 总共 100 次，所有市场和操作合计 |
 | 实时请求的节奏 | 每 5 秒一个请求，一次只能进行一个 |
 | 实时可选值请求 | 不占用这 100 次，但遵循同样的节奏 |
 
 这 100 次实时请求不会恢复，每一页结果算一次请求。快于上述节奏的请求返回 `429`，并带有 `details.retry_after_seconds`。返回 `400`、`429`、`502` 或 `504` 的请求，以及从未到达市场的请求，不占用这 100 次。
 
-100 次全部用完后，实时请求返回 `403`，`details.code` 为 `live_demo_exhausted`，而可选值请求和其他端点仍可继续使用。24 小时后，所有请求都返回 `401`。订阅后你会得到一个常规密钥，使用你所选套餐的[实时限额](#实时限额)，并且没有总次数上限。
+### 查看剩余次数
+
+[`GET /v1/account`](account.md) 不计入任何一项总次数，因此你可以先调用它，并在需要时随时查看剩余次数。使用演示密钥时，它的响应在 `live_demo` 旁边还有一个 `demo` 对象。节选：
+
+```json
+{
+  "plan": "DEMO",
+  "demo": {
+    "limit": 100,
+    "remaining": 87,
+    "max_items_per_request": 10,
+    "history_days": 30,
+    "earliest_start": "2026-11-17"
+  }
+}
+```
+
+`demo.remaining` 是该密钥剩余的请求次数，`live_demo.remaining` 是剩余的实时请求次数。所有字段见 [`GET /v1/account`](account.md#响应数据)。
+
+### 演示密钥错误
+
+| 状态码 | `details.code` | 含义 |
+| --- | --- | --- |
+| `400` | `demo_items_limit` | 请求中的饰品超过 10 个，`details.got` 是你发送的数量。请把它们拆分到多个请求中。 |
+| `400` | `demo_history_limit` | `start` 早于 30 天前，或者在默认范围超过 30 天的端点上没有发送 `start`。请把 `details.earliest_start` 或更晚的日期作为 `start` 发送。 |
+| `403` | `demo_exhausted` | 该密钥已用完 100 次请求。从不计数的四个端点以及剩余的实时请求在密钥过期前仍可继续使用。 |
+| `403` | `live_demo_exhausted` | 该密钥已用完 100 次实时请求。可选值请求和其他端点仍可继续使用。 |
+| `503` | `demo_unavailable` | cs2.sh 暂时无法读取该密钥的剩余请求次数。请在一分钟后重试。 |
+
+24 小时后，所有请求都返回 `401`。订阅套餐后，你会在同一个仪表盘上得到一个常规密钥。
 
 ## 付款与账单
 

@@ -2,13 +2,13 @@
 
 > https://cs2.sh/zh-cn/docs/archive-csfloat
 
-CS2 饰品的 CSFloat 平均成交价和成交量，频率为 1d，数据始于 2022 年。
+CS2 饰品的 CSFloat 平均成交价和成交量，频率为 1d，数据始于 2020 年 4 月。
 
 返回 CSFloat 的每日平均成交价和成交量。
 
-Scale 套餐可用，限制为[每秒 10 次请求](using-the-api.md#限制)。每次请求最多接受 100 件饰品。
+Scale 套餐和[演示密钥](pricing.md#演示密钥)可用，限制为[每秒 10 次请求](using-the-api.md#限制)。每次请求最多接受 100 件饰品。
 
-价格默认以 USD 计，也可以使用任意受支持的[货币](using-the-api.md#货币)。数据每天约更新 1-2 次。历史始于 2022 年。间隔为 `1d`。支持 Doppler、Gamma Doppler 和 Case Hardened 变体。
+价格默认以 USD 计，也可以使用任意受支持的[货币](using-the-api.md#货币)。数据每天约更新 1-2 次。历史始于 2020 年 4 月，2022 年之前的日子较稀疏。间隔为 `1d`。支持 Doppler、Gamma Doppler 和 Case Hardened 变体。
 
 [POST /v1/sales/csfloat](sales-csfloat.md) 返回 CSFloat 的单笔成交，带有磨损和印花。
 
@@ -120,17 +120,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

@@ -2,11 +2,11 @@
 
 > https://cs2.sh/docs/prices-history
 
-OHLC price history for every CS2 item on Youpin, BUFF, CSFloat, Steam, Skinport, and C5Game at 5m-1d frequency, with data from December 24, 2025.
+OHLC price history for every CS2 item on Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, and CS.MONEY at 5m-1d frequency, with data from December 24, 2025.
 
 Returns high-frequency OHLC (open, high, low, close) price history. It's cs2.sh's main history endpoint.
 
-Available on Scale, at [10 requests per second](using-the-api.md#limits). Each request takes up to 100 items.
+Available on Scale and [demo keys](pricing.md#demo-key), at [10 requests per second](using-the-api.md#limits). Each request takes up to 100 items.
 
 Prices are in USD by default, or in any supported [currency](using-the-api.md#currency). Data updates continuously. History starts December 24, 2025. Intervals are `5m` (up to 14 days per request), `30m` (90 days), `1h` (365 days), and `1d` (unlimited). Doppler, Gamma Doppler, and Case Hardened variants are supported.
 
@@ -33,6 +33,12 @@ Variant items include a `variants` object within the response.
 | `steam` | `ask`, `bid`, `ask_volume`, `bid_volume` |
 | `skinport` | `ask`, `ask_volume` |
 | `c5game` | `ask`, `bid`, `ask_volume`, `bid_volume` |
+| `csmoney` | `ask`, `bid`, `ask_volume` |
+| `csmoney_trade` | `ask`, `bid`, `ask_volume` |
+
+On `csmoney`, the CS.MONEY P2P Market, `bid` is CS.MONEY's [Instant Sell price](prices-overview.md#ask-bid-and-volumes) (what CS.MONEY pays in cash for the item). On `csmoney_trade`, `bid` is the trade-in value.
+
+CSFloat `bid` history starts July 17, 2026. Earlier CSFloat buckets have `null` bid fields.
 
 By default, all sources are returned.
 
@@ -163,17 +169,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -355,9 +361,9 @@ data <- resp_body_json(resp)
 | `items.<name>.variants` | The same bucketed shape per variant. |
 
 - `bucket` is present on every history bucket.
-- A base item's buckets have an object for all six sources. A source with no data in the bucket has `null` values and a `sample_count` of `0`.
+- A base item's buckets have an object for all eight sources. A source with no data in the bucket has `null` values and a `sample_count` of `0`.
 - In variant buckets, and when `sources` leaves out any source, a bucket includes only the sources with data in it.
-- `csfloat` carries ask and bid OHLC without `bid_volume`; `skinport` is ask-only.
+- `csfloat`, `csmoney`, and `csmoney_trade` carry ask and bid OHLC without `bid_volume`; `skinport` is ask-only.
 - Valid requested items with no buckets in the requested range are omitted from `items`.
 
 Full schemas: [HistoryItem](objects.md#historyitem), [HistoryBucket](objects.md#historybucket), and the per-source types under [OHLC Source Data](objects.md#ohlc-source-data).
@@ -386,6 +392,8 @@ A single OHLC time bucket. `bucket` is the interval boundary (UTC-aligned, deter
 | `skinport` | [SkinportOHLCSourceData](objects.md#skinportohlcsourcedata) | No | OHLC bucket of Skinport ask prices. |
 | `c5game` | [C5GameOHLCSourceData](objects.md#c5gameohlcsourcedata) | No | OHLC bucket of C5Game ask and bid prices. |
 | `steam` | [SteamOHLCSourceData](objects.md#steamohlcsourcedata) | No | OHLC bucket of Steam Community Market ask and bid prices. |
+| `csmoney` | [CsmoneyOHLCSourceData](objects.md#csmoneyohlcsourcedata) | No | OHLC bucket of CS.MONEY Market ask and Instant Sell bid prices. |
+| `csmoney_trade` | [CsmoneyTradeOHLCSourceData](objects.md#csmoneytradeohlcsourcedata) | No | OHLC bucket of CS.MONEY Trade store prices (ask) and trade-in values (bid). |
 
 ## OHLC Source Data
 

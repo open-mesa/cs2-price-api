@@ -12,7 +12,7 @@ For price or volume series, use [sale history](sale-history.md). It takes up to 
 | --- | --- | --- |
 | [POST /v1/sales/csfloat](sales-csfloat.md) | Doppler and Gamma Doppler phases | `listing_type`, `listed_at`, and sticker placement |
 
-It requires a Scale API key.
+It requires a Scale API key or a [demo key](pricing.md#demo-key).
 
 ## Sale and item fields
 
@@ -25,7 +25,7 @@ Every sale has the marketplace's `sale_id`, the `time` it sold in UTC, the `pric
 | `paint_seed` | The paint seed, which identifies the pattern. |
 | `paint_index` | The paint index, which identifies the finish. On a Doppler, it identifies the phase. |
 | `variant` | The variant that sold, such as `Phase 2`. `null` when the item has no variant. |
-| `stickers` | Applied stickers, each with `name`, `slot`, and `wear`. |
+| `stickers` | Applied stickers, each with `name`, `slot`, and `wear`, how scraped the sticker is, from 0 to 1. CSFloat reports no wear for an unscraped sticker, so `wear` is `null` on most stickers and never `0`. |
 | `charms` | Attached charms, each with `name`, `slot`, and `pattern`. |
 | `patches` | Applied patches, each with `name` and `slot`. |
 
@@ -72,7 +72,7 @@ The item in a sale. A value the marketplace didn't report is `null`.
 | `paint_seed` | `integer \| null` | No | The paint seed, which identifies the pattern. |
 | `paint_index` | `integer \| null` | No | The paint index, which identifies the finish. |
 | `variant` | `string \| null` | No | The variant that sold, such as `Phase 2`. |
-| `stickers` | `array \| null` | No | Applied stickers. `[]` when the item has none, and `null` when the marketplace didn't say. |
+| `stickers` | `array \| null` | No | Applied stickers, or `null` when the item has none. |
 | `charms` | `array \| null` | No | Attached charms. `[]` when the item has none, and `null` when the marketplace didn't say. |
 | `patches` | `array \| null` | No | Applied patches. `[]` when the item has none, and `null` when the marketplace didn't say. |
 

@@ -229,17 +229,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -335,6 +335,8 @@ data <- resp_body_json(resp)
 ## 说明
 
 挂单数据行是 Youpin 对饰品的简略形式。它的 `detail_query` 返回完整的挂单。
+
+数据行的 `item.asset_id` 和 `item.inspect_link` 为 `null`。[检视链接](live-youpin-inspect-links.md)会按数据行的 `id` 返回这两项。
 
 拍卖数据行没有挂单详情，因此其 `detail_query` 为 `null`。它们的 `id` 是拍卖的 ID，印花的 `slot` 为 `null`。拍卖的 `price` 是起拍价与当前出价中较高的一个，买断价为 `auction.buyout_price`。
 
@@ -468,17 +470,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

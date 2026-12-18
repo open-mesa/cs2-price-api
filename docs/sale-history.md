@@ -11,11 +11,11 @@ A series has a price for each interval but not the copy that sold. For each sale
 | Endpoint | Each point is | Frequency | Data from |
 | --- | --- | --- | --- |
 | [POST /v1/archive/youpin](archive-youpin.md) | One sale price | `1h`, `4h`, `12h` | `12h` from November 12, 2025; `4h` from June 27, 2026; `1h` from July 20, 2026 |
-| [POST /v1/archive/buff](archive-buff.md) | One sale price, with BUFF's total supply for that day | 1-3 hours for recent sales, days apart for older ones | September 6, 2024 |
-| [POST /v1/archive/csfloat](archive-csfloat.md) | The day's average sale price and number of sales | `1d` | 2022 |
+| [POST /v1/archive/buff](archive-buff.md) | One sale price, with BUFF's total supply for that day | 1-3 hours for recent sales, days apart for older ones | September 5, 2024 |
+| [POST /v1/archive/csfloat](archive-csfloat.md) | The day's average sale price and number of sales | `1d` | April 2020 |
 | [POST /v1/archive/steam](archive-steam.md) | Steam's median sale price and number sold | `1h`, `1d` | `1d` from April 26, 2013; `1h` from May 9, 2026 |
 
-All four take up to 100 items per request and require a Scale API key.
+All four take up to 100 items per request and require a Scale API key or a [demo key](pricing.md#demo-key).
 
 ## Marketplace differences
 
@@ -29,4 +29,4 @@ Steam's series is the same data as the price graph on a Steam Community Market i
 
 Youpin, BUFF, and CSFloat sale history return variants under each item's `variants`. Steam sale history doesn't support variants.
 
-Sale history updates ~1-2x a day, and Steam's up to 4x. For current prices, use [latest prices](prices-latest.md). For bid and ask prices since 2023, use [POST /v1/archive/history](archive-history.md).
+Sale history updates ~1-2x a day, and Steam's up to 4x. For current prices, use [latest prices](prices-latest.md). For bid and ask prices since December 2022, use [POST /v1/archive/history](archive-history.md).

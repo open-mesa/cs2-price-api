@@ -6,9 +6,11 @@ Steam Community Market median sale price and volume for CS2 items at 1h-1d frequ
 
 Returns Steam Community Market median sale price and purchase volume in Steam's own history buckets.
 
-Available on Scale, at [10 requests per second](using-the-api.md#limits). Each request takes up to 100 items.
+Available on Scale and [demo keys](pricing.md#demo-key), at [10 requests per second](using-the-api.md#limits). Each request takes up to 100 items.
 
 Prices are in USD by default, or in any supported [currency](using-the-api.md#currency). Data updates ~1-4x per day. `1d` history starts April 26, 2013, and `1h` history May 9, 2026. Intervals are `1h` and `1d`, with no range limit per request. Variants aren't supported.
+
+`1d` history ends about 30 days before today, because Steam reports a day as one daily figure only once it's about a month old. For the days since, use `1h`.
 
 This is the same data shown in the price graph on a Steam Community Market item page.
 
@@ -131,17 +133,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -261,6 +263,7 @@ One native Steam sale-history bucket. `price` is Steam's median sale price and `
 | --- | --- | --- | --- |
 | `bucket` | `string (date-time)` | Yes | Native Steam bucket start. |
 | `price` | `number \| null` | Yes | Steam median sale price in USD. |
+| `raw_price` | `number \| null` | No | `price` before rounding to the cent, as Steam reports it. |
 | `volume` | `integer \| null` | Yes | Steam purchase count. |
 
 ## Errors

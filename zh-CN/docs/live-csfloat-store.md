@@ -23,7 +23,7 @@
 
 ```json
 {
-  "seller_id": "76561198316699667",
+  "seller_id": "76561198108734820",
   "filters": { "max_price": 100 },
   "sort": { "field": "price" }
 }
@@ -66,7 +66,7 @@ curl -X POST https://api.cs2.sh/v1/live/csfloat/store \
   -H "Accept-Encoding: gzip" --compressed \
   -H "Content-Type: application/json" \
   -d '{
-  "seller_id": "76561198316699667",
+  "seller_id": "76561198108734820",
   "filters": {
     "max_price": 100
   },
@@ -89,7 +89,7 @@ headers = {
 }
 
 payload = {
-    "seller_id": "76561198316699667",
+    "seller_id": "76561198108734820",
     "filters": {
         "max_price": 100,
     },
@@ -122,7 +122,7 @@ const response = await fetch("https://api.cs2.sh/v1/live/csfloat/store", {
   method: "POST",
   headers,
   body: JSON.stringify({
-    "seller_id": "76561198316699667",
+    "seller_id": "76561198108734820",
     "filters": {
       "max_price": 100
     },
@@ -153,7 +153,7 @@ import (
 
 func main() {
     payload := map[string]any{
-        "seller_id": "76561198316699667",
+        "seller_id": "76561198108734820",
         "filters": map[string]any{
             "max_price": 100,
         },
@@ -172,17 +172,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -197,7 +197,7 @@ func main() {
 library(httr2)
 
 payload <- list(
-  seller_id = "76561198316699667",
+  seller_id = "76561198108734820",
   filters = list(
     max_price = 100
   ),
@@ -389,17 +389,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

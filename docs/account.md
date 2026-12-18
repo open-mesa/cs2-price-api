@@ -6,7 +6,7 @@ Your cs2.sh API key's plan, its request and live limits with what's left of each
 
 Returns your API key's plan, its request limits, each [live limit](pricing.md#live-limits) and what's left of it, and every `/v1` endpoint with whether the key can call it.
 
-Available on all plans, at [10 requests per second](using-the-api.md#limits). It doesn't count toward the live limits or use a demo key's live requests.
+Available on all plans, at [10 requests per second](using-the-api.md#limits). It doesn't count toward the live limits or use any of a demo key's requests or live requests.
 
 ## Request
 
@@ -75,17 +75,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -176,6 +176,7 @@ data <- resp_body_json(resp)
 | `key` | `object` | Yes | The API key that made the request. |
 | `limits` | `object` | Yes | Your account's request limits. |
 | `live` | `Record<string, object>` | No | What's left of each live limit now, with the same keys as `limits.live_requests_per_minute`. Absent on a demo key. |
+| `demo` | `object` | No | A demo key's requests and limits on every endpoint except live. Present only on a demo key. |
 | `live_demo` | `object` | No | A demo key's live requests. Present only on a demo key. |
 | `endpoints` | `object[]` | Yes | Every `/v1` endpoint, with each live operation as its own path. |
 
@@ -191,11 +192,16 @@ The sample response is shortened to three live operations and four endpoints. A 
 | `limits.live_requests_per_minute` | Each live operation's per-minute limit, keyed by `<market>/<operation>`, such as `csfloat/listings`. `<market>/options` is the one limit that marketplace's `/options` paths share. Absent on a demo key. |
 | `live.<key>.remaining` | Requests you can send now. |
 | `live.<key>.resets_at` | When the limit is full again. Limits refill continuously. |
+| `demo.limit` | Requests a [demo key](pricing.md#demo-key) gets in total, on every endpoint except live. |
+| `demo.remaining` | Requests the demo key has left. Absent in the rare case cs2.sh can't read it. |
+| `demo.max_items_per_request` | The most items the demo key can send in one `items` list. |
+| `demo.history_days` | How many days back the demo key can read history. |
+| `demo.earliest_start` | The earliest `start` the demo key can send today, as `YYYY-MM-DD`. |
 | `live_demo.limit` | Live requests a demo key gets in total. |
 | `live_demo.remaining` | Live requests the demo key has left. |
 | `live_demo.requests_per_minute` | Live requests a demo key can send per minute. |
 | `endpoints[].method`, `endpoints[].path` | The endpoint's HTTP method and path. Each live operation is its own path. |
-| `endpoints[].available` | Whether the key's plan includes the endpoint. A demo key with no live requests left still shows the live endpoints as available. |
+| `endpoints[].available` | Whether the key's plan includes the endpoint. A demo key shows every endpoint as available, even with no requests or live requests left. |
 | `endpoints[].plan` | The lowest plan that includes the endpoint. Present only when `available` is `false`. |
 
 ## Errors

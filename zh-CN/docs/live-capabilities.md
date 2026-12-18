@@ -10,7 +10,7 @@ Youpin、CSFloat 和 Steam 每个实时操作的 JSON schema：路径、请求�
 
 它会列出每一个操作，无论你的套餐是否包含。
 
-它不是实时请求。它不计入[实时限额](pricing.md#实时限额)，也不占用演示密钥的实时请求次数。
+它不是实时请求。它不计入[实时限额](pricing.md#实时限额)，也不占用演示密钥的请求次数或实时请求次数。
 
 ## 查询参数
 
@@ -88,17 +88,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

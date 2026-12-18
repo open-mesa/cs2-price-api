@@ -2,13 +2,13 @@
 
 > https://cs2.sh/docs/archive-history
 
-Long-term CS2 listing price, supply, and sale volume history from Youpin, BUFF, and C5Game at 1h-1d frequency, with data from 2023.
+Long-term CS2 listing price, supply, and sale volume history from Youpin, BUFF, and C5Game at 1h-1d frequency, with data from December 2022.
 
 Returns long-term listing-price history from Youpin, BUFF, C5Game, and an `aggregate` series. Use it for prices before December 24, 2025, when [price history](prices-history.md) begins.
 
-Available on Scale, at [10 requests per second](using-the-api.md#limits). Each request takes up to 100 items.
+Available on Scale and [demo keys](pricing.md#demo-key), at [10 requests per second](using-the-api.md#limits). Each request takes up to 100 items.
 
-Prices are in USD by default, or in any supported [currency](using-the-api.md#currency). Data updates ~1-2x per day. History starts in 2023. Intervals are `1h` and `1d`. Doppler, Gamma Doppler, and Case Hardened variants are supported.
+Prices are in USD by default, or in any supported [currency](using-the-api.md#currency). Data updates ~1-2x per day. History starts December 25, 2022. Intervals are `1h` and `1d`. Doppler, Gamma Doppler, and Case Hardened variants are supported.
 
 `aggregate` combines Youpin and BUFF, taking the lower of the two asks and the higher of the two bids. It's the only series with `hourly_volume` and `total_supply`.
 
@@ -157,17 +157,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

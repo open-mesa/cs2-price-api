@@ -4,7 +4,7 @@
 
 Live Youpin endpoints on cs2.sh: CNY prices, template, listing, and seller IDs, and buy now, rental, auction, and pre-sale listings.
 
-Youpin has six live operations: listings, search, buy orders, float rank, listing detail, and seller stores. It's the only marketplace with rental and pre-sale listings and a float ranking.
+Youpin has seven live operations: listings, search, buy orders, float rank, listing detail, inspect links, and seller stores. It's the only marketplace with rental and pre-sale listings and a float ranking.
 
 | Operation | Returns |
 | --- | --- |
@@ -13,6 +13,7 @@ Youpin has six live operations: listings, search, buy orders, float rank, listin
 | [buy_orders](live-youpin-buy-orders.md) | Buy orders for one item |
 | [float_rank](live-youpin-float-rank.md) | Youpin's float ranking for one item |
 | [listing_detail](live-youpin-listing-detail.md) | One listing in full |
+| [inspect_links](live-youpin-inspect-links.md) | Inspect links and asset IDs for up to 100 listings, with sticker and charm positions |
 | [store](live-youpin-store.md) | One seller's listings |
 
 Every operation takes the shared [live request format](live-overview.md#requests). Prices, including price filters, are in CNY, and cs2.sh doesn't [convert](live-overview.md#currency) them.
@@ -24,7 +25,7 @@ Youpin IDs are strings of digits, each in its own field.
 | ID | Request field | Where to get it |
 | --- | --- | --- |
 | Template ID (Youpin's ID for an item) | `item_id` | `ids.youpin` in the [schema](schema.md), or `item_id` on a search row |
-| Listing ID | `listing.listing_id` | `id` on a listing row |
+| Listing ID | `listing.listing_id`, `listing_ids` | `id` on a listing row |
 | User ID (the seller) | `seller_id` | `seller_id` on a listing row |
 
 What each operation needs:
@@ -34,6 +35,7 @@ What each operation needs:
 | `listings`, `buy_orders`, `float_rank` | `market_hash_name` or `item_id`, exactly one |
 | `search` | Nothing required. Send `search` text, `filters`, or both. |
 | `listing_detail` | `listing.listing_id` |
+| `inspect_links` | `listing_ids`, 1 to 100 of them |
 | `store` | `seller_id` |
 
 A `market_hash_name` that isn't in the [schema](schema.md) returns `400` with `details.code` set to `unknown_value`, and cs2.sh never falls back to a text search. A template ID works whether or not the item is in the schema.
@@ -68,7 +70,7 @@ To request a Doppler phase, a gem, or a tier, put it in the name, as in `★ Kar
 
 ## Latency
 
-A request usually takes ~0.4-0.8 seconds.
+A request usually takes ~0.4-0.8 seconds, and an `inspect_links` request ~1-3 seconds.
 
 ## Limits
 
@@ -80,7 +82,7 @@ An item with no listings or no buy orders returns `200` with no rows.
 
 `page.total_count` can be Youpin's count for the whole item instead of for your filters, and `page.total_exact` is then `false`.
 
-In structured rows, sticker `wear` is always `null`. Items without a finish, such as agents and charms, have a `null` `float`, `paint_seed`, and `paint_index`.
+In structured rows, sticker `wear`, `asset_id`, and `inspect_link` are always `null`. [inspect_links](live-youpin-inspect-links.md) returns all three. Items without a finish, such as agents and charms, have a `null` `float`, `paint_seed`, and `paint_index`.
 
 Raw responses use Youpin's field names, with labels and messages in Chinese. An empty result can arrive with its list missing or `null`.
 

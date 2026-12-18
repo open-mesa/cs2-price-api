@@ -133,17 +133,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -230,7 +230,7 @@ data <- resp_body_json(resp)
 
 ## POST /v1/live/youpin/listing_detail/options
 
-挂单详情不接受筛选条件和排序，因此它的可选值路径没有有用的内容可列。它之所以存在，是因为每个实时操作都有可选值路径。
+挂单详情不接受筛选条件和排序。它的可选值路径只列出有变体的饰品的变体名称，例如 Doppler 的各个相位，对应 `market_hash_name`。
 
 ### 请求
 
@@ -244,9 +244,8 @@ curl -X POST https://api.cs2.sh/v1/live/youpin/listing_detail/options \
   -H "Accept-Encoding: gzip" --compressed \
   -H "Content-Type: application/json" \
   -d '{
-  "field": "string",
-  "contains": "string",
-  "cursor": "string"
+  "market_hash_name": "★ Karambit | Doppler (Factory New)",
+  "field": "market_hash_name"
 }'
 ```
 
@@ -262,9 +261,8 @@ headers = {
 }
 
 payload = {
-    "field": "string",
-    "contains": "string",
-    "cursor": "string",
+    "market_hash_name": "★ Karambit | Doppler (Factory New)",
+    "field": "market_hash_name",
 }
 
 response = requests.post(
@@ -290,9 +288,8 @@ const response = await fetch("https://api.cs2.sh/v1/live/youpin/listing_detail/o
   method: "POST",
   headers,
   body: JSON.stringify({
-    "field": "string",
-    "contains": "string",
-    "cursor": "string"
+    "market_hash_name": "★ Karambit | Doppler (Factory New)",
+    "field": "market_hash_name"
   }),
 });
 
@@ -316,9 +313,8 @@ import (
 
 func main() {
     payload := map[string]any{
-        "field": "string",
-        "contains": "string",
-        "cursor": "string",
+        "market_hash_name": "★ Karambit | Doppler (Factory New)",
+        "field": "market_hash_name",
     }
     body, _ := json.Marshal(payload)
     req, _ := http.NewRequest("POST", "https://api.cs2.sh/v1/live/youpin/listing_detail/options", bytes.NewReader(body))
@@ -330,17 +326,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -355,9 +351,8 @@ func main() {
 library(httr2)
 
 payload <- list(
-  field = "string",
-  contains = "string",
-  cursor = "string"
+  market_hash_name = "★ Karambit | Doppler (Factory New)",
+  field = "market_hash_name"
 )
 
 resp <- request("https://api.cs2.sh/v1/live/youpin/listing_detail/options") |>

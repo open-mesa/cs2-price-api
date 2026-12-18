@@ -2,9 +2,9 @@
 
 > https://cs2.sh/docs/schema
 
-Every CS2 item in one JSON file, updated with each game update: ~47,500 items and ~110 collections with rarities, wears, float ranges, ids, and images.
+Every CS2 item in one JSON file, updated with each game update: ~50,000 items and ~110 collections with rarities, wears, float ranges, ids, and images.
 
-Returns a single schema containing all Counter-Strike 2 items. It has ~47,500 items and ~110 collections keyed by `market_hash_name`, with rarities, wears and float ranges, marketplace ids, and item images.
+Returns a single schema containing all Counter-Strike 2 items. It has ~50,000 items and ~110 collections keyed by `market_hash_name`, with rarities, wears and float ranges, marketplace ids, and item images.
 
 Available on all plans, at [10 requests per second](using-the-api.md#limits). Each request returns every item.
 
@@ -79,17 +79,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

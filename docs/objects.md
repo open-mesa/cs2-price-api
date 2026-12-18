@@ -241,12 +241,13 @@ The calling API key's plan, limits, and endpoint access.
 | `key` | `object` | Yes | The API key that made the request. |
 | `limits` | `object` | Yes | Your account's request limits. |
 | `live` | `Record<string, object>` | No | What's left of each live limit now, with the same keys as `limits.live_requests_per_minute`. Absent on a demo key. |
+| `demo` | `object` | No | A demo key's requests and limits on every endpoint except live. Present only on a demo key. |
 | `live_demo` | `object` | No | A demo key's live requests. Present only on a demo key. |
 | `endpoints` | `object[]` | Yes | Every `/v1` endpoint, with each live operation as its own path. |
 
 ### LiveResponse
 
-The response to every live data request.
+The response to every live data request except Youpin inspect links.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -255,6 +256,18 @@ The response to every live data request.
 | `data` | `object` | No | With `raw_response: true`, the default, the marketplace's own JSON, unchanged. With `raw_response: false`, the operation's structured object, which is one of `LiveListingsData`, `LiveListingDetailData`, `LiveBuyOrdersData`, `SteamBuyOrderBook`, `LiveFloatRankData`, or `LiveSearchData`. |
 | `page` | [LivePage](objects.md#livepage) \| `null` | No | Paging for the next request. `null` on operations that aren't paged. |
 | `warnings` | [LiveRequestWarning[]](objects.md#liverequestwarning) | No | Notes about the request itself. Absent when there are none. |
+| `response_time` | `string (date-time)` | No | When cs2.sh sent the response (UTC). |
+
+### LiveInspectLinksResponse
+
+The response to a Youpin inspect links request.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `market` | `string` | No | Always `youpin`. |
+| `operation` | `string` | No | Always `inspect_links`. |
+| `data` | [LiveInspectLinksData](objects.md#liveinspectlinksdata) | No | The listings. This operation has no raw form. |
+| `page` | `null` | No | Always `null`, because the response isn't paged. |
 | `response_time` | `string (date-time)` | No | When cs2.sh sent the response (UTC). |
 
 ### LiveOptionsResponse
@@ -314,6 +327,8 @@ Price data for an item across all sources. Every source is present unless `sourc
 | `skinport` | [SkinportSourceData](objects.md#skinportsourcedata) | No | Price data from Skinport, including Skinport-supplied rolling history windows. |
 | `c5game` | [C5GameSourceData](objects.md#c5gamesourcedata) | No | Price data from C5Game. Ask and bid come from independent collection passes, so timestamps may differ for the same item. |
 | `steam` | [SteamSourceData](objects.md#steamsourcedata) | No | Price data from the Steam Community Market. |
+| `csmoney` | [CsmoneySourceData](objects.md#csmoneysourcedata) | No | Price data from the CS.MONEY P2P Market. `bid` is the Instant Sell price, not a buy order. A base Doppler or Gamma Doppler item has no `bid`. An item with no Market listing can have a `bid` and no `ask`. |
+| `csmoney_trade` | [CsmoneyTradeSourceData](objects.md#csmoneytradesourcedata) | No | Price data from the CS.MONEY Trade store. Prices are CS.MONEY trade balance, not cash, and run above Market prices. |
 | `variants` | [`Record<string, Variant>`](objects.md#variant) | No | Per-variant price data for items with Doppler and Gamma Doppler phases or Case Hardened tiers. Keyed by display name. |
 
 ### Variant
@@ -332,6 +347,8 @@ A variant of an item (Doppler or Gamma Doppler phase or Case Hardened tier). `yo
 | `skinport` | [SkinportSourceData](objects.md#skinportsourcedata) | No | Price data from Skinport, including Skinport-supplied rolling history windows. |
 | `c5game` | [C5GameSourceData](objects.md#c5gamesourcedata) | No | Price data from C5Game. Ask and bid come from independent collection passes, so timestamps may differ for the same item. |
 | `steam` | [SteamSourceData](objects.md#steamsourcedata) | No | Price data from the Steam Community Market. |
+| `csmoney` | [CsmoneySourceData](objects.md#csmoneysourcedata) | No | Price data from the CS.MONEY P2P Market. `bid` is the Instant Sell price, not a buy order. A base Doppler or Gamma Doppler item has no `bid`. An item with no Market listing can have a `bid` and no `ask`. |
+| `csmoney_trade` | [CsmoneyTradeSourceData](objects.md#csmoneytradesourcedata) | No | Price data from the CS.MONEY Trade store. Prices are CS.MONEY trade balance, not cash, and run above Market prices. |
 
 ### HistoryItem
 
@@ -616,6 +633,8 @@ A single OHLC time bucket. `bucket` is the interval boundary (UTC-aligned, deter
 | `skinport` | [SkinportOHLCSourceData](objects.md#skinportohlcsourcedata) | No | OHLC bucket of Skinport ask prices. |
 | `c5game` | [C5GameOHLCSourceData](objects.md#c5gameohlcsourcedata) | No | OHLC bucket of C5Game ask and bid prices. |
 | `steam` | [SteamOHLCSourceData](objects.md#steamohlcsourcedata) | No | OHLC bucket of Steam Community Market ask and bid prices. |
+| `csmoney` | [CsmoneyOHLCSourceData](objects.md#csmoneyohlcsourcedata) | No | OHLC bucket of CS.MONEY Market ask and Instant Sell bid prices. |
+| `csmoney_trade` | [CsmoneyTradeOHLCSourceData](objects.md#csmoneytradeohlcsourcedata) | No | OHLC bucket of CS.MONEY Trade store prices (ask) and trade-in values (bid). |
 
 ### ArchiveHistoryBucket
 
@@ -691,6 +710,7 @@ One native Steam sale-history bucket. `price` is Steam's median sale price and `
 | --- | --- | --- | --- |
 | `bucket` | `string (date-time)` | Yes | Native Steam bucket start. |
 | `price` | `number \| null` | Yes | Steam median sale price in USD. |
+| `raw_price` | `number \| null` | No | `price` before rounding to the cent, as Steam reports it. |
 | `volume` | `integer \| null` | Yes | Steam purchase count. |
 
 ### BUFFMarketFloatLatestBucket
@@ -1134,6 +1154,15 @@ Structured `data` for Youpin float rank.
 | `rankings` | [LiveFloatRanking[]](objects.md#livefloatranking) | No | The ranked items on this page. |
 | `warnings` | [LiveRowWarning[]](objects.md#liverowwarning) | No | Values cs2.sh couldn't read from the rows. |
 
+### LiveInspectLinksData
+
+`data` for Youpin inspect links.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `listings` | [LiveInspectedListing[]](objects.md#liveinspectedlisting) | No | One row per distinct listing ID, in the order you sent them. |
+| `warnings` | [LiveRowWarning[]](objects.md#liverowwarning) | No | Values cs2.sh couldn't read from the rows. |
+
 ### LiveSearchData
 
 Structured `data` for search.
@@ -1153,7 +1182,7 @@ One listing, in the same shape on every marketplace.
 | `listing_type` | `enum` | No | Allowed: `buy_now`, `auction`, `pre_sale`, `rental`. The kind of listing, such as `buy_now` or `auction`. |
 | `price` | `number \| null` | No | The price, in `currency`, that price filters and sorting use. `null` on rentals. |
 | `currency` | `string \| null` | No | The marketplace's own currency: `USD` or `CNY`. |
-| `created_at` | `string (date-time) \| null` | No | When the listing was created (UTC). |
+| `created_at` | `string (date-time) \| null` | No | When the listing was created (UTC). Always `null` on Youpin, which doesn't report it. |
 | `seller_id` | `string \| null` | No | The seller's ID, which a store request takes as `seller_id`. |
 | `item` | [LiveItem](objects.md#liveitem) | No | The item for sale. |
 | `auction` | [LiveAuction](objects.md#liveauction) \| `null` | No | Auction terms, on auction rows only. |
@@ -1189,7 +1218,7 @@ An applied sticker.
 | --- | --- | --- | --- |
 | `name` | `string \| null` | No | The sticker's name, such as `Sticker \| Crown (Foil)`. |
 | `slot` | `integer \| null` | No | The slot it was applied to. Slots can repeat. |
-| `wear` | `number \| null` | No | The sticker's wear, when the marketplace reports it. |
+| `wear` | `number \| null` | No | The sticker's wear, from 0 to 1, or `null` when the marketplace doesn't report it. CSFloat reports no wear for an unscraped sticker, so on CSFloat `null` means unscraped and the value is never `0`. |
 
 ### LiveCharm
 
@@ -1253,7 +1282,7 @@ One Youpin or CSFloat buy order.
 | `price` | `number \| null` | No | The order's price, in `currency`. |
 | `currency` | `string \| null` | No | The marketplace's own currency. |
 | `quantity` | `integer \| null` | No | The quantity the buyer wants. |
-| `created_at` | `string (date-time) \| null` | No | When the order was created (UTC). |
+| `created_at` | `string (date-time) \| null` | No | When the order was created (UTC). Always `null` on Youpin, which doesn't report it. |
 | `conditions` | [LiveBuyOrderConditions](objects.md#livebuyorderconditions) \| `null` | No | The order's restrictions. `null` means it accepts any copy of the item. |
 
 ### LiveBuyOrderConditions
@@ -1299,6 +1328,59 @@ The listing of a ranked item.
 | `price` | `number \| null` | No | The listing's price, in `currency`. |
 | `currency` | `string \| null` | No | Always `CNY`. |
 | `detail_query` | [LiveQuery](objects.md#livequery) \| `null` | No | The listing detail request for this listing. |
+
+### LiveInspectedListing
+
+One requested listing.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | No | The listing ID you sent. |
+| `item` | [LiveInspectedItem](objects.md#liveinspecteditem) \| `null` | No | The listed item. `null` when there's no inspect link and no asset ID for the listing, for example because it has sold. |
+
+### LiveInspectedItem
+
+A listed item, with the data its inspect link holds.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `market_hash_name` | `string \| null` | No | The English Steam name, without a variant suffix. |
+| `variant` | `string \| null` | No | The variant, such as `Phase 2`, `Ruby`, or `Tier 1`. Append it to `market_hash_name` as ` \| <variant>` for the full name. |
+| `float` | `number \| null` | No | The item's float. `null` when the item has no finish, and usually when it has no inspect link. |
+| `paint_seed` | `integer \| null` | No | The paint seed, which identifies the pattern. `null` when the item has no finish, and usually when it has no inspect link. |
+| `paint_index` | `integer \| null` | No | The paint index, which identifies the finish. `null` when the item has no finish, and usually when it has no inspect link. |
+| `stickers` | `array \| null` | No | Applied stickers, with their positions. `[]` when the item has none, and `null` without an inspect link. |
+| `charms` | `array \| null` | No | Attached charms, with their positions. `[]` when the item has none, and `null` without an inspect link. |
+| `patches` | `array \| null` | No | Patches applied to an agent. `[]` when the item has none, and `null` without an inspect link. |
+| `name_tag` | `string \| null` | No | The text of the item's name tag. |
+| `asset_id` | `string \| null` | No | The item's Steam asset ID. |
+| `inspect_link` | `string \| null` | No | The item's inspect link. It holds the item's data, including the position of every sticker and charm. |
+
+### LivePlacedSticker
+
+An applied sticker, with its position.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `name` | `string \| null` | No | The sticker's name, such as `Sticker \| Crown (Foil)`. |
+| `slot` | `integer \| null` | No | The slot it was applied to. Slots can repeat. |
+| `wear` | `number \| null` | No | The sticker's wear, from `0` for an unscraped sticker to `1`. |
+| `offset_x` | `number \| null` | No | The sticker's horizontal offset from its slot's default position. `0` when it hasn't been moved. |
+| `offset_y` | `number \| null` | No | The sticker's vertical offset from its slot's default position. `0` when it hasn't been moved. |
+| `rotation` | `number \| null` | No | The sticker's rotation in degrees. |
+
+### LivePlacedCharm
+
+An attached charm, with its position.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `name` | `string \| null` | No | The charm's name. |
+| `slot` | `integer \| null` | No | The slot it occupies. |
+| `pattern` | `integer \| null` | No | The charm's pattern. |
+| `offset_x` | `number \| null` | No | The charm's position on the weapon along the x axis. |
+| `offset_y` | `number \| null` | No | The charm's position on the weapon along the y axis. |
+| `offset_z` | `number \| null` | No | The charm's position on the weapon along the z axis. |
 
 ### LiveSearchItem
 
@@ -1423,7 +1505,7 @@ The item in a sale. A value the marketplace didn't report is `null`.
 | `paint_seed` | `integer \| null` | No | The paint seed, which identifies the pattern. |
 | `paint_index` | `integer \| null` | No | The paint index, which identifies the finish. |
 | `variant` | `string \| null` | No | The variant that sold, such as `Phase 2`. |
-| `stickers` | `array \| null` | No | Applied stickers. `[]` when the item has none, and `null` when the marketplace didn't say. |
+| `stickers` | `array \| null` | No | Applied stickers, or `null` when the item has none. |
 | `charms` | `array \| null` | No | Attached charms. `[]` when the item has none, and `null` when the marketplace didn't say. |
 | `patches` | `array \| null` | No | Applied patches. `[]` when the item has none, and `null` when the marketplace didn't say. |
 
@@ -1435,7 +1517,7 @@ An applied sticker on a sold item.
 | --- | --- | --- | --- |
 | `name` | `string \| null` | No | The sticker's name, as the marketplace labels it. |
 | `slot` | `integer \| null` | No | The slot the sticker is applied to. Slots can repeat. |
-| `wear` | `number \| null` | No | The sticker's wear. |
+| `wear` | `number \| null` | No | The sticker's wear, from 0 to 1. CSFloat reports no wear for an unscraped sticker, so `wear` is `null` for it and never `0`. |
 | `offset_x` | `number` | No | The sticker's horizontal placement. Present only when CSFloat reports a placement. |
 | `offset_y` | `number` | No | The sticker's vertical placement. Present only when CSFloat reports a placement. |
 | `rotation` | `number` | No | The sticker's rotation. Present only when CSFloat reports a placement. |

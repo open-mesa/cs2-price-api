@@ -241,12 +241,13 @@ cs2.sh API 的响应对象字段参考。
 | `key` | `object` | 是 | 发起请求的 API 密钥。 |
 | `limits` | `object` | 是 | 账户的请求限额。 |
 | `live` | `Record<string, object>` | 否 | 每个实时限额当前的剩余次数，键与 `limits.live_requests_per_minute` 相同。演示密钥没有此字段。 |
+| `demo` | `object` | 否 | 演示密钥在实时端点以外所有端点上的请求次数和限制。仅演示密钥有此字段。 |
 | `live_demo` | `object` | 否 | 演示密钥的实时请求。仅演示密钥有此字段。 |
 | `endpoints` | `object[]` | 是 | 每个 `/v1` 端点，每个实时操作各列为一个路径。 |
 
 ### LiveResponse
 
-所有实时数据请求的响应。
+除 Youpin 检视链接外，所有实时数据请求的响应。
 
 | 字段 | 类型 | 必需 | 描述 |
 | --- | --- | --- | --- |
@@ -255,6 +256,18 @@ cs2.sh API 的响应对象字段参考。
 | `data` | `object` | 否 | `raw_response: true`（默认）时为市场自身的 JSON，不做修改。`raw_response: false` 时为该操作的结构化对象，即 `LiveListingsData`、`LiveListingDetailData`、`LiveBuyOrdersData`、`SteamBuyOrderBook`、`LiveFloatRankData` 或 `LiveSearchData` 之一。 |
 | `page` | [LivePage](objects.md#livepage) \| `null` | 否 | 下一次请求的分页信息。不分页的操作为 `null`。 |
 | `warnings` | [LiveRequestWarning[]](objects.md#liverequestwarning) | 否 | 关于请求本身的提示。没有提示时不返回此字段。 |
+| `response_time` | `string (date-time)` | 否 | cs2.sh 发送响应的时间（UTC）。 |
+
+### LiveInspectLinksResponse
+
+Youpin 检视链接请求的响应。
+
+| 字段 | 类型 | 必需 | 描述 |
+| --- | --- | --- | --- |
+| `market` | `string` | 否 | 始终为 `youpin`。 |
+| `operation` | `string` | 否 | 始终为 `inspect_links`。 |
+| `data` | [LiveInspectLinksData](objects.md#liveinspectlinksdata) | 否 | 挂单。此操作没有原始形式。 |
+| `page` | `null` | 否 | 始终为 `null`，因为响应不分页。 |
 | `response_time` | `string (date-time)` | 否 | cs2.sh 发送响应的时间（UTC）。 |
 
 ### LiveOptionsResponse
@@ -314,6 +327,8 @@ cs2.sh API 的响应对象字段参考。
 | `skinport` | [SkinportSourceData](objects.md#skinportsourcedata) | 否 | 来自 Skinport 的价格数据，包括 Skinport 提供的滚动历史窗口。 |
 | `c5game` | [C5GameSourceData](objects.md#c5gamesourcedata) | 否 | 来自 C5Game 的价格数据。Ask 和 bid 来自独立采集流程，因此同一饰品的时间戳可能不同。 |
 | `steam` | [SteamSourceData](objects.md#steamsourcedata) | 否 | 来自 Steam 社区市场的价格数据。 |
+| `csmoney` | [CsmoneySourceData](objects.md#csmoneysourcedata) | 否 | 来自 CS.MONEY P2P Market 的价格数据。`bid` 是 Instant Sell 价格，不是求购单。Doppler 或 Gamma Doppler 基础饰品没有 `bid`。在 Market 上没有挂单的饰品可以有 `bid` 而没有 `ask`。 |
+| `csmoney_trade` | [CsmoneyTradeSourceData](objects.md#csmoneytradesourcedata) | 否 | 来自 CS.MONEY Trade 商店的价格数据。价格是 CS.MONEY 交易余额而非现金，且高于 Market 价格。 |
 | `variants` | [`Record<string, Variant>`](objects.md#variant) | 否 | 带有 Doppler 与 Gamma Doppler 相位或 Case Hardened 分层的饰品的逐变体价格数据。按显示名称作为键。 |
 
 ### Variant
@@ -332,6 +347,8 @@ cs2.sh API 的响应对象字段参考。
 | `skinport` | [SkinportSourceData](objects.md#skinportsourcedata) | 否 | 来自 Skinport 的价格数据，包括 Skinport 提供的滚动历史窗口。 |
 | `c5game` | [C5GameSourceData](objects.md#c5gamesourcedata) | 否 | 来自 C5Game 的价格数据。Ask 和 bid 来自独立采集流程，因此同一饰品的时间戳可能不同。 |
 | `steam` | [SteamSourceData](objects.md#steamsourcedata) | 否 | 来自 Steam 社区市场的价格数据。 |
+| `csmoney` | [CsmoneySourceData](objects.md#csmoneysourcedata) | 否 | 来自 CS.MONEY P2P Market 的价格数据。`bid` 是 Instant Sell 价格，不是求购单。Doppler 或 Gamma Doppler 基础饰品没有 `bid`。在 Market 上没有挂单的饰品可以有 `bid` 而没有 `ask`。 |
+| `csmoney_trade` | [CsmoneyTradeSourceData](objects.md#csmoneytradesourcedata) | 否 | 来自 CS.MONEY Trade 商店的价格数据。价格是 CS.MONEY 交易余额而非现金，且高于 Market 价格。 |
 
 ### HistoryItem
 
@@ -616,6 +633,8 @@ cs2.sh API 的响应对象字段参考。
 | `skinport` | [SkinportOHLCSourceData](objects.md#skinportohlcsourcedata) | 否 | Skinport ask 价格的 OHLC 分桶。 |
 | `c5game` | [C5GameOHLCSourceData](objects.md#c5gameohlcsourcedata) | 否 | C5Game ask 和 bid 价格的 OHLC 分桶。 |
 | `steam` | [SteamOHLCSourceData](objects.md#steamohlcsourcedata) | 否 | Steam Community Market ask 和 bid 价格的 OHLC 分桶。 |
+| `csmoney` | [CsmoneyOHLCSourceData](objects.md#csmoneyohlcsourcedata) | 否 | CS.MONEY Market ask 与 Instant Sell bid 价格的 OHLC 分桶。 |
+| `csmoney_trade` | [CsmoneyTradeOHLCSourceData](objects.md#csmoneytradeohlcsourcedata) | 否 | CS.MONEY Trade 商店价格（ask）与以旧换新价值（bid）的 OHLC 分桶。 |
 
 ### ArchiveHistoryBucket
 
@@ -691,6 +710,7 @@ CSFloat 上一天的成交数据。
 | --- | --- | --- | --- |
 | `bucket` | `string (date-time)` | 是 | 原生 Steam 分桶开始时间。 |
 | `price` | `number \| null` | 是 | Steam USD 成交中位价。 |
+| `raw_price` | `number \| null` | 否 | 取整到分之前的 `price`，即 Steam 报告的原始值。 |
 | `volume` | `integer \| null` | 是 | Steam 报告的购买次数。 |
 
 ### BUFFMarketFloatLatestBucket
@@ -1134,6 +1154,15 @@ Youpin 磨损排名的结构化 `data`。
 | `rankings` | [LiveFloatRanking[]](objects.md#livefloatranking) | 否 | 本页的排名饰品。 |
 | `warnings` | [LiveRowWarning[]](objects.md#liverowwarning) | 否 | cs2.sh 无法从数据行中读取的值。 |
 
+### LiveInspectLinksData
+
+Youpin 检视链接的 `data`。
+
+| 字段 | 类型 | 必需 | 描述 |
+| --- | --- | --- | --- |
+| `listings` | [LiveInspectedListing[]](objects.md#liveinspectedlisting) | 否 | 每个不重复的挂单 ID 一行，按发送顺序排列。 |
+| `warnings` | [LiveRowWarning[]](objects.md#liverowwarning) | 否 | cs2.sh 无法从数据行中读取的值。 |
+
 ### LiveSearchData
 
 search 的结构化 `data`。
@@ -1153,7 +1182,7 @@ search 的结构化 `data`。
 | `listing_type` | `enum` | 否 | 允许值: `buy_now`, `auction`, `pre_sale`, `rental`. 挂单类型，例如 `buy_now` 或 `auction`。 |
 | `price` | `number \| null` | 否 | 价格筛选与排序所使用的价格，以 `currency` 计。租赁为 `null`。 |
 | `currency` | `string \| null` | 否 | 市场自身的货币：`USD` 或 `CNY`。 |
-| `created_at` | `string (date-time) \| null` | 否 | 挂单创建时间（UTC）。 |
+| `created_at` | `string (date-time) \| null` | 否 | 挂单创建时间（UTC）。Youpin 不提供该时间，因此在 Youpin 上始终为 `null`。 |
 | `seller_id` | `string \| null` | 否 | 卖家 ID，可在 store 请求中用作 `seller_id`。 |
 | `item` | [LiveItem](objects.md#liveitem) | 否 | 出售的饰品。 |
 | `auction` | [LiveAuction](objects.md#liveauction) \| `null` | 否 | 拍卖条款，仅拍卖行有。 |
@@ -1189,7 +1218,7 @@ search 的结构化 `data`。
 | --- | --- | --- | --- |
 | `name` | `string \| null` | 否 | 印花的名称，例如 `Sticker \| Crown (Foil)`。 |
 | `slot` | `integer \| null` | 否 | 所贴槽位。槽位可以重复。 |
-| `wear` | `number \| null` | 否 | 印花的磨损（若市场提供）。 |
+| `wear` | `number \| null` | 否 | 印花的磨损，取值 0 到 1；市场不提供时为 `null`。CSFloat 不报告未刮擦印花的磨损，因此在 CSFloat 上 `null` 表示未刮擦，且该值从不为 `0`。 |
 
 ### LiveCharm
 
@@ -1253,7 +1282,7 @@ Youpin 预售条款。
 | `price` | `number \| null` | 否 | 订单的价格，以 `currency` 计。 |
 | `currency` | `string \| null` | 否 | 市场自身的货币。 |
 | `quantity` | `integer \| null` | 否 | 买家求购的数量。 |
-| `created_at` | `string (date-time) \| null` | 否 | 订单创建时间（UTC）。 |
+| `created_at` | `string (date-time) \| null` | 否 | 订单创建时间（UTC）。Youpin 不提供该时间，因此在 Youpin 上始终为 `null`。 |
 | `conditions` | [LiveBuyOrderConditions](objects.md#livebuyorderconditions) \| `null` | 否 | 订单的限制条件。`null` 表示接受该饰品的任意一件。 |
 
 ### LiveBuyOrderConditions
@@ -1299,6 +1328,59 @@ Youpin 磨损排名中的一件饰品。
 | `price` | `number \| null` | 否 | 该挂单的价格，以 `currency` 计。 |
 | `currency` | `string \| null` | 否 | 始终为 `CNY`。 |
 | `detail_query` | [LiveQuery](objects.md#livequery) \| `null` | 否 | 该挂单对应的 listing_detail 请求。 |
+
+### LiveInspectedListing
+
+一个所请求的挂单。
+
+| 字段 | 类型 | 必需 | 描述 |
+| --- | --- | --- | --- |
+| `id` | `string` | 否 | 你发送的挂单 ID。 |
+| `item` | [LiveInspectedItem](objects.md#liveinspecteditem) \| `null` | 否 | 挂单中的饰品。该挂单既没有检视链接也没有资产 ID 时为 `null`，例如挂单已售出。 |
+
+### LiveInspectedItem
+
+挂单中的饰品，带有其检视链接所含的数据。
+
+| 字段 | 类型 | 必需 | 描述 |
+| --- | --- | --- | --- |
+| `market_hash_name` | `string \| null` | 否 | 英文 Steam 名称，不含变体后缀。 |
+| `variant` | `string \| null` | 否 | 变体，例如 `Phase 2`、`Ruby` 或 `Tier 1`。将其以 ` \| <variant>` 追加到 `market_hash_name` 后即为完整名称。 |
+| `float` | `number \| null` | 否 | 饰品的磨损值。饰品没有涂装时为 `null`，没有检视链接时通常也为 `null`。 |
+| `paint_seed` | `integer \| null` | 否 | 图案模板（paint seed），用于确定图案。饰品没有涂装时为 `null`，没有检视链接时通常也为 `null`。 |
+| `paint_index` | `integer \| null` | 否 | 涂装编号（paint index），用于确定涂装。饰品没有涂装时为 `null`，没有检视链接时通常也为 `null`。 |
+| `stickers` | `array \| null` | 否 | 已贴印花及其位置。没有印花时为 `[]`，没有检视链接时为 `null`。 |
+| `charms` | `array \| null` | 否 | 已挂挂件及其位置。没有挂件时为 `[]`，没有检视链接时为 `null`。 |
+| `patches` | `array \| null` | 否 | 探员上已贴的布章。没有布章时为 `[]`，没有检视链接时为 `null`。 |
+| `name_tag` | `string \| null` | 否 | 饰品名称标签的文本。 |
+| `asset_id` | `string \| null` | 否 | 饰品的 Steam 资产 ID。 |
+| `inspect_link` | `string \| null` | 否 | 饰品的检视链接。它包含饰品的数据，包括每个印花和挂件的位置。 |
+
+### LivePlacedSticker
+
+已贴印花及其位置。
+
+| 字段 | 类型 | 必需 | 描述 |
+| --- | --- | --- | --- |
+| `name` | `string \| null` | 否 | 印花的名称，例如 `Sticker \| Crown (Foil)`。 |
+| `slot` | `integer \| null` | 否 | 所贴槽位。槽位可以重复。 |
+| `wear` | `number \| null` | 否 | 印花的磨损，未刮过的印花为 `0`，最大为 `1`。 |
+| `offset_x` | `number \| null` | 否 | 印花相对于槽位默认位置的水平偏移。未移动过时为 `0`。 |
+| `offset_y` | `number \| null` | 否 | 印花相对于槽位默认位置的垂直偏移。未移动过时为 `0`。 |
+| `rotation` | `number \| null` | 否 | 印花的旋转角度，以度为单位。 |
+
+### LivePlacedCharm
+
+已挂挂件及其位置。
+
+| 字段 | 类型 | 必需 | 描述 |
+| --- | --- | --- | --- |
+| `name` | `string \| null` | 否 | 挂件的名称。 |
+| `slot` | `integer \| null` | 否 | 所在的槽位。 |
+| `pattern` | `integer \| null` | 否 | 挂件的图案。 |
+| `offset_x` | `number \| null` | 否 | 挂件在武器上沿 x 轴的位置。 |
+| `offset_y` | `number \| null` | 否 | 挂件在武器上沿 y 轴的位置。 |
+| `offset_z` | `number \| null` | 否 | 挂件在武器上沿 z 轴的位置。 |
 
 ### LiveSearchItem
 
@@ -1423,7 +1505,7 @@ cs2.sh 无法从市场数据行中读取的值。
 | `paint_seed` | `integer \| null` | 否 | 图案模板（paint seed），用于确定图案。 |
 | `paint_index` | `integer \| null` | 否 | 涂装编号（paint index），用于确定涂装。 |
 | `variant` | `string \| null` | 否 | 成交的变体，例如 `Phase 2`。 |
-| `stickers` | `array \| null` | 否 | 已贴印花。没有印花时为 `[]`，市场未提供时为 `null`。 |
+| `stickers` | `array \| null` | 否 | 已贴印花；没有印花时为 `null`。 |
 | `charms` | `array \| null` | 否 | 已挂挂件。没有挂件时为 `[]`，市场未提供时为 `null`。 |
 | `patches` | `array \| null` | 否 | 已贴布章。没有布章时为 `[]`，市场未提供时为 `null`。 |
 
@@ -1435,7 +1517,7 @@ cs2.sh 无法从市场数据行中读取的值。
 | --- | --- | --- | --- |
 | `name` | `string \| null` | 否 | 印花的名称，以市场标注为准。 |
 | `slot` | `integer \| null` | 否 | 印花所在的槽位。槽位可以重复。 |
-| `wear` | `number \| null` | 否 | 印花的磨损。 |
+| `wear` | `number \| null` | 否 | 印花的磨损，取值 0 到 1。CSFloat 不报告未刮擦印花的磨损，因此其 `wear` 为 `null`，且从不为 `0`。 |
 | `offset_x` | `number` | 否 | 印花的水平位置。仅在 CSFloat 提供位置时返回。 |
 | `offset_y` | `number` | 否 | 印花的垂直位置。仅在 CSFloat 提供位置时返回。 |
 | `rotation` | `number` | 否 | 印花的旋转角度。仅在 CSFloat 提供位置时返回。 |

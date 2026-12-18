@@ -135,17 +135,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -225,7 +225,7 @@ With `raw_response: false`, `data.buy_orders[]` holds one [LiveBuyOrder](objects
 | `quantity` | How many the buyer wants. |
 | `market_hash_name` | The item the order is for. |
 | `conditions` | What the order requires of the item: `min_float` and `max_float`, `min_fade` and `max_fade`, or `variant`. `null` means the order takes any copy of the item. |
-| `created_at` | When the buyer placed the order. |
+| `created_at` | Always `null`: Youpin doesn't report when an order was placed. |
 
 An order with `conditions` set to `{}` and an `unmapped_condition` entry in `data.warnings` has a condition cs2.sh couldn't read. Treat it as a restricted order, not one that takes any copy.
 
@@ -365,17 +365,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

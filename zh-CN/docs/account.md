@@ -6,7 +6,7 @@
 
 返回你的 API 密钥的套餐、请求限制、每项[实时限额](pricing.md#实时限额)及其剩余额度，以及每个 `/v1` 端点和该密钥能否调用。
 
-所有套餐均可使用，限制为[每秒 10 次请求](using-the-api.md#限制)。它不计入实时限额，也不占用演示密钥的实时请求次数。
+所有套餐均可使用，限制为[每秒 10 次请求](using-the-api.md#限制)。它不计入实时限额，也不占用演示密钥的请求次数或实时请求次数。
 
 ## 请求
 
@@ -75,17 +75,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -176,6 +176,7 @@ data <- resp_body_json(resp)
 | `key` | `object` | 是 | 发起请求的 API 密钥。 |
 | `limits` | `object` | 是 | 账户的请求限额。 |
 | `live` | `Record<string, object>` | 否 | 每个实时限额当前的剩余次数，键与 `limits.live_requests_per_minute` 相同。演示密钥没有此字段。 |
+| `demo` | `object` | 否 | 演示密钥在实时端点以外所有端点上的请求次数和限制。仅演示密钥有此字段。 |
 | `live_demo` | `object` | 否 | 演示密钥的实时请求。仅演示密钥有此字段。 |
 | `endpoints` | `object[]` | 是 | 每个 `/v1` 端点，每个实时操作各列为一个路径。 |
 
@@ -191,11 +192,16 @@ data <- resp_body_json(resp)
 | `limits.live_requests_per_minute` | 每个实时操作的每分钟限额，键为 `<market>/<operation>`，例如 `csfloat/listings`。`<market>/options` 是该市场各个 `/options` 路径共享的那一项限额。演示密钥没有此字段。 |
 | `live.<key>.remaining` | 你现在可以发送的请求数。 |
 | `live.<key>.resets_at` | 限额恢复到满额的时间。限额是持续恢复的。 |
+| `demo.limit` | [演示密钥](pricing.md#演示密钥)在实时端点以外所有端点上总共可用的请求次数。 |
+| `demo.remaining` | 演示密钥剩余的请求次数。在 cs2.sh 无法读取的少数情况下没有此字段。 |
+| `demo.max_items_per_request` | 演示密钥在一个 `items` 列表中最多可以发送的饰品数。 |
+| `demo.history_days` | 演示密钥可以读取的历史天数。 |
+| `demo.earliest_start` | 演示密钥今天可以发送的最早 `start`，格式为 `YYYY-MM-DD`。 |
 | `live_demo.limit` | 演示密钥总共拥有的实时请求次数。 |
 | `live_demo.remaining` | 演示密钥剩余的实时请求次数。 |
 | `live_demo.requests_per_minute` | 演示密钥每分钟可以发送的实时请求数。 |
 | `endpoints[].method`、`endpoints[].path` | 端点的 HTTP 方法和路径。每个实时操作各为一个路径。 |
-| `endpoints[].available` | 密钥的套餐是否包含该端点。实时请求次数已用完的演示密钥，其实时端点仍显示为可用。 |
+| `endpoints[].available` | 密钥的套餐是否包含该端点。演示密钥的所有端点都显示为可用，即使请求次数或实时请求次数已经用完。 |
 | `endpoints[].plan` | 包含该端点的最低套餐。仅在 `available` 为 `false` 时出现。 |
 
 ## 错误

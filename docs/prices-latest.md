@@ -2,9 +2,9 @@
 
 > https://cs2.sh/docs/prices-latest
 
-Real-time bid and ask prices for every CS2 item on Youpin, BUFF, CSFloat, Steam, Skinport, and C5Game in one request, updated every ~5 minutes.
+Real-time bid and ask prices for every CS2 item on Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, and CS.MONEY in one request, updated every ~5 minutes.
 
-Returns the latest bid and ask prices for every item on Youpin, BUFF, CSFloat, Steam, Skinport, and C5Game in one response. It's cs2.sh's main latest-price endpoint.
+Returns the latest bid and ask prices for every item on Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, and CS.MONEY in one response. It's cs2.sh's main latest-price endpoint.
 
 Available on all plans, at [10 requests per second](using-the-api.md#limits). GET returns every item, and POST returns up to 100 items.
 
@@ -24,6 +24,10 @@ For one item's individual listings on Youpin, CSFloat, or Steam, each with its f
 | `steam` | `ask`, `bid`, `ask_volume`, `bid_volume` |
 | `skinport` | `ask`, `ask_volume`, `max_ask`, `mean_ask`, `median_ask`, `24h_history`, `7d_history`, `30d_history`, `90d_history` |
 | `c5game` | `ask`, `bid`, `ask_volume`, `bid_volume` |
+| `csmoney` | `ask`, `bid`, `ask_volume` |
+| `csmoney_trade` | `ask`, `bid`, `ask_volume` |
+
+On `csmoney`, the CS.MONEY P2P Market, `bid` is CS.MONEY's [Instant Sell price](prices-overview.md#ask-bid-and-volumes) (what CS.MONEY pays in cash for the item). On `csmoney_trade`, `bid` is the trade-in value.
 
 Items with Doppler, Gamma Doppler, or Case Hardened prices can include `variants`; see [Variants](using-the-api.md#variants).
 
@@ -101,17 +105,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -242,7 +246,7 @@ data <- resp_body_json(resp)
 | `items.<name>.<source>` | Latest `ask`/`bid` prices and volumes on that marketplace, with `updated_at` and `collected_at`. |
 | `items.<name>.variants` | The same per-source shape for Doppler and Case Hardened variants. |
 
-- Base item source objects are dense: `buff`, `youpin`, `csfloat`, `skinport`, `steam`, and `c5game` are present once any source has data for the item.
+- Base item source objects are dense: `buff`, `youpin`, `csfloat`, `skinport`, `steam`, `c5game`, `csmoney`, and `csmoney_trade` are present once any source has data for the item.
 - Unavailable source fields are `null`.
 - Variant source objects are sparse and appear only when that source has variant data.
 - With `sources`, only the selected sources are returned, and items with no data in them are omitted.
@@ -262,6 +266,8 @@ Price data for an item across all sources. Every source is present unless `sourc
 | `skinport` | [SkinportSourceData](objects.md#skinportsourcedata) | No | Price data from Skinport, including Skinport-supplied rolling history windows. |
 | `c5game` | [C5GameSourceData](objects.md#c5gamesourcedata) | No | Price data from C5Game. Ask and bid come from independent collection passes, so timestamps may differ for the same item. |
 | `steam` | [SteamSourceData](objects.md#steamsourcedata) | No | Price data from the Steam Community Market. |
+| `csmoney` | [CsmoneySourceData](objects.md#csmoneysourcedata) | No | Price data from the CS.MONEY P2P Market. `bid` is the Instant Sell price, not a buy order. A base Doppler or Gamma Doppler item has no `bid`. An item with no Market listing can have a `bid` and no `ask`. |
+| `csmoney_trade` | [CsmoneyTradeSourceData](objects.md#csmoneytradesourcedata) | No | Price data from the CS.MONEY Trade store. Prices are CS.MONEY trade balance, not cash, and run above Market prices. |
 | `variants` | [`Record<string, Variant>`](objects.md#variant) | No | Per-variant price data for items with Doppler and Gamma Doppler phases or Case Hardened tiers. Keyed by display name. |
 
 ### Variant
@@ -280,6 +286,8 @@ A variant of an item (Doppler or Gamma Doppler phase or Case Hardened tier). `yo
 | `skinport` | [SkinportSourceData](objects.md#skinportsourcedata) | No | Price data from Skinport, including Skinport-supplied rolling history windows. |
 | `c5game` | [C5GameSourceData](objects.md#c5gamesourcedata) | No | Price data from C5Game. Ask and bid come from independent collection passes, so timestamps may differ for the same item. |
 | `steam` | [SteamSourceData](objects.md#steamsourcedata) | No | Price data from the Steam Community Market. |
+| `csmoney` | [CsmoneySourceData](objects.md#csmoneysourcedata) | No | Price data from the CS.MONEY P2P Market. `bid` is the Instant Sell price, not a buy order. A base Doppler or Gamma Doppler item has no `bid`. An item with no Market listing can have a `bid` and no `ask`. |
+| `csmoney_trade` | [CsmoneyTradeSourceData](objects.md#csmoneytradesourcedata) | No | Price data from the CS.MONEY Trade store. Prices are CS.MONEY trade balance, not cash, and run above Market prices. |
 
 ## Latest Price Source Data
 
@@ -506,17 +514,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

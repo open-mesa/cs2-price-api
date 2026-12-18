@@ -4,7 +4,7 @@
 
 Youpin、CSFloat 和 Steam 的实时数据：带磨损、图案模板和印花的挂单，求购订单，卖家店铺和市场搜索。
 
-实时端点从 Youpin、CSFloat 和 Steam 获取实时数据：带磨损、图案模板和印花的挂单、求购订单、卖家店铺和市场搜索。每个请求针对单个市场上的一件饰品、一个挂单、一个卖家或一次搜索。如需多件饰品的价格，请使用[价格端点](prices-overview.md)，它返回六个市场上的所有饰品，约每 5 分钟刷新一次。
+实时端点从 Youpin、CSFloat 和 Steam 获取实时数据：带磨损、图案模板和印花的挂单、求购订单、卖家店铺和市场搜索。每个请求针对单个市场上的一件饰品、一个挂单、一个卖家或一次搜索。如需多件饰品的价格，请使用[价格端点](prices-overview.md)，它返回七个市场上的所有饰品，约每 5 分钟刷新一次。
 
 ```http
 POST /v1/live/csfloat/listings
@@ -30,6 +30,7 @@ Content-Type: application/json
 | `buy_orders` | 单个饰品的求购订单 | [支持](live-youpin-buy-orders.md) | [支持](live-csfloat-buy-orders.md) | [支持](live-steam-buy-orders.md) |
 | `float_rank` | 市场对单个饰品的磨损排名 | [支持](live-youpin-float-rank.md) | - | - |
 | `listing_detail` | 按 ID 获取的单个挂单 | [支持](live-youpin-listing-detail.md) | [支持](live-csfloat-listing-detail.md) | [包含在 `listings` 中](live-steam-listings.md) |
+| `inspect_links` | 最多 100 个挂单的检视链接和资产 ID | [支持](live-youpin-inspect-links.md) | [包含在 `listings` 中](live-csfloat-listings.md) | [包含在 `listings` 中](live-steam-listings.md) |
 | `store` | 单个卖家的挂单 | [支持](live-youpin-store.md) | [支持](live-csfloat-store.md) | - |
 
 CSFloat 没有单独的 `search` 操作。不带 `market_hash_name` 的 CSFloat `listings` 请求会按筛选条件搜索整个市场。Steam 没有单独的 `listing_detail` 操作，因为 Steam `listings` 的每一行已经包含挂单的全部详情。
@@ -57,6 +58,7 @@ CSFloat 没有单独的 `search` 操作。不带 `market_hash_name` 的 CSFloat 
 | `search` | `string` | 用于市场文本搜索的文本，仅限有文本搜索的操作。 |
 | `seller_id` | `string` | 卖家，用于 `store`。 |
 | `listing` | `object` | 挂单，用于 `listing_detail`，放在 `listing.listing_id` 中。 |
+| `listing_ids` | `array` | 挂单，用于 `inspect_links`，为 1 到 100 个挂单 ID。 |
 | `listing_type` | `string` | `buy_now`、`auction`、`rental` 或 `pre_sale`，取决于市场是否提供。省略时，请求读取 `buy_now` 挂单。 |
 | `filters` | `object` | 可读的筛选条件，例如价格、磨损、图案模板、相位和印花。 |
 | `sort` | `object` | `field` 以及可选的 `direction`（`asc` 或 `desc`）。 |
@@ -70,7 +72,7 @@ Doppler 相位或其他变体写在名称里，例如 `★ Karambit | Doppler (F
 
 数字可以是 JSON 数字或数字字符串。ID 始终是字符串。
 
-请求不接受页大小或偏移量，也不能批量发送。
+请求不接受页大小或偏移量，也不能批量发送。只有 `inspect_links` 可以接受多个挂单。
 
 ## 筛选与排序
 
@@ -142,7 +144,7 @@ Content-Type: application/json
 
 ## 原始响应与结构化响应
 
-每个实时响应都是一个 [LiveResponse](objects.md#liveresponse)：
+每个实时响应都是一个 [LiveResponse](objects.md#liveresponse)，`inspect_links` 的响应则是一个 [LiveInspectLinksResponse](objects.md#liveinspectlinksresponse)：
 
 | 字段 | 含义 |
 | --- | --- |
@@ -162,6 +164,7 @@ Content-Type: application/json
 | `listing_detail` | `listing`，一个 [LiveListing](objects.md#livelisting) |
 | `buy_orders` | `buy_orders[]`，每项为 [LiveBuyOrder](objects.md#livebuyorder)。Steam 则返回它的订单簿：[SteamBuyOrderBook](objects.md#steambuyorderbook)。 |
 | `float_rank` | `rankings[]`，每项为 [LiveFloatRanking](objects.md#livefloatranking) |
+| `inspect_links` | `listings[]`，每项为 [LiveInspectedListing](objects.md#liveinspectedlisting)。它不接受 `raw_response`，始终是这种结构。 |
 | `search` | `items[]`，每项为 [LiveSearchItem](objects.md#livesearchitem) |
 
 在结构化数据行中，价格是以[市场的货币](#货币)计的数字，每个带价格的数据行都有自己的 `currency`。时间为 UTC 的 RFC 3339 格式。ID 是字符串，因为 CSFloat 的 ID 超出了 JSON 数字能表示的范围。
@@ -174,7 +177,7 @@ Content-Type: application/json
 
 `data.warnings` 列出 cs2.sh 无法映射的每个值，包含数据行的 `index`、`field` 和一个 `code`：`unparsed_value`、`unknown_currency`、`unknown_variant`、`unmapped_condition` 或 `unmapped_row`。cs2.sh 完全无法映射的数据行会被略去，并以 `unmapped_row` 报告。
 
-如果 cs2.sh 无法映射市场的响应，请求会返回 `502`，`details.reason` 为 `structure_unavailable`。此时请改用 `raw_response: true` 重新发送，不必等待。
+如果 cs2.sh 无法映射市场的响应，请求会返回 `502`，`details.reason` 为 `structure_unavailable`。此时请改用 `raw_response: true` 重新发送，不必等待；`inspect_links` 不接受 `raw_response`，不适用此做法。
 
 ## 分页
 
@@ -186,7 +189,7 @@ Content-Type: application/json
 | CSFloat | `listings` 和 `store`：50。 |
 | Steam | `listings`：指定饰品时为 20，不指定时为 30。`search`：30。 |
 
-所有市场的 `listing_detail`，以及 CSFloat 和 Steam 的 `buy_orders`，都不分页。每个分页响应的 `page` 中都有一个 [LivePage](objects.md#livepage)。
+`inspect_links`、所有市场的 `listing_detail`，以及 CSFloat 和 Steam 的 `buy_orders`，都不分页。每个分页响应的 `page` 中都有一个 [LivePage](objects.md#livepage)。
 
 当 `page.next_cursor` 不为 `null` 时，把它作为唯一字段发送到同一路径：
 
@@ -222,7 +225,7 @@ cs2.sh 从不换算实时价格，实时请求也没有 `currency` 参数。
 
 ## 演示密钥
 
-[演示密钥](pricing.md#演示密钥)在其有效期内共有 100 次实时数据请求，而不是按套餐限额计算。没有到达市场的请求不消耗次数。
+[演示密钥](pricing.md#演示密钥的实时请求)在其有效期内共有 100 次实时数据请求，而不是按套餐限额计算。没有到达市场的请求不消耗次数。
 
 ## 延迟
 

@@ -6,7 +6,7 @@ Current CSFloat buy orders for CS2 items, with the price and quantity of each or
 
 Returns current observed CSFloat buy orders for covered items. This primarily includes price and quantity for generic CSFloat buy orders. It also includes, for some items, float range buy orders.
 
-Available on Scale, at [10 requests per second](using-the-api.md#limits). Each request returns every covered item.
+Available on Scale and [demo keys](pricing.md#demo-key), at [10 requests per second](using-the-api.md#limits). Each request returns every covered item.
 
 Prices are in USD by default, or in any supported [currency](using-the-api.md#currency). Data updates every ~10-30 minutes. Doppler and Gamma Doppler phases are supported.
 
@@ -83,17 +83,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

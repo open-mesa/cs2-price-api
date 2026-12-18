@@ -119,17 +119,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -235,9 +235,7 @@ curl -X POST https://api.cs2.sh/v1/live/steam/buy_orders/options \
   -H "Accept-Encoding: gzip" --compressed \
   -H "Content-Type: application/json" \
   -d '{
-  "field": "string",
-  "contains": "string",
-  "cursor": "string"
+  "field": "market_hash_name"
 }'
 ```
 
@@ -253,9 +251,7 @@ headers = {
 }
 
 payload = {
-    "field": "string",
-    "contains": "string",
-    "cursor": "string",
+    "field": "market_hash_name",
 }
 
 response = requests.post(
@@ -281,9 +277,7 @@ const response = await fetch("https://api.cs2.sh/v1/live/steam/buy_orders/option
   method: "POST",
   headers,
   body: JSON.stringify({
-    "field": "string",
-    "contains": "string",
-    "cursor": "string"
+    "field": "market_hash_name"
   }),
 });
 
@@ -307,9 +301,7 @@ import (
 
 func main() {
     payload := map[string]any{
-        "field": "string",
-        "contains": "string",
-        "cursor": "string",
+        "field": "market_hash_name",
     }
     body, _ := json.Marshal(payload)
     req, _ := http.NewRequest("POST", "https://api.cs2.sh/v1/live/steam/buy_orders/options", bytes.NewReader(body))
@@ -321,17 +313,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -346,9 +338,7 @@ func main() {
 library(httr2)
 
 payload <- list(
-  field = "string",
-  contains = "string",
-  cursor = "string"
+  field = "market_hash_name"
 )
 
 resp <- request("https://api.cs2.sh/v1/live/steam/buy_orders/options") |>
@@ -369,50 +359,3 @@ data <- resp_body_json(resp)
 | `field` | `string` | 是 | 要列出可选值的请求字段，例如 `filters.weapon` 或 `filters.stickers.entries[].name`。 |
 | `contains` | `string` | 否 | 选项标签必须包含的文本，不区分大小写。 |
 | `cursor` | `string` | 否 | 上一页选项返回的 `page.next_cursor`，作为唯一字段发送。 |
-
-### 响应
-
-```json
-{
-  "market": "string",
-  "operation": "string",
-  "field": "string",
-  "availability": "string",
-  "completeness": "string",
-  "options": [
-    {
-      "label": "string",
-      "query": {
-        "path": "string",
-        "body": null
-      }
-    }
-  ],
-  "metadata": null,
-  "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
-  },
-  "response_time": "string"
-}
-```
-
-### 响应字段
-
-[LiveOptionsResponse](objects.md#liveoptionsresponse) 字段:
-
-| 字段 | 类型 | 必需 | 描述 |
-| --- | --- | --- | --- |
-| `market` | `string` | 否 | 市场。 |
-| `operation` | `string` | 否 | 可选值所适用的数据操作。 |
-| `field` | `string` | 否 | 可选值所对应的请求字段。 |
-| `availability` | `string` | 否 | 是否能为此请求加载可选值。 |
-| `completeness` | `string` | 否 | 列表包含全部可接受值时为 `complete`。列表为建议值时为 `partial`，其他值也可能有效。 |
-| `options` | [LiveOption[]](objects.md#liveoption) | 否 | 可选值。 |
-| `metadata` | `object` | 否 | 关于可选值列表的信息，例如获取时间。 |
-| `page` | [LivePage](objects.md#livepage) | 否 | 长列表的分页信息。 |
-| `response_time` | `string (date-time)` | 否 | cs2.sh 发送响应的时间（UTC）。 |

@@ -2,11 +2,11 @@
 
 > https://cs2.sh/docs/sales-csfloat
 
-Individual CSFloat sales of a CS2 item: sale price and time, float, paint seed, stickers with wear and placement, charms, and how the item was listed, 100 per page.
+Individual CSFloat sales of a CS2 item: price and time, float, paint seed, stickers with wear and placement, charms, and how it was listed, 100 per page.
 
 Returns one item's recorded [individual CSFloat sales](individual-sales.md), newest first, each with its price, the sale time, how it was listed, and the item's float, paint seed, stickers, and charms.
 
-Available on Scale, at [10 requests per second](using-the-api.md#limits). Each request is for one item, with up to 100 sales per page.
+Available on Scale and [demo keys](pricing.md#demo-key), at [10 requests per second](using-the-api.md#limits). Each request is for one item, with up to 100 sales per page.
 
 Prices are in USD by default, or in any supported [currency](using-the-api.md#currency). Data updates continuously. History starts ~November 1, 2026. Doppler and Gamma Doppler phases are supported.
 
@@ -126,17 +126,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -297,7 +297,7 @@ The item in a sale. A value the marketplace didn't report is `null`.
 | `paint_seed` | `integer \| null` | No | The paint seed, which identifies the pattern. |
 | `paint_index` | `integer \| null` | No | The paint index, which identifies the finish. |
 | `variant` | `string \| null` | No | The variant that sold, such as `Phase 2`. |
-| `stickers` | `array \| null` | No | Applied stickers. `[]` when the item has none, and `null` when the marketplace didn't say. |
+| `stickers` | `array \| null` | No | Applied stickers, or `null` when the item has none. |
 | `charms` | `array \| null` | No | Attached charms. `[]` when the item has none, and `null` when the marketplace didn't say. |
 | `patches` | `array \| null` | No | Applied patches. `[]` when the item has none, and `null` when the marketplace didn't say. |
 

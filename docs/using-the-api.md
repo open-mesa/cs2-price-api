@@ -14,17 +14,19 @@ This page covers the conventions shared across cs2.sh API endpoints, including a
 
 The public API base URL is `https://api.cs2.sh`.
 
-All `/v1` endpoints require a Bearer API key. Every `/v1` request must also accept gzip compression, and POST requests should also include `Content-Type: application/json`:
+All `/v1` endpoints require a Bearer API key. Send `Accept-Encoding: gzip` with every request, and `Content-Type: application/json` with every POST:
 
-| Header | Value | Required for |
+| Header | Value | Send with |
 | --- | --- | --- |
 | `Authorization` | `Bearer YOUR_API_KEY` | All `/v1` endpoints |
-| `Accept-Encoding` | `gzip` | All `/v1` endpoints |
+| `Accept-Encoding` | `gzip` | All endpoints |
 | `Content-Type` | `application/json` | POST endpoints |
 
-Successful `/v1` responses are gzip-encoded. Most HTTP clients decompress them automatically. Error responses are returned as plain JSON.
+With `Accept-Encoding: gzip`, responses are gzip-compressed, which cuts the full `GET /v1/prices/latest` snapshot from about 66 MB to about 5 MB. Some error responses are compressed too. Most HTTP clients decompress both automatically.
 
 Rotating your API key from the dashboard generates a new key and invalidates the old one within ~10 seconds. Until then, the old key still works and the new key returns `401`.
+
+A free [demo key](pricing.md#demo-key) authenticates the same way. It expires after 24 hours and has its own limits on requests, items, and history.
 
 ## GET and POST requests
 
@@ -80,7 +82,7 @@ POST endpoints identify items using `market_hash_name`:
 
 [GET /v1/schema](schema.md) returns every supported item by the same `market_hash_name` accepted by all endpoints. It also contains item metadata, marketplace ids, images, wears, float ranges, and variants.
 
-POST endpoints with an `items` list accept up to 100 items in one request. Live and individual sales requests take one `market_hash_name`.
+POST endpoints with an `items` list accept up to 100 items in one request, or 10 on a [demo key](pricing.md#items-and-history). Live and individual sales requests take one `market_hash_name`.
 
 ## Variants
 
@@ -249,7 +251,7 @@ POST endpoints validate requested items independently. A request can return succ
     {
       "item": "Invalid Item Name",
       "code": "unknown_item",
-      "message": "item not found"
+      "message": "item not found in item schema"
     }
   ]
 }
@@ -345,14 +347,19 @@ Request-level errors use a shared JSON object:
 ```json
 {
   "error": "validation_error",
-  "message": "items must contain at most 100 entries",
-  "request_id": "550e8400-e29b-41d4-a716-446655440000"
+  "message": "max 100 items per request",
+  "request_id": "f363fbdb-3555-4b59-bfbf-c95f33a36e55",
+  "details": {
+    "field": "items",
+    "got": 101,
+    "max": 100
+  }
 }
 ```
 
 `request_id` identifies the failed request and should be included when contacting support.
 
-Some errors also include a `details` object. Every live error has `details.code`, except a `401` and the `400` for a request without `Accept-Encoding: gzip`. Individual sales errors have `details.code` only on a `400` about the request body. Branch on `details`, not on `message`, which is written for people and can change:
+Some errors also include a `details` object. Every live error has `details.code`, except a `401`. Individual sales errors have `details.code` only on a `400` about the request body. Branch on `details`, not on `message`, which is written for people and can change:
 
 | Field | Meaning |
 | --- | --- |
@@ -360,14 +367,15 @@ Some errors also include a `details` object. Every live error has `details.code`
 | `details.field` | The request field the error is about. |
 | `details.allowed_values`, `required_fields`, `required_values`, `conflicts` | What the field accepts, what is missing, or which fields clash. Present when they apply. |
 | `details.retry_after_seconds` | Seconds to wait before retrying, on retryable live errors. |
+| Other fields | The limit or value at fault, such as `max` and `got` above. They differ by error. |
 
 | Status | Meaning |
 | --- | --- |
 | `400` | Missing or invalid request parameters, malformed JSON, or an oversized request. |
 | `401` | Missing, malformed, invalid, or expired API key. |
-| `403` | The requested endpoint is not included in your plan, or a demo key has used all of its live requests and `details.code` is `live_demo_exhausted`. |
-| `404` | Unknown path, or no requested item has data in the relevant dataset. On a live request, the listing, seller, or item doesn't exist on the marketplace. On Developer and demo keys, a path outside the plan returns `403` instead, even when it doesn't exist. |
-| `405` | The endpoint does not support the requested HTTP method. On Developer and demo keys, a method outside the plan returns `403` instead. |
+| `403` | The requested endpoint is not included in your plan, or a demo key has used all of its requests or live requests. `details.code` is then `demo_exhausted` or `live_demo_exhausted`. |
+| `404` | Unknown path, or no requested item has data in the relevant dataset. On a live request, the listing, seller, or item doesn't exist on the marketplace. On Developer keys, a path outside the plan returns `403` instead, even when it doesn't exist. |
+| `405` | The endpoint does not support the requested HTTP method. On Developer keys, a method outside the plan returns `403` instead. |
 | `429` | The request went over the per-second limit or a live per-minute limit. |
 | `500` | Internal server error. |
 | `502` | Live requests only. The marketplace refused the request, timed out, or returned nothing usable, and `details.reason` says which. |
@@ -380,7 +388,7 @@ If a retry fails, increase the delay before each new attempt and add jitter.
 
 A live `429` sets `details.retry_after_seconds`. Its `details.code` is `live_rate_limit` when the operation's per-minute limit is used up, or `live_concurrency_limit` when too many of your requests to that operation are running at once. For `live_concurrency_limit`, wait for one of them to finish.
 
-Individual endpoint pages document any additional error behavior specific to that endpoint. Every live error is under [Errors and retries](live-overview.md#errors-and-retries).
+Individual endpoint pages document any additional error behavior specific to that endpoint. Every live error is under [Errors and retries](live-overview.md#errors-and-retries), and every error specific to a demo key is under [Demo key errors](pricing.md#demo-key-errors).
 
 ## Limits
 
@@ -388,11 +396,12 @@ Individual endpoint pages document any additional error behavior specific to tha
 | --- | --- |
 | Requests | 10 requests per second, per user |
 | Live requests | [Per-minute limits](pricing.md#live-limits) for each operation |
-| Items per POST request | 100 |
+| Items per POST request | 100, or 10 on a demo key |
 | Request body | 1 MiB, or 96 KiB on live and 16 KiB on individual sales |
-| Response compression | gzip required for `/v1` |
 
 No plan has a request quota. Live requests don't count toward the 10 requests per second, and each live operation has its own per-minute limit instead.
+
+A [demo key](pricing.md#demo-key) has 100 requests in total, takes up to 10 items per request, and reads the last 30 days of history.
 
 Historical endpoints also have interval-specific maximum request ranges. These are documented in [Data Coverage](data-coverage.md) and on the relevant endpoint page.
 

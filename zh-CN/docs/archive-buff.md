@@ -2,13 +2,13 @@
 
 > https://cs2.sh/zh-cn/docs/archive-buff
 
-CS2 饰品的 BUFF163 成交价和总供应量，频率最高可达 1-3 小时，数据始于 2024 年 9 月 6 日。
+CS2 饰品的 BUFF163 成交价和总供应量，频率最高可达 1-3 小时，数据始于 2024 年 9 月 5 日。
 
 返回 BUFF 成交趋势图表中的 BUFF 成交价和每日总供应量。
 
-Scale 套餐可用，限制为[每秒 10 次请求](using-the-api.md#限制)。每次请求最多接受 100 件饰品。
+Scale 套餐和[演示密钥](pricing.md#演示密钥)可用，限制为[每秒 10 次请求](using-the-api.md#限制)。每次请求最多接受 100 件饰品。
 
-价格默认以 USD 计，也可以使用任意受支持的[货币](using-the-api.md#货币)。数据每天约更新 1 次。历史始于 2024 年 9 月 6 日。支持 Doppler、Gamma Doppler、Case Hardened、Marble Fade Fire & Ice 和 Crimson Kimono 变体。
+价格默认以 USD 计，也可以使用任意受支持的[货币](using-the-api.md#货币)。数据每天约更新 1 次。历史始于 2024 年 9 月 5 日。支持 Doppler、Gamma Doppler、Case Hardened、Marble Fade Fire & Ice 和 Crimson Kimono 变体。
 
 对于 BUFF 提供了该数据的饰品，响应包含每日 `total_supply`。
 
@@ -132,17 +132,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

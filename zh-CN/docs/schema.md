@@ -2,9 +2,9 @@
 
 > https://cs2.sh/zh-cn/docs/schema
 
-一个 JSON 文件包含每一件 CS2 饰品，随每次游戏更新而更新：约 47,500 件饰品和约 110 个收藏品系列，带有稀有度、外观、磨损区间、id 和图片。
+一个 JSON 文件包含每一件 CS2 饰品，随每次游戏更新而更新：约 50,000 件饰品和约 110 个收藏品系列，带有稀有度、外观、磨损区间、id 和图片。
 
-返回一份包含所有 Counter-Strike 2 饰品的 schema。它有约 47,500 件饰品和约 110 个收藏品系列，以 `market_hash_name` 为键，带有稀有度、外观与磨损区间、市场 id 和饰品图片。
+返回一份包含所有 Counter-Strike 2 饰品的 schema。它有约 50,000 件饰品和约 110 个收藏品系列，以 `market_hash_name` 为键，带有稀有度、外观与磨损区间、市场 id 和饰品图片。
 
 所有套餐均可使用，限制为[每秒 10 次请求](using-the-api.md#限制)。每次请求返回所有饰品。
 
@@ -79,17 +79,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

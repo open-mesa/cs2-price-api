@@ -14,17 +14,19 @@ cs2.sh 每个端点的工作方式：API 密钥认证、market_hash_name 饰品�
 
 公开 API 基础 URL 为 `https://api.cs2.sh`。
 
-所有 `/v1` 端点都需要 Bearer API 密钥。每个 `/v1` 请求还必须接受 gzip 压缩，POST 请求还应包含 `Content-Type: application/json`：
+所有 `/v1` 端点都需要 Bearer API 密钥。每个请求都应发送 `Accept-Encoding: gzip`，每个 POST 请求都应发送 `Content-Type: application/json`：
 
-| 请求头 | 值 | 适用于 |
+| 请求头 | 值 | 随以下请求发送 |
 | --- | --- | --- |
 | `Authorization` | `Bearer YOUR_API_KEY` | 所有 `/v1` 端点 |
-| `Accept-Encoding` | `gzip` | 所有 `/v1` 端点 |
+| `Accept-Encoding` | `gzip` | 所有端点 |
 | `Content-Type` | `application/json` | POST 端点 |
 
-成功的 `/v1` 响应是 gzip 编码的。大多数 HTTP 客户端会自动解压。错误响应以纯 JSON 返回。
+发送 `Accept-Encoding: gzip` 后，响应会经过 gzip 压缩，完整的 `GET /v1/prices/latest` 快照从约 66 MB 减少到约 5 MB。部分错误响应也会被压缩。大多数 HTTP 客户端会自动解压这两种响应。
 
 在仪表盘中轮换 API 密钥会生成一个新密钥，并在约 10 秒内使旧密钥失效。在此之前，旧密钥仍可使用，而新密钥会返回 `401`。
+
+免费的[演示密钥](pricing.md#演示密钥)以同样的方式认证。它在 24 小时后过期，并且在请求次数、饰品数量和历史范围上有自己的限制。
 
 ## GET 与 POST 请求
 
@@ -80,7 +82,7 @@ POST 端点使用 `market_hash_name` 标识饰品：
 
 [GET /v1/schema](schema.md) 按所有端点所接受的同一 `market_hash_name` 返回每一件受支持的饰品。它还包含饰品元数据、市场 id、图片、外观、磨损区间和变体。
 
-带有 `items` 列表的 POST 端点在一次请求中最多接受 100 件饰品。实时请求和单笔成交请求接受一个 `market_hash_name`。
+带有 `items` 列表的 POST 端点在一次请求中最多接受 100 件饰品，[演示密钥](pricing.md#饰品数量与历史范围)最多 10 件。实时请求和单笔成交请求接受一个 `market_hash_name`。
 
 ## 变体
 
@@ -249,7 +251,7 @@ POST 端点会独立校验请求的饰品。一次请求可以在同一个 `200`
     {
       "item": "Invalid Item Name",
       "code": "unknown_item",
-      "message": "item not found"
+      "message": "item not found in item schema"
     }
   ]
 }
@@ -345,14 +347,19 @@ cursor 的有效期取决于端点：
 ```json
 {
   "error": "validation_error",
-  "message": "items must contain at most 100 entries",
-  "request_id": "550e8400-e29b-41d4-a716-446655440000"
+  "message": "max 100 items per request",
+  "request_id": "f363fbdb-3555-4b59-bfbf-c95f33a36e55",
+  "details": {
+    "field": "items",
+    "got": 101,
+    "max": 100
+  }
 }
 ```
 
 `request_id` 标识失败的请求，联系支持时应一并提供。
 
-部分错误还包含 `details` 对象。每个实时错误都有 `details.code`，`401` 以及请求缺少 `Accept-Encoding: gzip` 时的 `400` 除外。单笔成交错误只在与请求体有关的 `400` 上带有 `details.code`。请根据 `details` 而不是 `message` 来分支处理，`message` 是写给人看的，可能会变化：
+部分错误还包含 `details` 对象。每个实时错误都有 `details.code`，`401` 除外。单笔成交错误只在与请求体有关的 `400` 上带有 `details.code`。请根据 `details` 而不是 `message` 来分支处理，`message` 是写给人看的，可能会变化：
 
 | 字段 | 含义 |
 | --- | --- |
@@ -360,14 +367,15 @@ cursor 的有效期取决于端点：
 | `details.field` | 错误所涉及的请求字段。 |
 | `details.allowed_values`、`required_fields`、`required_values`、`conflicts` | 该字段接受什么、缺少什么，或哪些字段相互冲突。适用时出现。 |
 | `details.retry_after_seconds` | 重试前需要等待的秒数，出现在可重试的实时错误上。 |
+| 其他字段 | 出错的限制或值，例如上例中的 `max` 和 `got`。不同错误的字段不同。 |
 
 | 状态码 | 含义 |
 | --- | --- |
 | `400` | 请求参数缺失或无效、JSON 格式错误，或请求过大。 |
 | `401` | API 密钥缺失、格式错误、无效或已过期。 |
-| `403` | 请求的端点不包含在你的套餐中，或者演示密钥已用完全部实时请求次数，此时 `details.code` 为 `live_demo_exhausted`。 |
-| `404` | 未知路径，或所请求的饰品在相关数据集中均无数据。在实时请求上，表示该挂单、卖家或饰品在市场上不存在。使用 Developer 和演示密钥时，套餐范围之外的路径会改为返回 `403`，即使该路径不存在。 |
-| `405` | 该端点不支持所请求的 HTTP 方法。使用 Developer 和演示密钥时，套餐范围之外的方法会改为返回 `403`。 |
+| `403` | 请求的端点不包含在你的套餐中，或者演示密钥已用完全部请求次数或实时请求次数，此时 `details.code` 为 `demo_exhausted` 或 `live_demo_exhausted`。 |
+| `404` | 未知路径，或所请求的饰品在相关数据集中均无数据。在实时请求上，表示该挂单、卖家或饰品在市场上不存在。使用 Developer 密钥时，套餐范围之外的路径会改为返回 `403`，即使该路径不存在。 |
+| `405` | 该端点不支持所请求的 HTTP 方法。使用 Developer 密钥时，套餐范围之外的方法会改为返回 `403`。 |
 | `429` | 请求超出了每秒限制或某项实时每分钟限额。 |
 | `500` | 内部服务器错误。 |
 | `502` | 仅实时请求。市场拒绝了请求、超时或没有返回可用的内容，`details.reason` 会说明是哪一种。 |
@@ -380,7 +388,7 @@ cursor 的有效期取决于端点：
 
 实时请求的 `429` 会设置 `details.retry_after_seconds`。当该操作的每分钟限额用完时，它的 `details.code` 为 `live_rate_limit`；当你对该操作同时进行中的请求过多时，为 `live_concurrency_limit`。遇到 `live_concurrency_limit` 时，请等待其中一个请求完成。
 
-各端点页面记录了该端点特有的其他错误行为。所有实时错误见[错误与重试](live-overview.md#错误与重试)。
+各端点页面记录了该端点特有的其他错误行为。所有实时错误见[错误与重试](live-overview.md#错误与重试)，演示密钥特有的所有错误见[演示密钥错误](pricing.md#演示密钥错误)。
 
 ## 限制
 
@@ -388,11 +396,12 @@ cursor 的有效期取决于端点：
 | --- | --- |
 | 请求 | 每个用户每秒 10 个请求 |
 | 实时请求 | 每个操作的[每分钟限额](pricing.md#实时限额) |
-| 每个 POST 请求的饰品数 | 100 |
+| 每个 POST 请求的饰品数 | 100，演示密钥为 10 |
 | 请求体 | 1 MiB，实时请求为 96 KiB，单笔成交为 16 KiB |
-| 响应压缩 | `/v1` 必须使用 gzip |
 
 任何套餐都没有请求配额。实时请求不计入每秒 10 次的请求限制，每个实时操作改为使用自己的每分钟限额。
+
+[演示密钥](pricing.md#演示密钥)总共有 100 次请求，每次请求最多 10 个饰品，并且只能读取最近 30 天的历史。
 
 历史端点还有按间隔划分的最大请求范围。这些记录在[数据覆盖范围](data-coverage.md)和相关端点页面中。
 

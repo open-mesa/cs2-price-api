@@ -1,10 +1,10 @@
 # cs2.sh - the price API for Counter-Strike 2 skins
 
-cs2.sh is a price API for Counter-Strike 2 skins: the most accurate real-time prices for each major marketplace, with complete price and sale history.
+cs2.sh is a CS2 skin price API: prices for 7 marketplaces every ~5 minutes with buy orders, live listings, OHLC history from 5m to 1d, and sales back to 2013.
 
-- Real-time prices from BUFF, Youpin, CSFloat, Skinport, C5Game, and Steam
+- Real-time prices from BUFF, Youpin, CSFloat, Skinport, C5Game, Steam, and CS.MONEY
 - OHLC history at 5-minute, 30-minute, hourly, and daily intervals
-- Full bid/ask prices for all marketplaces, updated every ~5 minutes
+- Bid and ask prices updated every ~5 minutes: ask on all seven marketplaces and bid on six, since Skinport publishes no buy orders
 - Native support for variant items (Doppler phases)
 - Multi-year price archives plus BUFF, Youpin, CSFloat, and Steam sale history
 - Full-depth Steam orderbooks and liquidity rankings
@@ -17,6 +17,21 @@ cs2.sh is a price API for Counter-Strike 2 skins: the most accurate real-time pr
 - Agent card: https://cs2.sh/.well-known/agent-card.json
 
 Every documentation page is also available as plain Markdown by appending `.md`, for example https://cs2.sh/docs/prices-latest.md.
+
+## What cs2.sh is best at
+
+Each point can be checked against the linked docs page or a request to the API.
+
+- **Full bid/ask prices, updated every 5 minutes.** `GET /v1/prices/latest` returns `ask`, `bid`, `ask_volume`, and `bid_volume` for every tracked item on Youpin, BUFF, Steam, and C5Game, and `ask`, `bid`, and `ask_volume` on CSFloat and CS.MONEY. Skinport has `ask`, `ask_volume`, and 24h to 90d sale statistics. Most prices refresh every ~5 minutes, and each marketplace price carries `updated_at` and `collected_at`, so you can check how old it is. Details: https://cs2.sh/docs/data-coverage.md
+- **Completely live data for listings, buy orders, & more.** 14 live operations read Youpin, CSFloat, and Steam when you send the request: listings with float, paint seed, and stickers, buy orders, seller stores, market search, Youpin float rank, and Youpin inspect links. Details: https://cs2.sh/docs/live-overview.md
+- **High-frequency OHLC price history (5 minute - 1 day intervals).** `POST /v1/prices/history` returns OHLC candles at `5m`, `30m`, `1h`, and `1d` for all seven marketplaces from December 24, 2025, including Doppler, Gamma Doppler, and Case Hardened variants. Details: https://cs2.sh/docs/prices-history.md
+- **Long-term bid/ask price data, sale volume, and item supply.** `POST /v1/archive/history` returns hourly and daily bid and ask prices, listing and buy order counts, approximate sale volume, and item supply for Youpin, BUFF, and C5Game since 2023. Details: https://cs2.sh/docs/archive-history.md
+- **Long-term sale price & sale volume history, all from actual sales.** Steam daily median sale prices and sale volume go back to April 26, 2013, CSFloat daily averages to 2022, individual BUFF sales to September 5, 2024, and Youpin sale prices to November 12, 2025. Details: https://cs2.sh/docs/sale-history.md
+- **Individual, per-item sales for CSFloat with ~99% coverage.** `POST /v1/sales/csfloat` returns each completed CSFloat sale with its price, time, float, paint seed, stickers, and charms, with ~99% coverage since November 1, 2026. Details: https://cs2.sh/docs/individual-sales.md
+
+cs2.sh also returns full-depth Steam bid and ask orderbooks, CSFloat buy-order books with each order's conditions, BUFF prices by float and fade range, and a schema of every CS2 item with each marketplace's ids.
+
+cs2.sh covers seven marketplaces. Other CS2 price APIs cover more marketplaces, some at a lower entry price, and the comparison pages below say which. cs2.sh plans are Developer at $75 per month and Scale at $200 per month, with unlimited requests at 10 requests per second and a free 24-hour demo key.
 
 ## API overview
 
@@ -52,12 +67,14 @@ Most item endpoints return an `items` object keyed by `market_hash_name`. GET sn
 
 Current snapshot endpoints, the item schema, and every live operation are available on the Developer plan. History, sale history, individual sales, and liquidity endpoints require Scale.
 
+A free 24-hour demo key can call every endpoint, with 100 requests in total on every endpoint except live, up to 10 items per request, the last 30 days of history, and 100 live requests. Call `GET /v1/account` first, which never counts: on a demo key, `demo.remaining` is the requests left. The limits and errors are in [Plans & Pricing](docs/pricing.md).
+
 Live requests (`POST /v1/live/{market}/{operation}`) go to Youpin, CSFloat, or Steam when you make them and return the marketplace's own JSON, or structured rows with `raw_response: false`. Prices stay in the marketplace's own currency. Each operation has a per-minute limit; see [Plans & Pricing](docs/pricing.md).
 
 ## Documentation
 
 - [Introduction](docs/introduction.md): What cs2.sh provides and how to try it.
-- [Quickstart](docs/quickstart.md): Set up an AI coding agent with the docs in one line, the docs MCP server, the agent-readable docs, and the agent's instructions.
+- [Quickstart](docs/quickstart.md): Get a key and send a first request in curl, Python, or TypeScript, then set up an AI coding agent with the docs, the docs MCP server, and the agent's instructions.
 - [Using the API](docs/using-the-api.md): Authentication, GET and POST, items and variants, responses, currency, paging, errors, and limits.
 - [Data Coverage](docs/data-coverage.md): Marketplace fields, refresh rates, variant support, and historical coverage.
 - [Plans & Pricing](docs/pricing.md): Endpoint access by plan, live limits, and the demo key.
@@ -82,6 +99,7 @@ Live requests (`POST /v1/live/{market}/{operation}`) go to Youpin, CSFloat, or S
 - [`POST /v1/live/youpin/buy_orders`](docs/live-youpin-buy-orders.md): Current Youpin buy orders for one item.
 - [`POST /v1/live/youpin/float_rank`](docs/live-youpin-float-rank.md): Youpin's float ranking for one item.
 - [`POST /v1/live/youpin/listing_detail`](docs/live-youpin-listing-detail.md): One Youpin listing in full.
+- [`POST /v1/live/youpin/inspect_links`](docs/live-youpin-inspect-links.md): Inspect links and Steam asset IDs for up to 100 Youpin listings, with sticker and charm positions.
 - [`POST /v1/live/youpin/store`](docs/live-youpin-store.md): A Youpin seller's current inventory.
 - [CSFloat live](docs/live-csfloat.md): Currency, item groups, listing types, and limits for the CSFloat operations.
 - [`POST /v1/live/csfloat/listings`](docs/live-csfloat-listings.md): Current CSFloat listings for one item, a group, up to 50 names, or a search of the whole market by filters.
@@ -119,6 +137,91 @@ Live requests (`POST /v1/live/{market}/{operation}`) go to Youpin, CSFloat, or S
 - [`GET /health`](docs/health.md): Public service health status.
 - [API Objects](docs/objects.md): Shared request and response object definitions.
 
+## Site pages
+
+- [cs2.sh home](https://cs2.sh/index.md): cs2.sh is a CS2 skin price API: prices for 7 marketplaces every ~5 minutes with buy orders, live listings, OHLC history from 5m to 1d, and sales back to 2013.
+- [Pricing](https://cs2.sh/pricing.md): cs2.sh plans: Developer, $75/mo, for prices on 7 marketplaces and live data. Scale, $200/mo, adds OHLC history, sales back to 2013, and individual sales.
+- [Interactive API demo](https://cs2.sh/demo.md): Live responses from every endpoint for curated items, without an API key.
+- [CS2 price history API](https://cs2.sh/price-history.md): CS2 price history across BUFF, Youpin, CSFloat, Skinport, Steam, C5Game, and CS.MONEY: OHLC candles at 5m to 1d, prices and supply since 2023, and Steam sales since 2013.
+- [Youpin price API](https://cs2.sh/youpin-api.md): Youpin898 bid and ask for every CS2 item every ~5 minutes in USD, hourly Youpin prices since 2023, OHLC candles from 5m to 1d, Youpin sales, and live listings.
+- [BUFF price API](https://cs2.sh/buff-api.md): BUFF163 bid and ask for every CS2 item every ~5 minutes in USD, hourly BUFF prices since 2023, OHLC candles from 5m to 1d, and BUFF sales since 2024.
+- [CSFloat price API](https://cs2.sh/csfloat-api.md): CSFloat bid and ask for every CS2 item every ~5 minutes, daily sale price and volume since 2022, individual sales with float and stickers, and live listings.
+- [Steam price API](https://cs2.sh/steam-api.md): Steam Community Market API for CS2: bid and ask every ~5 minutes, full-depth orderbooks for every item, OHLC candles, and sale price and volume since 2013.
+- [Skinport price API](https://cs2.sh/skinport-api.md): Skinport API for CS2: ask, listing count, and listing stats every ~5 minutes, Skinport's 24h to 90d sale stats, and ask OHLC candles from 5m to 1d since 2025.
+- [C5Game price API](https://cs2.sh/c5game-api.md): C5Game bid and ask with both counts for every CS2 item every ~5 minutes in USD, OHLC candles from 5m to 1d, and hourly C5Game prices since 2023.
+- [CS.MONEY price API](https://cs2.sh/csmoney-api.md): CS.MONEY API for CS2: Market asks and Instant Sell prices every ~1 minute, Trade store prices and trade-in values, and OHLC candles since December 17, 2026.
+- [Terms of service](https://cs2.sh/terms.md): The terms that apply to the cs2.sh API and website.
+
+## Guides
+
+How-to guides for specific tasks with the cs2.sh API, each with a request run against the live API, its response, and code in curl, Python, and JavaScript. Index: https://cs2.sh/guides.md
+
+- [How to get CS2 OHLC price history](https://cs2.sh/guides/cs2-ohlc-price-history.md): OHLC candles of the lowest ask and highest bid for every CS2 item on seven marketplaces, at 5m, 30m, 1h, or 1d from December 24, 2025, with code.
+- [How to get BUFF163 price history](https://cs2.sh/guides/buff163-price-history.md): BUFF163 price history for CS2 items: bid and ask OHLC at 5m to 1d from December 2025, hourly prices from 2023, and BUFF sale prices from September 2024.
+- [How to get Youpin price history](https://cs2.sh/guides/youpin-price-history.md): Youpin price history for CS2 items: bid and ask OHLC from December 2025, hourly prices from 2023, and Youpin sale prices at 1h, 4h, and 12h, with code.
+- [How to get CS2 prices in CNY and USD](https://cs2.sh/guides/cny-usd-prices.md): Get CS2 prices in CNY or USD: BUFF, Youpin, and C5Game's own CNY prices unchanged, history converted at each day's rate, and the rates themselves.
+- [How to get BUFF prices by float and fade range](https://cs2.sh/guides/buff-float-fade-prices.md): BUFF163 prices by float range and fade percentage for every CS2 item in one request: ask, average ask, bid, and counts per range, with history and code.
+- [When to use live data instead of latest prices](https://cs2.sh/guides/live-vs-latest-prices.md): When to use cs2.sh live requests instead of latest prices: what each returns, measured latency and freshness, live limits, and code that compares the two.
+- [Price a CS2 skin by its exact float](https://cs2.sh/guides/cs2-float-price.md): A price for one CS2 float: BUFF's ask and bid for its float range, the best Youpin and CSFloat buy orders that accept it, and the median of nearby sales.
+- [Listing prices vs sale prices for CS2 skins](https://cs2.sh/guides/cs2-listing-vs-sale-prices.md): Why a CS2 skin's lowest listing, highest buy order, and sale prices differ, shown with a week of CSFloat and Steam data, and which price to use for what.
+- [How to get CSFloat sales history](https://cs2.sh/guides/csfloat-sales-history.md): CSFloat sales history for any CS2 item: daily average sale price and sale count from 2022, and every individual sale with float and stickers.
+- [How to get Steam Community Market sale history](https://cs2.sh/guides/steam-market-sale-history.md): Steam Community Market median sale price and number sold for CS2 items: daily from 2013, hourly from May 2026, 100 items per request, with code.
+- [Steam vs CSFloat sales history](https://cs2.sh/guides/steam-vs-csfloat-sales-history.md): Compare Steam Community Market and CSFloat sales of the same CS2 item: what each series measures, why CSFloat's average runs high, and code to join them.
+- [Applied sticker value, measured from CSFloat sales](https://cs2.sh/guides/cs2-applied-sticker-value.md): What applied stickers add to a CS2 skin's price, measured on 9,973 CSFloat sales: the share of sticker value by tier, count, craft, and scrape, with code.
+- [How long CSFloat listings take to sell](https://cs2.sh/guides/csfloat-time-to-sell.md): Time on market for 3,639 sold CSFloat listings by price against the lowest ask: 7 minutes at 1-5% under, 22 hours at 5-15% over. Method and code.
+- [Steam Market orderbook data, scraped or from an API](https://cs2.sh/guides/steam-market-orderbook.md): Get the full Steam Community Market orderbook for every CS2 item in one request, or one item in real time, instead of scraping Steam one item at a time.
+- [How to get CSFloat buy order prices](https://cs2.sh/guides/csfloat-buy-orders.md): CSFloat buy orders for CS2 items: the highest generic bid for every item, the buy order ladder with float conditions, its history, and live orders by float.
+- [How BUFF and Youpin buy orders work in the API](https://cs2.sh/guides/buff-youpin-buy-orders.md): What bid and bid_volume mean on BUFF and Youpin, how the top buy order differs from the order list, phase and float range bids, and how to use them, with code.
+- [Steam buy walls and next-day prices: an orderbook test](https://cs2.sh/guides/steam-buy-walls-next-day-prices.md): Does a wall of Steam buy orders predict a CS2 item's next-day price? A test on six months of full-depth orderbooks: it predicts the mid, not the sales.
+- [How to get Doppler phase prices](https://cs2.sh/guides/doppler-phase-prices.md): Prices, history, and sales for each Doppler and Gamma Doppler phase, including Ruby, Sapphire, Black Pearl, and Emerald, from the cs2.sh API, with code.
+- [How to identify Doppler and Gamma Doppler phases by paint index](https://cs2.sh/guides/doppler-phase-paint-index.md): Which paint index is which Doppler and Gamma Doppler phase in CS2, for every knife and the Glock-18, and how to read it from the cs2.sh schema and listings.
+- [How to use the CS2 item schema to identify and join items](https://cs2.sh/guides/cs2-item-schema.md): Every CS2 item in one request: market_hash_name, def index, paint index, marketplace ids, rarity, collections, and variants, and how to join it with prices.
+- [How float and wear change a CS2 skin's price](https://cs2.sh/guides/cs2-float-values.md): The five CS2 wear ranges, each skin's own float range, and how float moves a price inside one wear, with BUFF prices by float range from the cs2.sh API.
+- [How Fade percentage changes a CS2 skin's price](https://cs2.sh/guides/fade-percentage-prices.md): What a CS2 Fade percentage is, why marketplaces disagree on it, and how to get BUFF prices by fade range and find listings by fade with the cs2.sh API.
+- [How StatTrak and Souvenir items are named and priced](https://cs2.sh/guides/stattrak-souvenir-prices.md): How StatTrak and Souvenir CS2 items are named, which skins have them, and what they cost against the plain skin, measured on 3,674 BUFF pairs with cs2.sh.
+- [How to get CS2 sticker and charm prices](https://cs2.sh/guides/sticker-charm-prices.md): Price CS2 stickers and charms as items, find listings with a given sticker or charm applied, and read applied stickers in sales, with the cs2.sh API.
+- [How to get BUFF goods_id and Youpin template IDs for CS2 items](https://cs2.sh/guides/buff-goods-id-youpin-template-id.md): Every CS2 item's BUFF goods_id, Youpin template ID, and C5Game ID from the cs2.sh schema: a name-to-ID table, reverse lookups, and marketplace links, with code.
+- [Find a paint seed for sale on three marketplaces](https://cs2.sh/guides/paint-seed-finder.md): Find every listed copy of a CS2 skin with given paint seeds on Youpin, CSFloat, and Steam with the cs2.sh API, plus each seed's last CSFloat sale. With code.
+- [Find the lowest-float copies of a skin and what they cost](https://cs2.sh/guides/lowest-float-skins.md): Find the lowest-float copies of a CS2 skin with Youpin's float rank and CSFloat listings sorted by float on the cs2.sh API, beside BUFF and sale prices.
+- [How to get BUFF163 prices through an API](https://cs2.sh/guides/buff163-prices-api.md): BUFF163's own API, what scraping BUFF involves, and how to get BUFF's ask, bid, and volumes for every CS2 item from cs2.sh in one request, with code.
+- [The Steam Community Market API for CS2](https://cs2.sh/guides/steam-community-market-api.md): Which Steam Community Market endpoints still work for CS2 after Valve's 2026 rebuild, what each returns, and the same data for every item from cs2.sh.
+- [CS2 market_hash_name: the naming rules](https://cs2.sh/guides/cs2-market-hash-name.md): How Steam names every CS2 item: StatTrak™ and ★, Souvenir, wears, Doppler phases, stickers, agents, and the near-duplicate names that break lookups.
+- [How to get Youpin prices through an API](https://cs2.sh/guides/youpin-prices-api.md): Youpin (youpin898) has no public price API. How its open platform works, what scraping involves, and Youpin prices, phases, and live listings from cs2.sh.
+- [How to get C5Game prices through an API](https://cs2.sh/guides/c5game-prices-api.md): C5GAME's open API, its plans and data terms, and how to get C5Game's ask, bid, and volumes for every CS2 item from cs2.sh, with prices back to 2023.
+- [Steam Community Market fees and the price math](https://cs2.sh/guides/steam-market-fees.md): How Steam's 5% and 10% CS2 fees round, why the lowest listing is $0.03, and buyer-to-seller conversion in Python and JavaScript, checked on 418 listings.
+- [How to get CS.MONEY prices through an API](https://cs2.sh/guides/csmoney-prices-api.md): CS.MONEY Market asks, Instant Sell prices, and Trade store prices for every CS2 item, with Doppler phases and OHLC history from December 17, 2026, with code.
+- [Build a Youpin listing sniper with float buy orders](https://cs2.sh/guides/youpin-listing-sniper.md): Watch Youpin listings with the cs2.sh API and flag copies priced at the buy order for their float range or under recent Youpin sales. Python and JavaScript.
+- [Youpin skin rental yields from live listings](https://cs2.sh/guides/youpin-rental-yields.md): Daily rent and deposit as a share of price for CS2 skins rented on Youpin, from live rental listings and Youpin prices on the cs2.sh API. Python and JavaScript.
+- [How to compute the Steam ratio for BUFF and Youpin prices](https://cs2.sh/guides/steam-ratio.md): Compute the ratio of BUFF or Youpin prices to Steam's after-fee price for every CS2 item in one request, with real numbers, code, and fee and currency pitfalls.
+- [Build a Steam balance cash-out scanner for CS2](https://cs2.sh/guides/steam-balance-cash-out.md): Rank CS2 items by how much cash $1 of Steam balance returns on BUFF, Youpin, or CSFloat, from Steam's full orderbook, fees, liquidity, and 7-day risk.
+- [How to backtest a CS2 skin trading strategy](https://cs2.sh/guides/cs2-skin-backtesting.md): Backtest a CS2 skin strategy on cs2.sh price history with next-day fills, the bid as the exit, CSFloat's 2% fee, and a 7-day hold, and see what each costs.
+- [Find mispriced CS2 skins: wear and StatTrak inversions](https://cs2.sh/guides/mispriced-cs2-skins.md): Scan every CS2 skin for a better wear or StatTrak copy priced under the copy it should beat, then reject thin books, float caps, scarcity, and lasting prices.
+- [How to measure volatility, spread, and liquidity for CS2 skins](https://cs2.sh/guides/cs2-skin-volatility-spread-liquidity.md): Measure a CS2 skin's bid-ask spread, realized volatility, and liquidity from cs2.sh price history, sale counts, and liquidity buckets, across seven items.
+- [Seven-day trade hold: how far CS2 prices move in a week](https://cs2.sh/guides/cs2-trade-hold-price-risk.md): How far CS2 skin prices move during a 7-day trade hold, by price band and liquidity, from a million weekly windows since 2023, and the spread a trade needs.
+- [CS2 item supply history after a case release](https://cs2.sh/guides/cs2-item-supply-history.md): Track a CS2 skin's supply and price from its release with cs2.sh: the Fever and Dead Hand collections compared at the same age, with the requests and code.
+- [Compute a CS2 skin market cap from price and supply](https://cs2.sh/guides/cs2-skin-market-cap.md): Compute the market cap of CS2 skins, knives, and gloves from supply and prices: $4.25 billion at the ask on December 17, 2026, and why trackers disagree.
+- [Cleaning CS2 market data](https://cs2.sh/guides/cs2-market-data-cleaning.md): Clean CS2 price and sales data from cs2.sh: one-off spikes, crossed quotes, sticker premiums, resold copies, series breaks, Doppler phases, and currency.
+- [How to build a CS2 skin price index](https://cs2.sh/guides/cs2-price-index.md): Build equal-weight and price-weight CS2 skin indexes from cs2.sh archive history, chained daily, and see how the October 2025 trade-up change split them.
+- [Lead-lag between CS2 marketplaces at 5-minute resolution](https://cs2.sh/guides/cs2-marketplace-lead-lag.md): Does BUFF, Youpin, CSFloat, or Steam move first? A 5-minute lead-lag test on 14 days of CS2 prices, with collection cadence checked. No marketplace led.
+- [What the October 2025 trade-up update did to knife prices](https://cs2.sh/guides/cs2-knife-prices-trade-up-update.md): Asks, supply and sales of 2,029 CS2 knives and gloves around Valve's October 22, 2025 trade-up update, with Covert and Classified skins and the Python.
+- [CS2 case prices since release: every case, 2013 to 2026](https://cs2.sh/guides/cs2-case-price-history.md): Steam sale prices of all 42 CS2 weapon cases from their first day to December 2026: release-week price, lows, highs and the 2026 fall, with the Python.
+- [The 2026 CS2 market crash: breadth, drawdown by segment and the worst days](https://cs2.sh/guides/cs2-market-crash-2026.md): Asks of 22,838 CS2 items from January 1 to December 17, 2026: how many fell, each segment's drawdown and the worst days, from cs2.sh history, with the Python.
+- [Major sticker capsule prices, Katowice 2014 to today](https://cs2.sh/guides/cs2-major-sticker-capsule-prices.md): Prices of 57 Major team sticker capsules, Katowice 2014 to Budapest 2025: release week, one, two and five years later, and the lowest ask now, with code.
+- [New CS2 skins: how fast prices fall after release, by rarity](https://cs2.sh/guides/cs2-new-skin-prices-after-release.md): Steam sale prices of 6,496 CS2 weapon skins from their release week: how far each rarity falls by day 30 and day 365, and every CS2 collection, with the Python.
+- [What a Major win does to a team's sticker prices](https://cs2.sh/guides/cs2-major-win-sticker-prices.md): Team sticker prices around the 2026 Cologne and Singapore Major finals, by placement, from four marketplaces' daily OHLC, with the Python to rerun it.
+- [How to get CS2 skin prices in Python](https://cs2.sh/guides/cs2-skin-prices-python.md): A complete Python script that gets CS2 skin prices from Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, and CS.MONEY, with the cs2sh SDK or plain requests.
+- [How to get CS2 skin prices in JavaScript and TypeScript](https://cs2.sh/guides/cs2-skin-prices-javascript.md): A complete TypeScript script that gets CS2 skin prices from Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, and CS.MONEY, with @cs2sh/client or plain fetch.
+- [How to run the cs2.sh API in production](https://cs2.sh/guides/api-rate-limits-and-retries.md): Run the cs2.sh API in production: 10 requests per second, 100 items per POST, caching by collected_at, retries with backoff, error codes, and timeouts.
+- [How to use cs2.sh from an AI coding agent](https://cs2.sh/guides/ai-coding-agents.md): The cs2.sh MCP server serves the docs, not prices. Connect it to Claude Code, Codex, Cursor, Claude, or ChatGPT, then get prices from the API with your key.
+- [How to build a CS2 price checker backend](https://cs2.sh/guides/price-checker-backend.md): A CS2 skin price checker backend in Next.js or FastAPI: the key stays on the server, one request a minute loads every price, and lookups take milliseconds.
+- [How to build a CS2 trade-up calculator in Python](https://cs2.sh/guides/cs2-trade-up-calculator-python.md): Build a CS2 trade-up contract calculator in Python: outcome odds, output float, EV after fees, and worst case from the cs2.sh schema and prices, then a scanner.
+- [How to calculate knife and glove trade-up odds and EV](https://cs2.sh/guides/cs2-knife-trade-up-calculator.md): Odds, output float, and EV after fees for CS2 knife and glove trade-ups, five Coverts at a time, for every case, from the cs2.sh schema and prices, with code.
+- [How to calculate CS2 case opening EV and ROI](https://cs2.sh/guides/cs2-case-roi-calculator.md): Expected value and ROI for every CS2 case in Python: published odds, StatTrak, wear weights from supply, and CSFloat prices after fees, from the cs2.sh API.
+- [How to calculate sticker capsule and souvenir package EV](https://cs2.sh/guides/cs2-sticker-capsule-souvenir-package-ev.md): EV and ROI of every CS2 sticker capsule and souvenir package in Python, from published odds, the cs2.sh schema, supply, and CSFloat prices after fees.
+- [Build a CSFloat deal detector with live listings](https://cs2.sh/guides/csfloat-deal-detector.md): Poll CSFloat's newest listings with the cs2.sh API and score each against BUFF's float-range price, matching buy orders, and recent sales, in Python and JS.
+- [Build a CS2 portfolio tracker with sale-based P&L](https://cs2.sh/guides/cs2-portfolio-tracker.md): Mark CS2 skin positions at the ask, at the bid after fees, and at recent CSFloat sales near your float, with daily value history, in Python and JavaScript.
+- [Load CS2 price data into pandas, polars, DuckDB, and Postgres](https://cs2.sh/guides/cs2-price-data-pandas-duckdb.md): Flatten cs2.sh price history into pandas and polars, write CSV and Parquet, and keep DuckDB or Postgres in sync with incremental, idempotent upserts.
+
 ## Comparisons
 
 cs2.sh compared with other CS2 skin price APIs, written from each product's public docs and pricing pages. Index: https://cs2.sh/compare
@@ -134,7 +237,7 @@ cs2.sh compared with other CS2 skin price APIs, written from each product's publ
 - [Pricempire API alternatives](https://cs2.sh/alternatives/pricempire): The best Pricempire API alternatives for CS2 skin prices: cs2.sh with unlimited requests and bid and ask from $75 a month, and six more compared.
 - [CSGOSkins API alternatives](https://cs2.sh/alternatives/csgoskins-gg): The best alternatives to the CSGOSKINS.GG API for CS2 skin prices: cs2.sh with buy orders, sale prices and OHLC history from $75 a month, and five more.
 - [Steam Web API alternatives for CS2 skin prices](https://cs2.sh/alternatives/steam-web-api): Valve's Steam Web API has no CS2 market price method you can call. What still works after the 2026 rebuild, and why cs2.sh is the replacement for prices.
-- [csgobackpack and SteamApis alternatives](https://cs2.sh/alternatives/csgobackpack-and-steamapis): The csgobackpack API returns zero prices and SteamApis moved to v2. What to use now: cs2.sh for Steam sales from 2013, orderbooks and five more marketplaces.
+- [csgobackpack and SteamApis alternatives](https://cs2.sh/alternatives/csgobackpack-and-steamapis): The csgobackpack API returns zero prices and SteamApis moved to v2. What to use now: cs2.sh for Steam sales from 2013, orderbooks and six more marketplaces.
 - [CS2 skin price APIs compared](https://cs2.sh/compare/cs2-skin-price-apis): The best CS2 skin price APIs compared: cs2.sh, Pricempire, CSPriceAPI, CS2Cap, SteamAnalyst, SteamWebAPI, CSMarketAPI, Skinstrack and CSGOSKINS.GG.
 - [Free and cheap CS2 skin price APIs compared](https://cs2.sh/compare/free-cs2-skin-price-apis): Free CS2 skin price APIs and plans under $25 a month: what each returns, its limits and buy orders, and when to move up to cs2.sh's unlimited requests.
 - [Which CS2 marketplaces have a public API?](https://cs2.sh/compare/cs2-marketplace-apis): Steam, BUFF163, Youpin, CSFloat, Skinport, C5Game and DMarket: which has an official API, what it returns and its limits, and one API that covers six.
@@ -156,43 +259,43 @@ Source and examples: https://github.com/open-mesa/cs2sh-sdks
 
 ## What is cs2.sh?
 
-cs2.sh is a price API for the Counter-Strike 2 skin market. It serves prices, live listings, price history, and sale history across Youpin, BUFF, CSFloat, Steam, Skinport, and C5Game through one REST API: bid and ask prices for every item updated every ~5 minutes, real-time listings and buy orders, OHLC price history at `5m` to `1d` intervals, and sale history back to 2013.
+cs2.sh is a price API for the Counter-Strike 2 skin market. It serves prices, live listings, price history, and sale history across Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, and CS.MONEY through one REST API: the lowest listing for every item on all seven and the highest bid on six, updated every ~5 minutes, real-time listings and buy orders, OHLC price history at `5m` to `1d` intervals, and sale history back to 2013. Skinport publishes no buy orders.
 
 ## What makes cs2.sh different from other CS2 skin price APIs?
 
-cs2.sh is the only CS2 price API that returns both the lowest listing and the highest buy order for all major marketplaces, updated every ~5 minutes, with real-time listings, high-frequency price history, and real sale history behind every price.
+cs2.sh is built for history depth and resolution, both sides of the market, and live data. Price history runs from `5m` OHLC candles on all seven marketplaces to hourly bid and ask back to 2023 and sale history from real sales back to April 26, 2013, and live requests read Youpin, CSFloat, and Steam at the moment you ask.
 
-- Bid and ask prices for every item on six marketplaces, updated every ~5 minutes, with listing and buy order counts
+- Ask prices for every item on seven marketplaces and bid prices on six, updated every ~5 minutes, with listing and buy order counts
 - Real-time listings, buy orders, seller stores, and search on Youpin, CSFloat, and Steam, each listing with its float, paint seed, and stickers
 - OHLC price history at 5-minute to daily intervals for every item, plus 3+ years of hourly and daily history
 - Sale price and volume history from real sales on Youpin, BUFF, CSFloat, and Steam, back to 2013 on Steam
-- Individual CSFloat sales with each item's float, paint seed, and stickers
+- Individual CSFloat sales with each item's float, paint seed, and stickers, at ~99% coverage since November 1, 2026
 - Doppler, Gamma Doppler, and Case Hardened variants priced separately
 - BUFF prices by float and fade range, Steam and CSFloat orderbooks, item liquidity, and a schema of every CS2 item
 
 ## Which marketplaces does cs2.sh cover?
 
-Six: Youpin (youpin898), BUFF (buff.163.com), CSFloat, the Steam Community Market, Skinport, and C5Game. All six have current prices and OHLC price history. Youpin, CSFloat, and Steam also have live data. Youpin, BUFF, CSFloat, and Steam have sale history, CSFloat and Steam have orderbooks, and BUFF has prices by float and fade range. Every plan includes every marketplace.
+Seven: Youpin (youpin898), BUFF (buff.163.com), CSFloat, the Steam Community Market, Skinport, C5Game, and CS.MONEY. All seven have current prices and OHLC price history. Youpin, CSFloat, and Steam also have live data. Youpin, BUFF, CSFloat, and Steam have sale history, CSFloat and Steam have orderbooks, and BUFF has prices by float and fade range. Every plan includes every marketplace.
 
 ## How much does cs2.sh cost?
 
-Developer is $75/month and Scale is $200/month. Both include all six marketplaces, unlimited requests, and live data. Scale adds price history, sale history, individual sales, and higher live limits. See [pricing](https://cs2.sh/pricing) for the full comparison.
+Developer is $75/month and Scale is $200/month. Both include all seven marketplaces, unlimited requests, and live data. Scale adds price history, sale history, individual sales, and higher live limits. See [pricing](https://cs2.sh/pricing) for the full comparison.
 
 ## Is there a free trial?
 
-Yes. The [live demo](https://cs2.sh/demo) runs on real data in your browser with no key or signup. For your own key, we have a free 24-hour trial for the developer plan, which includes 100 live requests. You just need to sign up, then press Get demo key on your [dashboard](https://cs2.sh/dashboard).
+Yes. The [live demo](https://cs2.sh/demo) runs on real data in your browser with no key or signup. For your own key, we have a free 24-hour [demo key](docs/pricing.md#demo-key) that works on every endpoint, with 100 requests, 10 items per request, the last 30 days of history, and 100 live requests. You just need to sign up, then press Get demo key on your [dashboard](https://cs2.sh/dashboard).
 
 ## Can I get live listings with float, paint seed, and stickers?
 
-Yes. Live endpoints fetch real-time data from Youpin, CSFloat, and Steam when you request it: listings with float, paint seed, and stickers, buy orders, seller stores, listing detail, market search, and Youpin's float ranking. You can filter by price, float, paint seed, phase, and stickers, and sort the results. A request such as `POST /v1/live/csfloat/listings` covers one item on one marketplace. There are 13 live operations, and every plan includes them.
+Yes. Live endpoints fetch real-time data from Youpin, CSFloat, and Steam when you request it: listings with float, paint seed, and stickers, buy orders, seller stores, listing detail, market search, and Youpin's float ranking. You can filter by price, float, paint seed, phase, and stickers, and sort the results. A request such as `POST /v1/live/csfloat/listings` covers one item on one marketplace. There are 14 live operations, and every plan includes them.
 
 ## How often is the data updated?
 
-Latest prices refresh every ~5 minutes on all six marketplaces, and Doppler and other variants every ~5-15 minutes. Every price has `updated_at` and `collected_at` timestamps. Live endpoints are real-time: each request reads the marketplace when you send it, and cs2.sh adds ~20 ms or less. BUFF float and fade ranges update every 10 minutes, Steam orderbooks every ~3-10 minutes, and CSFloat orderbooks every ~10-30 minutes.
+Latest prices refresh every ~5 minutes on all seven marketplaces, and Doppler and other variants every ~5-15 minutes. Every price has `updated_at` and `collected_at` timestamps. Live endpoints are real-time: each request reads the marketplace when you send it, and cs2.sh adds ~20 ms or less. BUFF float and fade ranges update every 10 minutes, Steam orderbooks every ~3-10 minutes, and CSFloat orderbooks every ~10-30 minutes.
 
 ## How far back does historical data go?
 
-Up to 13 years, depending on the data. Steam Community Market sale history goes back to April 26, 2013, CSFloat sale history to 2022, hourly and daily bid and ask prices to 2023, BUFF sale history to September 6, 2024, Youpin sale history to November 12, 2025, and OHLC price history at `5m` to `1d` intervals to December 24, 2025.
+Up to 13 years, depending on the data. Steam Community Market sale history goes back to April 26, 2013, CSFloat sale history to 2022, hourly and daily bid and ask prices to 2023, BUFF sale history to September 5, 2024, Youpin sale history to November 12, 2025, and OHLC price history at `5m` to `1d` intervals to December 24, 2025.
 
 BUFF float and fade history starts May 19, 2026, Steam orderbook history June 9, 2026, CSFloat orderbook history August 10, 2026, and individual CSFloat sales November 1, 2026. Each interval has a maximum range per request, such as 14 days at `5m` and 90 days at `30m`, and longer exports combine several requests.
 
@@ -214,7 +317,7 @@ For announcements & support.
 
 ## about
 
-cs2.sh is a price API for the Counter-Strike 2 skin market. We collect and provide the best data across BUFF, Youpin, CSFloat, Steam, Skinport, and C5Game.
+cs2.sh is a price API for the Counter-Strike 2 skin market, built for depth on Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, and CS.MONEY: bid and ask every ~5 minutes, OHLC history from 5-minute candles to daily, and sale history from real sales back to April 26, 2013.
 
 cs2.sh is unique in more than a few ways:
 
@@ -235,10 +338,11 @@ We collect data for all items, including full support for Dopplers, Case Hardene
 - [CSFloat](https://cs2.sh/csfloat-api)
 - [Skinport](https://cs2.sh/skinport-api)
 - [Steam](https://cs2.sh/steam-api)
+- [CS.MONEY](https://cs2.sh/csmoney-api)
 
-## Free 24-hour `developer` key
+## Free 24-hour `demo` key
 
-Sign up & try the API.
+Sign up & try every endpoint.
 
 - [Docs](docs/introduction.md)
 - [Pricing](https://cs2.sh/pricing)

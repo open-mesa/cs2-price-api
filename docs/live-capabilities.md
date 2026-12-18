@@ -10,7 +10,7 @@ Available on all plans, at [10 requests per second](using-the-api.md#limits).
 
 It lists every operation, whether or not your plan includes it.
 
-It isn't a live request. It doesn't count toward the [live limits](pricing.md#live-limits) or use a demo key's live requests.
+It isn't a live request. It doesn't count toward the [live limits](pricing.md#live-limits) or use any of a demo key's requests or live requests.
 
 ## Query parameters
 
@@ -88,17 +88,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

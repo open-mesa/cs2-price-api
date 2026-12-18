@@ -6,7 +6,7 @@ CS2 饰品按磨损区间和渐变区间划分的 BUFF163 OHLC 价格历史，�
 
 返回 BUFF 磨损区间和渐变区间的 OHLC 历史。
 
-Scale 套餐可用，限制为[每秒 10 次请求](using-the-api.md#限制)。每次请求最多接受 100 件饰品。
+Scale 套餐和[演示密钥](pricing.md#演示密钥)可用，限制为[每秒 10 次请求](using-the-api.md#限制)。每次请求最多接受 100 件饰品。
 
 价格默认以 USD 计，也可以使用任意受支持的[货币](using-the-api.md#货币)。数据每 10 分钟更新一次。历史始于 2026 年 5 月 19 日。间隔为 `30m`（单次请求最多 90 天）、`1h`（365 天）和 `1d`（不限）。支持 Doppler、Gamma Doppler 和 Case Hardened 变体。
 
@@ -137,17 +137,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

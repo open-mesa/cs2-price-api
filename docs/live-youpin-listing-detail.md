@@ -133,17 +133,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -230,7 +230,7 @@ Listing detail returns the [shared live errors](live-overview.md#errors-and-retr
 
 ## POST /v1/live/youpin/listing_detail/options
 
-Listing detail takes no filters and no sorting, so its options path has nothing useful to list. It exists because every live operation has one.
+Listing detail takes no filters and no sorting. Its options path lists only the variant names of an item that has them, such as a Doppler's phases, for `market_hash_name`.
 
 ### Request
 
@@ -244,9 +244,8 @@ curl -X POST https://api.cs2.sh/v1/live/youpin/listing_detail/options \
   -H "Accept-Encoding: gzip" --compressed \
   -H "Content-Type: application/json" \
   -d '{
-  "field": "string",
-  "contains": "string",
-  "cursor": "string"
+  "market_hash_name": "★ Karambit | Doppler (Factory New)",
+  "field": "market_hash_name"
 }'
 ```
 
@@ -262,9 +261,8 @@ headers = {
 }
 
 payload = {
-    "field": "string",
-    "contains": "string",
-    "cursor": "string",
+    "market_hash_name": "★ Karambit | Doppler (Factory New)",
+    "field": "market_hash_name",
 }
 
 response = requests.post(
@@ -290,9 +288,8 @@ const response = await fetch("https://api.cs2.sh/v1/live/youpin/listing_detail/o
   method: "POST",
   headers,
   body: JSON.stringify({
-    "field": "string",
-    "contains": "string",
-    "cursor": "string"
+    "market_hash_name": "★ Karambit | Doppler (Factory New)",
+    "field": "market_hash_name"
   }),
 });
 
@@ -316,9 +313,8 @@ import (
 
 func main() {
     payload := map[string]any{
-        "field": "string",
-        "contains": "string",
-        "cursor": "string",
+        "market_hash_name": "★ Karambit | Doppler (Factory New)",
+        "field": "market_hash_name",
     }
     body, _ := json.Marshal(payload)
     req, _ := http.NewRequest("POST", "https://api.cs2.sh/v1/live/youpin/listing_detail/options", bytes.NewReader(body))
@@ -330,17 +326,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -355,9 +351,8 @@ func main() {
 library(httr2)
 
 payload <- list(
-  field = "string",
-  contains = "string",
-  cursor = "string"
+  market_hash_name = "★ Karambit | Doppler (Factory New)",
+  field = "market_hash_name"
 )
 
 resp <- request("https://api.cs2.sh/v1/live/youpin/listing_detail/options") |>

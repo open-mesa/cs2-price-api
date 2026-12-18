@@ -6,7 +6,7 @@ CS2 饰品当前的 CSFloat 求购订单，包含每个订单的价格和数量�
 
 返回已覆盖饰品当前观测到的 CSFloat 求购订单。主要包括普通 CSFloat 求购订单的价格和数量。部分饰品还包括磨损区间求购订单。
 
-Scale 套餐可用，限制为[每秒 10 次请求](using-the-api.md#限制)。每次请求返回所有已覆盖的饰品。
+Scale 套餐和[演示密钥](pricing.md#演示密钥)可用，限制为[每秒 10 次请求](using-the-api.md#限制)。每次请求返回所有已覆盖的饰品。
 
 价格默认以 USD 计，也可以使用任意受支持的[货币](using-the-api.md#货币)。数据约每 10-30 分钟更新一次。支持 Doppler 和 Gamma Doppler 相位。
 
@@ -83,17 +83,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

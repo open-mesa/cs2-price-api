@@ -2,13 +2,13 @@
 
 > https://cs2.sh/docs/archive-csfloat
 
-CSFloat average sale price and sale volume for CS2 items at 1d frequency, with data from 2022.
+CSFloat average sale price and sale volume for CS2 items at 1d frequency, with data from April 2020.
 
 Returns CSFloat daily average sale price and sale volume.
 
-Available on Scale, at [10 requests per second](using-the-api.md#limits). Each request takes up to 100 items.
+Available on Scale and [demo keys](pricing.md#demo-key), at [10 requests per second](using-the-api.md#limits). Each request takes up to 100 items.
 
-Prices are in USD by default, or in any supported [currency](using-the-api.md#currency). Data updates ~1-2x per day. History starts in 2022. The interval is `1d`. Doppler, Gamma Doppler, and Case Hardened variants are supported.
+Prices are in USD by default, or in any supported [currency](using-the-api.md#currency). Data updates ~1-2x per day. History starts in April 2020, with sparse days before 2022. The interval is `1d`. Doppler, Gamma Doppler, and Case Hardened variants are supported.
 
 [POST /v1/sales/csfloat](sales-csfloat.md) returns single CSFloat sales with their float and stickers.
 
@@ -120,17 +120,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

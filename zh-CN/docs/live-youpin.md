@@ -4,7 +4,7 @@
 
 cs2.sh 的 Youpin 实时端点：CNY 价格，模板、挂单和卖家 ID，以及一口价、租赁、拍卖和预售挂单。
 
-Youpin 有六个实时操作：挂单、搜索、求购订单、磨损排名、挂单详情和卖家店铺。它是唯一提供租赁和预售挂单以及磨损排名的市场。
+Youpin 有七个实时操作：挂单、搜索、求购订单、磨损排名、挂单详情、检视链接和卖家店铺。它是唯一提供租赁和预售挂单以及磨损排名的市场。
 
 | 操作 | 返回 |
 | --- | --- |
@@ -13,6 +13,7 @@ Youpin 有六个实时操作：挂单、搜索、求购订单、磨损排名、�
 | [buy_orders](live-youpin-buy-orders.md) | 单个饰品的求购订单 |
 | [float_rank](live-youpin-float-rank.md) | Youpin 对单个饰品的磨损排名 |
 | [listing_detail](live-youpin-listing-detail.md) | 单个挂单的完整信息 |
+| [inspect_links](live-youpin-inspect-links.md) | 最多 100 个挂单的检视链接和资产 ID，带印花和挂件的位置 |
 | [store](live-youpin-store.md) | 单个卖家的挂单 |
 
 每个操作都使用共享的[实时请求格式](live-overview.md#请求)。价格（包括价格筛选）以 CNY 计，cs2.sh 不会对其进行[换算](live-overview.md#货币)。
@@ -24,7 +25,7 @@ Youpin 的 ID 是纯数字字符串，各有自己的字段。
 | ID | 请求字段 | 从哪里获取 |
 | --- | --- | --- |
 | 模板 ID（Youpin 对饰品的 ID） | `item_id` | [schema](schema.md) 中的 `ids.youpin`，或搜索数据行上的 `item_id` |
-| 挂单 ID | `listing.listing_id` | 挂单数据行上的 `id` |
+| 挂单 ID | `listing.listing_id`、`listing_ids` | 挂单数据行上的 `id` |
 | 用户 ID（卖家） | `seller_id` | 挂单数据行上的 `seller_id` |
 
 各操作需要的标识：
@@ -34,6 +35,7 @@ Youpin 的 ID 是纯数字字符串，各有自己的字段。
 | `listings`、`buy_orders`、`float_rank` | `market_hash_name` 或 `item_id`，二者恰好其一 |
 | `search` | 没有必需项。发送 `search` 文本、`filters`，或两者都发。 |
 | `listing_detail` | `listing.listing_id` |
+| `inspect_links` | `listing_ids`，1 到 100 个 |
 | `store` | `seller_id` |
 
 不在 [schema](schema.md) 中的 `market_hash_name` 会返回 `400`，`details.code` 为 `unknown_value`，cs2.sh 绝不会退而改用文本搜索。模板 ID 则无论饰品是否在 schema 中都可以使用。
@@ -68,7 +70,7 @@ Youpin 用 `search` 文本匹配它的中文饰品名称，cs2.sh 不做翻译�
 
 ## 延迟
 
-一次请求通常需要约 0.4-0.8 秒。
+一次请求通常需要约 0.4-0.8 秒，`inspect_links` 请求约 1-3 秒。
 
 ## 限额
 
@@ -80,7 +82,7 @@ Youpin 用 `search` 文本匹配它的中文饰品名称，cs2.sh 不做翻译�
 
 `page.total_count` 可能是 Youpin 对整件饰品的计数，而不是针对你的筛选条件的计数，这时 `page.total_exact` 为 `false`。
 
-在结构化数据行中，印花的 `wear` 始终为 `null`。没有涂装的饰品（例如探员和挂件）的 `float`、`paint_seed` 和 `paint_index` 为 `null`。
+在结构化数据行中，印花的 `wear`、`asset_id` 和 `inspect_link` 始终为 `null`。[inspect_links](live-youpin-inspect-links.md) 会返回这三项。没有涂装的饰品（例如探员和挂件）的 `float`、`paint_seed` 和 `paint_index` 为 `null`。
 
 原始响应使用 Youpin 的字段名，标签和消息为中文。空结果的列表可能缺失或为 `null`。
 

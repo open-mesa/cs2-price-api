@@ -129,17 +129,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -234,9 +234,7 @@ curl -X POST https://api.cs2.sh/v1/live/csfloat/listing_detail/options \
   -H "Accept-Encoding: gzip" --compressed \
   -H "Content-Type: application/json" \
   -d '{
-  "field": "string",
-  "contains": "string",
-  "cursor": "string"
+  "field": "listing.listing_id"
 }'
 ```
 
@@ -252,9 +250,7 @@ headers = {
 }
 
 payload = {
-    "field": "string",
-    "contains": "string",
-    "cursor": "string",
+    "field": "listing.listing_id",
 }
 
 response = requests.post(
@@ -280,9 +276,7 @@ const response = await fetch("https://api.cs2.sh/v1/live/csfloat/listing_detail/
   method: "POST",
   headers,
   body: JSON.stringify({
-    "field": "string",
-    "contains": "string",
-    "cursor": "string"
+    "field": "listing.listing_id"
   }),
 });
 
@@ -306,9 +300,7 @@ import (
 
 func main() {
     payload := map[string]any{
-        "field": "string",
-        "contains": "string",
-        "cursor": "string",
+        "field": "listing.listing_id",
     }
     body, _ := json.Marshal(payload)
     req, _ := http.NewRequest("POST", "https://api.cs2.sh/v1/live/csfloat/listing_detail/options", bytes.NewReader(body))
@@ -320,17 +312,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -345,9 +337,7 @@ func main() {
 library(httr2)
 
 payload <- list(
-  field = "string",
-  contains = "string",
-  cursor = "string"
+  field = "listing.listing_id"
 )
 
 resp <- request("https://api.cs2.sh/v1/live/csfloat/listing_detail/options") |>
@@ -368,50 +358,3 @@ data <- resp_body_json(resp)
 | `field` | `string` | Yes | The request field to list choices for, such as `filters.weapon` or `filters.stickers.entries[].name`. |
 | `contains` | `string` | No | Text that a choice's label must contain, matched without regard to case. |
 | `cursor` | `string` | No | The `page.next_cursor` from the previous page of choices, sent as the only field. |
-
-### Response
-
-```json
-{
-  "market": "string",
-  "operation": "string",
-  "field": "string",
-  "availability": "string",
-  "completeness": "string",
-  "options": [
-    {
-      "label": "string",
-      "query": {
-        "path": "string",
-        "body": null
-      }
-    }
-  ],
-  "metadata": null,
-  "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
-  },
-  "response_time": "string"
-}
-```
-
-### Response fields
-
-[LiveOptionsResponse](objects.md#liveoptionsresponse) fields:
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `market` | `string` | No | The marketplace. |
-| `operation` | `string` | No | The data operation the choices apply to. |
-| `field` | `string` | No | The request field the choices are for. |
-| `availability` | `string` | No | Whether choices could be loaded for this request. |
-| `completeness` | `string` | No | `complete` when the list holds every accepted value. `partial` when it holds suggestions, and other values may also work. |
-| `options` | [LiveOption[]](objects.md#liveoption) | No | The choices. |
-| `metadata` | `object` | No | Information about the choice list, such as when it was fetched. |
-| `page` | [LivePage](objects.md#livepage) | No | Paging for long choice lists. |
-| `response_time` | `string (date-time)` | No | When cs2.sh sent the response (UTC). |

@@ -6,7 +6,7 @@ CSFloat buy order snapshots for CS2 items at 1h-1d frequency, with data from Aug
 
 Returns CSFloat buy order snapshots over time. This endpoint is the same shape as [GET /v1/market/csfloat/latest](csfloat-orderbook-latest.md).
 
-Available on Scale, at [10 requests per second](using-the-api.md#limits). Each request takes up to 100 items.
+Available on Scale and [demo keys](pricing.md#demo-key), at [10 requests per second](using-the-api.md#limits). Each request takes up to 100 items.
 
 Prices are in USD by default, or in any supported [currency](using-the-api.md#currency). Data updates every ~10-30 minutes. History starts August 10, 2026. Intervals are `1h` (up to 365 days per request) and `1d` (unlimited). Doppler and Gamma Doppler phases are supported.
 
@@ -131,17 +131,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

@@ -2,9 +2,9 @@
 
 > https://cs2.sh/docs/prices-overview
 
-Which cs2.sh price endpoint to use: latest bid and ask for every CS2 item, OHLC price history, long-term history from 2023, and BUFF prices by float and fade.
+Which cs2.sh price endpoint to use: latest bid and ask for every CS2 item, OHLC price history, long-term history from 2022, and BUFF prices by float and fade.
 
-The price endpoints return current and historical bid and ask prices for every CS2 item on Youpin, BUFF, CSFloat, Steam, Skinport, and C5Game.
+The price endpoints return current and historical bid and ask prices for every CS2 item on Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, and CS.MONEY.
 
 ## Choose an endpoint
 
@@ -16,7 +16,7 @@ The price endpoints return current and historical bid and ask prices for every C
 | [GET /v1/market/buff/latest](buff-float-latest.md) | Current BUFF prices by float range or fade percentage | All plans |
 | [POST /v1/market/buff/history](buff-float-history.md) | BUFF float and fade price history | Scale |
 
-`prices/history` begins on December 24, 2025. `archive/history` has hourly and daily data from 2023 for Youpin, BUFF, and C5Game.
+`prices/history` begins on December 24, 2025. `archive/history` has hourly and daily data from December 25, 2022 for Youpin, BUFF, and C5Game.
 
 ## Ask, bid, and volumes
 
@@ -28,6 +28,8 @@ Every price is one marketplace's price for one item:
 | `bid` | The current highest generic buy order, one with no float or other requirement. |
 | `ask_volume` | The number of active listings. |
 | `bid_volume` | The number of active buy orders. |
+
+On `csmoney`, the CS.MONEY P2P Market, `bid` is CS.MONEY's Instant Sell price (what CS.MONEY pays in cash for the item). On `csmoney_trade`, the Trade store, `bid` is the trade-in value CS.MONEY credits in trade balance.
 
 `ask` and `bid` aren't sale prices. Those are in [sale history](sale-history.md) and [individual sales](individual-sales.md).
 

@@ -2,13 +2,94 @@
 
 > https://cs2.sh/zh-cn/docs/quickstart
 
-用 AI 编程智能体基于 cs2.sh 进行开发：获取 API 密钥，用一行文字把文档交给智能体，然后开始构建。
+获取免费的 cs2.sh 演示密钥，用 curl、Python 或 TypeScript 发送第一个 CS2 价格请求，然后把文档和 MCP 服务器交给 AI 编程智能体。
 
-用 Claude Code 或 Codex 等 AI 编程智能体基于 cs2.sh 进行开发。
+用 curl、Python 或 TypeScript 发送你的第一个 cs2.sh 请求，然后把 Claude Code 或 Codex 等 AI 编程智能体连接到这些文档。
 
 ## 获取 API 密钥
 
-订阅一个[套餐](pricing.md)，然后从[仪表盘](https://cs2.sh/zh-cn/dashboard)复制你的密钥。如果想先试用 API，请注册并在你的[仪表盘](https://cs2.sh/zh-cn/dashboard)上点击获取演示密钥，获得免费的 24 小时 Developer 密钥。
+注册并在你的[仪表盘](https://cs2.sh/zh-cn/dashboard)上点击获取演示密钥，获得免费的 24 小时[演示密钥](pricing.md#演示密钥)，它可以调用所有端点，总共有 100 次请求。订阅[套餐](pricing.md)后，你会在同一个仪表盘上获得正式密钥。
+
+把密钥放进 `CS2SH_API_KEY` 环境变量，下面的示例和各个 SDK 都从这里读取它：
+
+```bash
+export CS2SH_API_KEY="<your key>"
+```
+
+## 发送请求
+
+这个请求返回一件饰品在每个市场上的最新价格。每个套餐和演示密钥都可以发送它。
+
+curl：
+
+```bash
+curl https://api.cs2.sh/v1/prices/latest \
+  -H "Authorization: Bearer $CS2SH_API_KEY" \
+  -H "Accept-Encoding: gzip" --compressed \
+  -H "Content-Type: application/json" \
+  -d '{"items": ["AK-47 | Redline (Field-Tested)"]}'
+```
+
+Python，使用 `cs2sh` SDK：
+
+```bash
+pip install cs2sh
+```
+
+```python
+from cs2sh import Client
+
+with Client() as client:
+    resp = client.prices.latest(["AK-47 | Redline (Field-Tested)"])
+    item = resp.items["AK-47 | Redline (Field-Tested)"]
+    print(item.buff.ask, item.csfloat.ask)
+```
+
+TypeScript，使用 `@cs2sh/client` SDK：
+
+```bash
+npm install @cs2sh/client
+```
+
+```ts
+import { Client } from "@cs2sh/client";
+
+const client = new Client();
+const resp = await client.prices.latest({ items: ["AK-47 | Redline (Field-Tested)"] });
+const item = resp.items["AK-47 | Redline (Field-Tested)"];
+console.log(item.buff?.ask, item.csfloat?.ask);
+```
+
+响应如下，只保留了八个来源中的两个：
+
+```json
+{
+  "response_time": "2026-12-18T02:12:37.553642858Z",
+  "currency": "USD",
+  "items": {
+    "AK-47 | Redline (Field-Tested)": {
+      "market_hash_name": "AK-47 | Redline (Field-Tested)",
+      "buff": {
+        "updated_at": "2026-12-18T02:10:27Z",
+        "collected_at": "2026-12-18T02:12:07.285Z",
+        "ask": 22.93,
+        "ask_volume": 8631,
+        "bid": 21.76,
+        "bid_volume": 167
+      },
+      "csfloat": {
+        "updated_at": "2026-12-18T02:11:56.009Z",
+        "collected_at": "2026-12-18T02:12:02.933Z",
+        "ask": 21.7,
+        "ask_volume": 3710,
+        "bid": 21.4
+      }
+    }
+  }
+}
+```
+
+`ask` 是该市场的最低挂单价，`bid` 是最高求购价，单位为 USD。饰品名称、变体、货币和错误在每个端点上的用法都相同，见[使用 API](using-the-api.md)。每个市场的字段和刷新频率见[数据覆盖](data-coverage.md)。
 
 ## SDK
 
@@ -64,11 +145,13 @@ codex mcp add cs2sh-docs --url https://cs2.sh/mcp
 - 向 `https://api.cs2.sh` 发送请求，并带上 `Authorization: Bearer <key>` 和 `Accept-Encoding: gzip`。
 - 把密钥保存在服务器上。不要把它放进浏览器或客户端代码。
 - 先调用 [`GET /v1/account`](account.md)。它返回密钥的套餐、限额以及可以调用的端点。
+- 使用[演示密钥](pricing.md#演示密钥)时，`plan` 为 `DEMO`。让任务在 `demo.remaining` 次请求内完成，每次最多 10 个饰品，`start` 不早于 `demo.earliest_start`。`GET /v1/account` 不占用请求次数，因此需要时可以随时再次查看。
 - 在 [llms.txt](https://cs2.sh/zh-cn/llms.txt) 中找到任务需要的端点。
 - 根据 `GET /v1/live/capabilities?market=<market>&operation=<operation>` 构建每个实时请求的请求体。
 - 按状态码处理错误：
   - `400`：`message` 和 `details` 会说明需要修正什么。
   - `401`：密钥缺失、格式错误、无效或已过期。
   - `403` 且 `error` 为 `forbidden`：套餐不包含该端点。
+  - `403` 且 `details.code` 为 `demo_exhausted` 或 `live_demo_exhausted`：演示密钥已用完全部请求次数或实时请求次数。
   - 实时端点返回的 `429`：等待 `details.retry_after_seconds` 后重试。
   - 其他任何 `429`：以有上限的延迟重试。

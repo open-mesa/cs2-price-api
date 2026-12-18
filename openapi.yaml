@@ -1,16 +1,34 @@
 openapi: 3.1.0
 info:
-  title: cs2.sh API Documentation
+  title: cs2.sh - CS2 skin price API
+  summary: Prices, live listings, orderbooks, OHLC history, and sale history for seven Counter-Strike 2 skin marketplaces.
   version: 1.0.0
+  termsOfService: https://cs2.sh/terms
+  contact:
+    name: cs2.sh
+    url: https://cs2.sh/docs/introduction#support
+    email: hello@cs2.sh
   description: |-
-    REST API for Counter-Strike 2 item prices. All `/v1` requests require:
+    REST API for Counter-Strike 2 skin market data from Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, and CS.MONEY.
+
+    - Current prices: ask on all seven marketplaces and bid on six, with listing and buy order counts. Most prices refresh every ~5 minutes.
+    - Live data: listings, buy orders, seller stores, and search on Youpin, CSFloat, and Steam, read from the marketplace when you send the request.
+    - Price history: OHLC candles at `5m`, `30m`, `1h`, and `1d` on all seven marketplaces, plus hourly and daily prices, sale volume, and item supply since 2023.
+    - Sale history: Steam daily sales since April 26, 2013, CSFloat since 2022, BUFF since September 5, 2024, and Youpin since November 12, 2025.
+    - Individual sales: each CSFloat sale with its float, paint seed, and stickers, with ~99% coverage since November 1, 2026.
+
+    Coverage, refresh rates, and start dates by endpoint are on https://cs2.sh/docs/data-coverage.
+
+    All `/v1` requests require:
 
     - `Authorization: Bearer <api_key>`: your API key from the dashboard.
     - `Accept-Encoding: gzip`: successful 2xx responses are gzipped. Error responses are uncompressed even on `/v1` paths.
 
-    **Plan gating.** Demo and Developer plans can call `GET/POST /v1/prices/latest`, `GET /v1/market/buff/latest`, `GET /v1/market/steam/latest`, `GET /v1/schema`, `GET /v1/fx`, `GET /v1/account`, `GET /v1/live/capabilities`, and every `/v1/live/*` operation; other endpoints return `403 forbidden`. Scale has full access. Each live operation has its own per-minute limit, and a demo key gets 100 live requests in total.
+    **Plan gating.** The Developer plan can call `GET/POST /v1/prices/latest`, `GET /v1/market/buff/latest`, `GET /v1/market/steam/latest`, `GET /v1/schema`, `GET /v1/fx`, `GET /v1/account`, `GET /v1/live/capabilities`, and every `/v1/live/*` operation; other endpoints return `403 forbidden`. Scale has full access. Each live operation has its own per-minute limit.
 
-    **Body limits.** POST endpoints accept up to 100 items per request (max body 1 MiB). Live and individual-sales requests are for one item, listing, seller, or search. Unknown JSON fields are rejected. Values are trimmed and deduped before counting against the cap.
+    **Demo keys.** A free demo key lasts 24 hours and can call every endpoint, with 100 requests in total on every endpoint except live, up to 10 items per request, a `start` no more than 30 days back, and 100 live requests in total. `GET /v1/account`, `GET /v1/schema`, `GET /v1/fx`, and `GET /v1/live/capabilities` never count. `GET /v1/account` returns the requests left in `demo.remaining`. A demo key's own errors are `400` with `details.code` `demo_items_limit` or `demo_history_limit`, `403` with `demo_exhausted` or `live_demo_exhausted`, and `503` with `demo_unavailable`. Details: https://cs2.sh/docs/pricing#demo-key.
+
+    **Body limits.** POST endpoints accept up to 100 items per request, or 10 on a demo key (max body 1 MiB). Live and individual-sales requests are for one item, listing, seller, or search, except Youpin inspect links, which takes up to 100 listing IDs, counted before repeats are removed. Unknown JSON fields are rejected. Values are trimmed and deduped before counting against the cap.
 
     **Items.** Items are identified by Steam `market_hash_name` (e.g. `USP-S | Printstream (Factory New)`).
 
@@ -59,6 +77,7 @@ paths:
         - `buff`, `youpin`, `steam`: ask, ask_volume, bid, bid_volume
         - `c5game`: ask, ask_volume, bid, bid_volume
         - `csfloat`: ask, ask_volume, bid
+        - `csmoney`, `csmoney_trade`: ask, ask_volume, bid
         - `skinport`: ask, ask_volume, max_ask, mean_ask, median_ask
 
         Items with Doppler and Gamma Doppler phases or Case Hardened tiers include a `variants` object. Variant `youpin` objects carry ask, bid, and bid_volume on every Doppler and Gamma Doppler phase, with ask_volume on most items.
@@ -128,9 +147,9 @@ paths:
       operationId: getPriceHistory
       summary: Get historical OHLC prices
       description: |
-        Returns continuously updated OHLC (open, high, low, close) price history for the requested items, aggregated from the same data as `GET /v1/prices/latest`. Data begins on December 24, 2025. Use it for short-term price history; the archive endpoints cover the long term.
+        Returns continuously updated OHLC (open, high, low, close) price history for the requested items, aggregated from the same data as `GET /v1/prices/latest`. Data begins on December 24, 2025, and CSFloat bids on July 17, 2026. Use it for short-term price history; the archive endpoints cover the long term.
 
-        Intervals are `5m` (14 days), `30m` (90 days), `1h` (365 days), and `1d` (unlimited). Up to 100 items per request. Available on Scale only.
+        Intervals are `5m` (14 days), `30m` (90 days), `1h` (365 days), and `1d` (unlimited). Up to 100 items per request. Available on Scale and on demo keys.
       tags:
         - Prices
       requestBody:
@@ -163,11 +182,11 @@ paths:
       operationId: getArchiveHistory
       summary: Get historical archive prices
       description: |
-        Returns long-term price history per source from the archive: `ask`, `bid`, `ask_volume`, and `bid_volume` for `buff`, `youpin`, and `c5game`, plus `hourly_volume` and `total_supply` on the `aggregate` source. Data begins in 2023 and updates ~1-2x per day. Use it for long-term price history, total supply, and sale volume.
+        Returns long-term price history per source from the archive: `ask`, `bid`, `ask_volume`, and `bid_volume` for `buff`, `youpin`, and `c5game`, plus `hourly_volume` and `total_supply` on the `aggregate` source. Data begins December 25, 2022 and updates ~1-2x per day. Use it for long-term price history, total supply, and sale volume.
 
         `aggregate` is derived from BUFF and Youpin: `ask` is the lower of the two asks and `bid` the higher of the two bids, after any bid above its own platform's ask is discarded, so it can sit above the aggregate ask when the two platforms disagree. On every source a bid above that source's ask is `null`. `hourly_volume` and `total_supply` come from SteamDT and are `null` on buckets where only BUFF or Youpin reported.
 
-        Intervals are `1h` and `1d` (default). `sources` defaults to `aggregate` only. Up to 100 items per request. Available on Scale only.
+        Intervals are `1h` and `1d` (default). `sources` defaults to `aggregate` only. Up to 100 items per request. Available on Scale and on demo keys.
       tags:
         - Archive
       requestBody:
@@ -239,7 +258,7 @@ paths:
       description: |
         Returns OHLC history for BUFF float and fade buckets, one series per bucket from `GET /v1/market/buff/latest`. Data begins on May 19, 2026.
 
-        Intervals are `30m` (90 days), `1h` (365 days), and `1d` (unlimited); `interval` defaults to `30m`. Up to 100 items per request. Available on Scale only.
+        Intervals are `30m` (90 days), `1h` (365 days), and `1d` (unlimited); `interval` defaults to `30m`. Up to 100 items per request. Available on Scale and on demo keys.
       tags:
         - BUFF Market
       requestBody:
@@ -299,6 +318,7 @@ paths:
               - buy_orders
               - float_rank
               - listing_detail
+              - inspect_links
               - store
       responses:
         '200':
@@ -639,7 +659,7 @@ paths:
     post:
       operationId: liveYoupinListingDetailOptions
       summary: List filter choices for Youpin listing detail
-      description: Listing detail takes no filters and no sorting, so this path has nothing useful to list. It exists because every live operation has an options path.
+      description: Listing detail takes no filters and no sorting. This path lists only the variant names of an item that has them, such as a Doppler's phases, for `market_hash_name`.
       tags:
         - Live
       requestBody:
@@ -655,6 +675,70 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveOptionsResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/LiveGatewayTimeout'
+  /v1/live/youpin/inspect_links:
+    post:
+      operationId: liveYoupinInspectLinks
+      summary: Get inspect links and asset IDs for Youpin listings
+      description: Returns the inspect link and Steam asset ID of up to 100 Youpin listings, one row per distinct listing ID in the order you sent them. Each item has its float, paint seed, stickers, and charms, with the position of every sticker and charm. The response isn't paged.
+      tags:
+        - Live
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LiveYoupinInspectLinksRequest'
+      responses:
+        '200':
+          description: Live response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveInspectLinksResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/LiveGatewayTimeout'
+  /v1/live/youpin/inspect_links/options:
+    post:
+      operationId: liveYoupinInspectLinksOptions
+      summary: List filter choices for Youpin inspect links
+      description: Inspect links takes no filters and no sorting, so this path has nothing to list and returns `400` for every field. It exists because every live operation has an options path.
+      tags:
+        - Live
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LiveYoupinInspectLinksOptionsRequest'
+      responses:
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -937,12 +1021,6 @@ paths:
             schema:
               $ref: '#/components/schemas/LiveCSFloatListingDetailOptionsRequest'
       responses:
-        '200':
-          description: Live response
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LiveOptionsResponse'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -1225,12 +1303,6 @@ paths:
             schema:
               $ref: '#/components/schemas/LiveSteamBuyOrdersOptionsRequest'
       responses:
-        '200':
-          description: Live response
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LiveOptionsResponse'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -1251,7 +1323,7 @@ paths:
     post:
       operationId: getSalesCSFloat
       summary: List an item's individual CSFloat sales
-      description: Returns one item's recorded CSFloat sales in a time window, newest first and 100 to a page, each with its price, the sale time, how it was listed, and the item's float, paint seed, stickers, and charms. Without `start` and `end`, the window is the last 7 days. A Doppler or Gamma Doppler phase name returns only that phase's sales. Requires a Scale API key.
+      description: Returns one item's recorded CSFloat sales in a time window, newest first and 100 to a page, each with its price, the sale time, how it was listed, and the item's float, paint seed, stickers, and charms. Without `start` and `end`, the window is the last 7 days. A Doppler or Gamma Doppler phase name returns only that phase's sales. Requires a Scale API key or a demo key.
       tags:
         - Sales
       requestBody:
@@ -1290,7 +1362,7 @@ paths:
 
         Coverage: `12h` from November 12, 2025, `4h` from June 27, 2026, and `1h` from July 20, 2026. Roughly 16,000 items are collected (those at or above the `liquid` bucket on `/v1/liquidity/items`), plus Doppler, Gamma Doppler, and Case Hardened variants. Updates ~1-2x per day.
 
-        Up to 100 items per request. Available on Scale only.
+        Up to 100 items per request. Available on Scale and on demo keys.
       tags:
         - Archive
       requestBody:
@@ -1331,9 +1403,9 @@ paths:
 
         BUFF provides more recent history at a higher frequency than older history. A data point only exists where a sale occurred, so illiquid items have larger gaps. Days with supply but no sale have one row with a `null` `sale_price`. `count` is the number of points, not a sale volume.
 
-        Coverage begins September 6, 2024, and requests without `start` and `end` return all collected history. Base items include their Doppler, Gamma Doppler, and Case Hardened variants under `variants`. Updates ~1x per day.
+        Coverage begins September 5, 2024, and requests without `start` and `end` return all collected history. Base items include their Doppler, Gamma Doppler, and Case Hardened variants under `variants`. Updates ~1x per day.
 
-        Up to 100 items per request. Available on Scale only.
+        Up to 100 items per request. Available on Scale and on demo keys.
       tags:
       - Archive
       requestBody:
@@ -1368,9 +1440,9 @@ paths:
       operationId: getArchiveCSFloat
       summary: Get CSFloat sale history
       description: |
-        Returns daily CSFloat sale history: `volume` is the number of items sold that day and `price` is the arithmetic average of that day's sales. Data begins in 2022 and updates ~1-2x per day.
+        Returns daily CSFloat sale history: `volume` is the number of items sold that day and `price` is the arithmetic average of that day's sales. Data begins in April 2020, with sparse days before 2022, and updates ~1-2x per day.
 
-        Up to 100 items per request. Available on Scale only.
+        Up to 100 items per request. Available on Scale and on demo keys.
       tags:
         - Archive
       requestBody:
@@ -1405,9 +1477,9 @@ paths:
       operationId: getArchiveSteam
       summary: Get native Steam sale history
       description: |
-        Returns native Steam Community Market sale-history buckets in USD. `price` is Steam's median sale price for the bucket and `volume` is the Steam purchase count. Intervals are `1h` and `1d`, both unlimited in range.
+        Returns native Steam Community Market sale-history buckets in USD. `price` is Steam's median sale price for the bucket and `volume` is the Steam purchase count. Intervals are `1h` and `1d`, both unlimited in range. `1d` history ends about 30 days before today, because Steam reports a day as one daily figure only once it's about a month old. For the days since, use `1h`.
 
-        Variants are not supported. Up to 100 items per request. Available on Scale only.
+        Variants are not supported. Up to 100 items per request. Available on Scale and on demo keys.
       tags:
         - Archive
       requestBody:
@@ -1450,7 +1522,7 @@ paths:
 
         Prices are USD by default; add `?currency=` to convert them.
 
-        Available on Scale only.
+        Available on Scale and on demo keys.
       tags:
         - CSFloat Market
       parameters:
@@ -1485,7 +1557,7 @@ paths:
 
         Doppler and Gamma Doppler phases nest under their base item. A request naming only a phase returns that phase nested under its base entry.
 
-        Up to 100 items per request. Available on Scale only.
+        Up to 100 items per request. Available on Scale and on demo keys.
       tags:
         - CSFloat Market
       requestBody:
@@ -1557,7 +1629,7 @@ paths:
 
         This is point-in-time depth, not OHLC; prices are not aggregated. Intervals are `1h` (90 days) and `1d` (unlimited).
 
-        Variants are not supported. Up to 100 items per request. Available on Scale only.
+        Variants are not supported. Up to 100 items per request. Available on Scale and on demo keys.
       tags:
         - Steam Market
       requestBody:
@@ -1589,7 +1661,7 @@ paths:
     get:
       operationId: getAccount
       summary: "Get your API key's plan, limits, and endpoint access"
-      description: "Returns your API key's plan, its request limits, each live limit and what's left of it, and every `/v1` endpoint with whether the key can call it.\n\nAvailable on all plans. It counts toward the 10 requests per second, not toward the live limits."
+      description: "Returns your API key's plan, its request limits, each live limit and what's left of it, and every `/v1` endpoint with whether the key can call it.\n\nAvailable on all plans. It counts toward the 10 requests per second, not toward the live limits or a demo key's requests."
       tags:
         - Account
       responses:
@@ -1610,7 +1682,7 @@ paths:
       operationId: getSchema
       summary: Get item schema
       description: |
-        Returns a single schema containing all Counter-Strike 2 items. It's updated automatically when the game updates and contains ~47,500 items and ~110 collections keyed by `market_hash_name`, with rarities, wears and float ranges, marketplace ids, and item images. Variants are supported. Where applicable, items list their collections and containers.
+        Returns a single schema containing all Counter-Strike 2 items. It's updated automatically when the game updates and contains ~50,000 items and ~110 collections keyed by `market_hash_name`, with rarities, wears and float ranges, marketplace ids, and item images. Variants are supported. Where applicable, items list their collections and containers.
 
         The full payload is large, so `Accept-Encoding: gzip` is required.
 
@@ -1641,7 +1713,7 @@ paths:
       description: |
         Returns the latest daily liquidity bucket and estimated sale time for all items.
 
-        Available on Scale only.
+        Available on Scale and on demo keys.
       tags:
         - Liquidity
       responses:
@@ -2181,6 +2253,60 @@ components:
         bid_volume:
           type: [integer, "null"]
           description: Number of active buy orders.
+    CsmoneySourceData:
+      type: object
+      description: Price data from the CS.MONEY P2P Market. `bid` is the Instant Sell price, not a buy order. A base Doppler or Gamma Doppler item has no `bid`. An item with no Market listing can have a `bid` and no `ask`.
+      required:
+        - updated_at
+        - collected_at
+        - ask
+        - ask_volume
+        - bid
+      properties:
+        updated_at:
+          type: [string, "null"]
+          format: date-time
+          description: When cs2.sh read this price. CS.MONEY has no per-item update time.
+        collected_at:
+          type: [string, "null"]
+          format: date-time
+          description: When cs2.sh collected this price.
+        ask:
+          type: [number, "null"]
+          description: Lowest Market listing price (USD).
+        ask_volume:
+          type: [integer, "null"]
+          description: Number of Market listings.
+        bid:
+          type: [number, "null"]
+          description: Instant Sell price (USD), what CS.MONEY pays in cash.
+    CsmoneyTradeSourceData:
+      type: object
+      description: Price data from the CS.MONEY Trade store. Prices are CS.MONEY trade balance, not cash, and run above Market prices.
+      required:
+        - updated_at
+        - collected_at
+        - ask
+        - ask_volume
+        - bid
+      properties:
+        updated_at:
+          type: [string, "null"]
+          format: date-time
+          description: When cs2.sh read this price. CS.MONEY has no per-item update time.
+        collected_at:
+          type: [string, "null"]
+          format: date-time
+          description: When cs2.sh collected this price.
+        ask:
+          type: [number, "null"]
+          description: Trade store price (USD, trade balance).
+        ask_volume:
+          type: [integer, "null"]
+          description: Number of items in stock in the Trade store.
+        bid:
+          type: [number, "null"]
+          description: Trade-in value (USD, trade balance). `null` when CS.MONEY offers none.
     Variant:
       type: object
       description: A variant of an item (Doppler or Gamma Doppler phase or Case Hardened tier). `youpin` includes `ask`, `bid`, and `bid_volume` on every Doppler and Gamma Doppler phase, with `ask_volume` on most items.
@@ -2228,6 +2354,10 @@ components:
           $ref: '#/components/schemas/C5GameSourceData'
         steam:
           $ref: '#/components/schemas/SteamSourceData'
+        csmoney:
+          $ref: '#/components/schemas/CsmoneySourceData'
+        csmoney_trade:
+          $ref: '#/components/schemas/CsmoneyTradeSourceData'
     Item:
       type: object
       description: Price data for an item across all sources. Every source is present unless `sources` limits the response to the requested ones.
@@ -2249,6 +2379,10 @@ components:
           $ref: '#/components/schemas/C5GameSourceData'
         steam:
           $ref: '#/components/schemas/SteamSourceData'
+        csmoney:
+          $ref: '#/components/schemas/CsmoneySourceData'
+        csmoney_trade:
+          $ref: '#/components/schemas/CsmoneyTradeSourceData'
         variants:
           type: object
           description: Per-variant price data for items with Doppler and Gamma Doppler phases or Case Hardened tiers. Keyed by display name.
@@ -2371,6 +2505,8 @@ components:
               - skinport
               - steam
               - c5game
+              - csmoney
+              - csmoney_trade
           description: Return only these sources. Defaults to all sources.
           example:
             - buff
@@ -2845,6 +2981,116 @@ components:
           type: [string, "null"]
           format: date-time
           description: Timestamp of the last observation inside this bucket. Distinct from `bucket` (the interval boundary).
+    CsmoneyOHLCSourceData:
+      type: object
+      required:
+        - open_ask
+        - high_ask
+        - low_ask
+        - close_ask
+        - ask_volume
+        - open_bid
+        - high_bid
+        - low_bid
+        - close_bid
+        - sample_count
+        - open_time
+        - close_time
+      description: OHLC bucket of CS.MONEY Market ask and Instant Sell bid prices.
+      properties:
+        open_ask:
+          type: [number, "null"]
+          description: First ask price in the bucket.
+        high_ask:
+          type: [number, "null"]
+          description: Highest ask price in the bucket.
+        low_ask:
+          type: [number, "null"]
+          description: Lowest ask price in the bucket.
+        close_ask:
+          type: [number, "null"]
+          description: Last ask price in the bucket.
+        ask_volume:
+          type: [integer, "null"]
+          description: Last observed ask volume in the bucket.
+        open_bid:
+          type: [number, "null"]
+          description: First bid price in the bucket.
+        high_bid:
+          type: [number, "null"]
+          description: Highest bid price in the bucket.
+        low_bid:
+          type: [number, "null"]
+          description: Lowest bid price in the bucket.
+        close_bid:
+          type: [number, "null"]
+          description: Last bid price in the bucket.
+        sample_count:
+          type: integer
+          description: Number of underlying 1-minute observations aggregated into this bucket.
+        open_time:
+          type: [string, "null"]
+          format: date-time
+          description: Timestamp of the first observation inside this bucket. Distinct from `bucket` (the interval boundary).
+        close_time:
+          type: [string, "null"]
+          format: date-time
+          description: Timestamp of the last observation inside this bucket. Distinct from `bucket` (the interval boundary).
+    CsmoneyTradeOHLCSourceData:
+      type: object
+      required:
+        - open_ask
+        - high_ask
+        - low_ask
+        - close_ask
+        - ask_volume
+        - open_bid
+        - high_bid
+        - low_bid
+        - close_bid
+        - sample_count
+        - open_time
+        - close_time
+      description: OHLC bucket of CS.MONEY Trade store prices (ask) and trade-in values (bid).
+      properties:
+        open_ask:
+          type: [number, "null"]
+          description: First ask price in the bucket.
+        high_ask:
+          type: [number, "null"]
+          description: Highest ask price in the bucket.
+        low_ask:
+          type: [number, "null"]
+          description: Lowest ask price in the bucket.
+        close_ask:
+          type: [number, "null"]
+          description: Last ask price in the bucket.
+        ask_volume:
+          type: [integer, "null"]
+          description: Last observed ask volume in the bucket.
+        open_bid:
+          type: [number, "null"]
+          description: First bid price in the bucket.
+        high_bid:
+          type: [number, "null"]
+          description: Highest bid price in the bucket.
+        low_bid:
+          type: [number, "null"]
+          description: Lowest bid price in the bucket.
+        close_bid:
+          type: [number, "null"]
+          description: Last bid price in the bucket.
+        sample_count:
+          type: integer
+          description: Number of underlying 5-minute observations aggregated into this bucket.
+        open_time:
+          type: [string, "null"]
+          format: date-time
+          description: Timestamp of the first observation inside this bucket. Distinct from `bucket` (the interval boundary).
+        close_time:
+          type: [string, "null"]
+          format: date-time
+          description: Timestamp of the last observation inside this bucket. Distinct from `bucket` (the interval boundary).
     HistoryBucket:
       type: object
       required:
@@ -2867,6 +3113,10 @@ components:
           $ref: '#/components/schemas/C5GameOHLCSourceData'
         steam:
           $ref: '#/components/schemas/SteamOHLCSourceData'
+        csmoney:
+          $ref: '#/components/schemas/CsmoneyOHLCSourceData'
+        csmoney_trade:
+          $ref: '#/components/schemas/CsmoneyTradeOHLCSourceData'
     HistoryItem:
       type: object
       required:
@@ -2954,6 +3204,8 @@ components:
               - skinport
               - steam
               - c5game
+              - csmoney
+              - csmoney_trade
           description: Filter to specific sources. Defaults to all sources.
           example:
             - buff
@@ -4525,6 +4777,9 @@ components:
         price:
           type: [number, "null"]
           description: Steam median sale price in USD.
+        raw_price:
+          type: [number, "null"]
+          description: "`price` before rounding to the cent, as Steam reports it."
         volume:
           type: [integer, "null"]
           description: Steam purchase count.
@@ -5951,6 +6206,31 @@ components:
                 type: string
                 format: date-time
                 description: "When the limit is full again. Limits refill continuously."
+        demo:
+          type: object
+          description: "A demo key's requests and limits on every endpoint except live. Present only on a demo key."
+          required:
+            - limit
+            - max_items_per_request
+            - history_days
+            - earliest_start
+          properties:
+            limit:
+              type: integer
+              description: "Requests a demo key gets in total, on every endpoint except live."
+            remaining:
+              type: integer
+              description: "Requests the demo key has left. Absent when cs2.sh can't read it."
+            max_items_per_request:
+              type: integer
+              description: "The most items a demo key can send in one `items` list."
+            history_days:
+              type: integer
+              description: "How many days back a demo key can read history."
+            earliest_start:
+              type: string
+              format: date
+              description: "The earliest `start` a demo key can send today, as `YYYY-MM-DD`."
         live_demo:
           type: object
           description: "A demo key's live requests. Present only on a demo key."
@@ -5986,7 +6266,7 @@ components:
                 description: "The endpoint path."
               available:
                 type: boolean
-                description: "Whether the key's plan includes the endpoint. A demo key with no live requests left still shows the live endpoints as available."
+                description: "Whether the key's plan includes the endpoint. A demo key shows every endpoint as available, even with no requests or live requests left."
               plan:
                 type: string
                 description: "The lowest plan that includes the endpoint. Present only when `available` is `false`."
@@ -6186,6 +6466,8 @@ components:
           description: The `page.next_cursor` from the previous page of choices, sent as the only field.
       additionalProperties:
         description: Any other field of the operation's own request, such as `market_hash_name` or `filters`. It narrows the choices to the ones that fit that request.
+      example:
+        field: listing.listing_id
     LiveCSFloatListingsRequest:
       type: object
       description: Request body for `POST /v1/live/csfloat/listings`.
@@ -6318,7 +6600,7 @@ components:
       required:
         - seller_id
       example:
-        seller_id: "76561198316699667"
+        seller_id: "76561198108734820"
         filters:
           max_price: 100
         sort:
@@ -6387,6 +6669,8 @@ components:
           description: The `page.next_cursor` from the previous page of choices, sent as the only field.
       additionalProperties:
         description: Any other field of the operation's own request, such as `market_hash_name` or `filters`. It narrows the choices to the ones that fit that request.
+      example:
+        field: market_hash_name
     LiveSteamListingsRequest:
       type: object
       description: Request body for `POST /v1/live/steam/listings`.
@@ -6638,6 +6922,43 @@ components:
       example:
         market_hash_name: ★ M9 Bayonet | Doppler (Factory New)
         field: filters.phase
+    LiveYoupinInspectLinksRequest:
+      type: object
+      description: Request body for `POST /v1/live/youpin/inspect_links`.
+      properties:
+        listing_ids:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+          description: The listings to read, as 1 to 100 `id` values from Youpin listings or store rows. A repeated ID is read once and still counts toward the 100.
+      additionalProperties: false
+      required:
+        - listing_ids
+      example:
+        listing_ids:
+          - "2114734548"
+          - "2118083412"
+    LiveYoupinInspectLinksOptionsRequest:
+      type: object
+      description: Request body for `POST /v1/live/youpin/inspect_links/options`.
+      required:
+        - field
+      properties:
+        field:
+          type: string
+          description: The request field to list choices for, such as `filters.weapon` or `filters.stickers.entries[].name`.
+        contains:
+          type: string
+          description: Text that a choice's label must contain, matched without regard to case.
+        cursor:
+          type: string
+          description: The `page.next_cursor` from the previous page of choices, sent as the only field.
+      additionalProperties:
+        description: Any other field of the operation's own request, such as `market_hash_name` or `filters`. It narrows the choices to the ones that fit that request.
+      example:
+        field: listing_ids
     LiveYoupinListingDetailRequest:
       type: object
       description: Request body for `POST /v1/live/youpin/listing_detail`.
@@ -6688,6 +7009,9 @@ components:
           description: The `page.next_cursor` from the previous page of choices, sent as the only field.
       additionalProperties:
         description: Any other field of the operation's own request, such as `market_hash_name` or `filters`. It narrows the choices to the ones that fit that request.
+      example:
+        market_hash_name: ★ Karambit | Doppler (Factory New)
+        field: market_hash_name
     LiveYoupinListingsRequest:
       type: object
       description: Request body for `POST /v1/live/youpin/listings`.
@@ -6955,7 +7279,7 @@ components:
         end: "2026-11-29"
     LiveResponse:
       type: object
-      description: The response to every live data request.
+      description: The response to every live data request except Youpin inspect links.
       properties:
         market:
           type: string
@@ -6980,6 +7304,61 @@ components:
           type: string
           format: date-time
           description: When cs2.sh sent the response (UTC).
+    LiveInspectLinksResponse:
+      type: object
+      description: The response to a Youpin inspect links request.
+      properties:
+        market:
+          type: string
+          description: Always `youpin`.
+        operation:
+          type: string
+          description: Always `inspect_links`.
+        data:
+          $ref: '#/components/schemas/LiveInspectLinksData'
+          description: The listings. This operation has no raw form.
+        page:
+          type: "null"
+          description: Always `null`, because the response isn't paged.
+        response_time:
+          type: string
+          format: date-time
+          description: When cs2.sh sent the response (UTC).
+      example:
+        market: "youpin"
+        operation: "inspect_links"
+        data:
+          listings:
+            - id: "2114734548"
+              item:
+                market_hash_name: "USP-S | Kill Confirmed (Field-Tested)"
+                variant: null
+                float: 0.1616988331079483
+                paint_seed: 59
+                paint_index: 504
+                stickers:
+                  - name: "Sticker | Team Spirit | Austin 2025"
+                    slot: 0
+                    wear: 0.97
+                    offset_x: 0.015835315
+                    offset_y: 0.07802333
+                    rotation: 0
+                charms:
+                  - name: "Charm | Lil' No. 2"
+                    slot: 0
+                    pattern: 70205
+                    offset_x: 19.190937
+                    offset_y: 0.6334825
+                    offset_z: 3.6999688
+                patches: []
+                name_tag: null
+                asset_id: "54537848753"
+                inspect_link: "steam://run/730/en/+csgo_econ_action_preview%200010B18FD695CB01183D20F8032806300438E1A896F103403B6214080010F2421DEC51783F3D10B9813C45B2CA9F3D68677008A20117080010323D0A87994145E92B223F4D4ACC6C4050BDA40481F45CF9"
+            - id: "2118083412"
+              item: null
+          warnings: []
+        page: null
+        response_time: "2026-12-17T01:19:18.835464Z"
     LivePage:
       type: object
       description: Paging for live and individual-sales responses.
@@ -7113,6 +7492,20 @@ components:
           items:
             $ref: '#/components/schemas/LiveRowWarning'
           description: Values cs2.sh couldn't read from the rows.
+    LiveInspectLinksData:
+      type: object
+      description: "`data` for Youpin inspect links."
+      properties:
+        listings:
+          type: array
+          items:
+            $ref: '#/components/schemas/LiveInspectedListing'
+          description: One row per distinct listing ID, in the order you sent them.
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/LiveRowWarning'
+          description: Values cs2.sh couldn't read from the rows.
     LiveSearchData:
       type: object
       description: Structured `data` for search.
@@ -7158,7 +7551,7 @@ components:
             - string
             - "null"
           format: date-time
-          description: When the listing was created (UTC).
+          description: When the listing was created (UTC). Always `null` on Youpin, which doesn't report it.
         seller_id:
           type:
             - string
@@ -7280,7 +7673,7 @@ components:
           type:
             - number
             - "null"
-          description: The sticker's wear, when the marketplace reports it.
+          description: The sticker's wear, from 0 to 1, or `null` when the marketplace doesn't report it. CSFloat reports no wear for an unscraped sticker, so on CSFloat `null` means unscraped and the value is never `0`.
     LiveCharm:
       type: object
       description: An attached charm.
@@ -7417,7 +7810,7 @@ components:
             - string
             - "null"
           format: date-time
-          description: When the order was created (UTC).
+          description: When the order was created (UTC). Always `null` on Youpin, which doesn't report it.
         conditions:
           anyOf:
             - $ref: '#/components/schemas/LiveBuyOrderConditions'
@@ -7551,6 +7944,151 @@ components:
             - $ref: '#/components/schemas/LiveQuery'
             - type: "null"
           description: The listing detail request for this listing.
+    LiveInspectedListing:
+      type: object
+      description: One requested listing.
+      properties:
+        id:
+          type: string
+          description: The listing ID you sent.
+        item:
+          anyOf:
+            - $ref: '#/components/schemas/LiveInspectedItem'
+            - type: "null"
+          description: The listed item. `null` when there's no inspect link and no asset ID for the listing, for example because it has sold.
+    LiveInspectedItem:
+      type: object
+      description: A listed item, with the data its inspect link holds.
+      properties:
+        market_hash_name:
+          type:
+            - string
+            - "null"
+          description: The English Steam name, without a variant suffix.
+        variant:
+          type:
+            - string
+            - "null"
+          description: The variant, such as `Phase 2`, `Ruby`, or `Tier 1`. Append it to `market_hash_name` as ` | <variant>` for the full name.
+        float:
+          type:
+            - number
+            - "null"
+          description: The item's float. `null` when the item has no finish, and usually when it has no inspect link.
+        paint_seed:
+          type:
+            - integer
+            - "null"
+          description: The paint seed, which identifies the pattern. `null` when the item has no finish, and usually when it has no inspect link.
+        paint_index:
+          type:
+            - integer
+            - "null"
+          description: The paint index, which identifies the finish. `null` when the item has no finish, and usually when it has no inspect link.
+        stickers:
+          type:
+            - array
+            - "null"
+          items:
+            $ref: '#/components/schemas/LivePlacedSticker'
+          description: Applied stickers, with their positions. `[]` when the item has none, and `null` without an inspect link.
+        charms:
+          type:
+            - array
+            - "null"
+          items:
+            $ref: '#/components/schemas/LivePlacedCharm'
+          description: Attached charms, with their positions. `[]` when the item has none, and `null` without an inspect link.
+        patches:
+          type:
+            - array
+            - "null"
+          items:
+            $ref: '#/components/schemas/LivePatch'
+          description: Patches applied to an agent. `[]` when the item has none, and `null` without an inspect link.
+        name_tag:
+          type:
+            - string
+            - "null"
+          description: The text of the item's name tag.
+        asset_id:
+          type:
+            - string
+            - "null"
+          description: The item's Steam asset ID.
+        inspect_link:
+          type:
+            - string
+            - "null"
+          description: The item's inspect link. It holds the item's data, including the position of every sticker and charm.
+    LivePlacedSticker:
+      type: object
+      description: An applied sticker, with its position.
+      properties:
+        name:
+          type:
+            - string
+            - "null"
+          description: The sticker's name, such as `Sticker | Crown (Foil)`.
+        slot:
+          type:
+            - integer
+            - "null"
+          description: The slot it was applied to. Slots can repeat.
+        wear:
+          type:
+            - number
+            - "null"
+          description: The sticker's wear, from `0` for an unscraped sticker to `1`.
+        offset_x:
+          type:
+            - number
+            - "null"
+          description: The sticker's horizontal offset from its slot's default position. `0` when it hasn't been moved.
+        offset_y:
+          type:
+            - number
+            - "null"
+          description: The sticker's vertical offset from its slot's default position. `0` when it hasn't been moved.
+        rotation:
+          type:
+            - number
+            - "null"
+          description: The sticker's rotation in degrees.
+    LivePlacedCharm:
+      type: object
+      description: An attached charm, with its position.
+      properties:
+        name:
+          type:
+            - string
+            - "null"
+          description: The charm's name.
+        slot:
+          type:
+            - integer
+            - "null"
+          description: The slot it occupies.
+        pattern:
+          type:
+            - integer
+            - "null"
+          description: The charm's pattern.
+        offset_x:
+          type:
+            - number
+            - "null"
+          description: The charm's position on the weapon along the x axis.
+        offset_y:
+          type:
+            - number
+            - "null"
+          description: The charm's position on the weapon along the y axis.
+        offset_z:
+          type:
+            - number
+            - "null"
+          description: The charm's position on the weapon along the z axis.
     LiveSearchItem:
       type: object
       description: One item in search results.
@@ -7866,7 +8404,7 @@ components:
             - "null"
           items:
             $ref: '#/components/schemas/SaleSticker'
-          description: Applied stickers. `[]` when the item has none, and `null` when the marketplace didn't say.
+          description: Applied stickers, or `null` when the item has none.
         charms:
           type:
             - array
@@ -7899,7 +8437,7 @@ components:
           type:
             - number
             - "null"
-          description: The sticker's wear.
+          description: The sticker's wear, from 0 to 1. CSFloat reports no wear for an unscraped sticker, so `wear` is `null` for it and never `0`.
         offset_x:
           type: number
           description: The sticker's horizontal placement. Present only when CSFloat reports a placement.
@@ -7911,7 +8449,7 @@ components:
           description: The sticker's rotation. Present only when CSFloat reports a placement.
   responses:
     ValidationError:
-      description: Invalid request parameters
+      description: Invalid request parameters. On a demo key, `details.code` set to `demo_items_limit` means the request has more than 10 items, and `demo_history_limit` means `start` is more than 30 days back or missing.
       content:
         application/json:
           schema:
@@ -7944,7 +8482,7 @@ components:
             message: 'rate limited. Slow down and retry with backoff. Limits per plan: https://cs2.sh/docs'
             request_id: 550e8400-e29b-41d4-a716-446655440000
     Forbidden:
-      description: Requested endpoint is outside your plan. Upgrade to Scale for full access.
+      description: Requested endpoint is outside your plan. Upgrade to Scale for full access. On a demo key, `details.code` set to `demo_exhausted` means the key has used its 100 requests.
       content:
         application/json:
           schema:
@@ -7965,7 +8503,7 @@ components:
                 - GET /v1/live/capabilities
                 - GET /v1/account
     ServiceUnavailable:
-      description: Service temporarily unavailable
+      description: Service temporarily unavailable. On a demo key, `details.code` set to `demo_unavailable` means cs2.sh can't read the key's remaining requests. Retry after a minute.
       content:
         application/json:
           schema:
@@ -8001,7 +8539,7 @@ components:
                   message: item not found in item schema
 
     BadGateway:
-      description: "The marketplace returned nothing usable, and `details.reason` says why. For most reasons, retry after a short wait. If the reason is `structure_unavailable`, waiting doesn't help, so send the request again with `raw_response: true`."
+      description: "The marketplace returned nothing usable, and `details.reason` says why. For most reasons, retry after a short wait. If the reason is `structure_unavailable`, waiting doesn't help, so send the request again with `raw_response: true`, except on Youpin inspect links, which takes no `raw_response`."
       content:
         application/json:
           schema:

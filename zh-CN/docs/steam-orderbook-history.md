@@ -6,7 +6,7 @@ CS2 饰品的 Steam 社区市场完整深度订单簿快照，频率为 1h-1d，
 
 返回随时间变化的完整深度 Steam 订单簿快照，结构与 [GET /v1/market/steam/latest](steam-orderbook-latest.md) 相同。
 
-Scale 套餐可用，限制为[每秒 10 次请求](using-the-api.md#限制)。每次请求最多接受 100 件饰品。
+Scale 套餐和[演示密钥](pricing.md#演示密钥)可用，限制为[每秒 10 次请求](using-the-api.md#限制)。每次请求最多接受 100 件饰品。
 
 价格默认以 USD 计，也可以使用任意受支持的[货币](using-the-api.md#货币)。数据约每 3-10 分钟更新一次。历史始于 2026 年 6 月 9 日。间隔为 `1h`（单次请求最多 90 天）和 `1d`（不限）。不支持变体。
 
@@ -131,17 +131,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

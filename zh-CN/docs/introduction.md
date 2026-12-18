@@ -4,11 +4,11 @@
 
 cs2.sh 是 Counter-Strike 2 饰品的价格 API：来自每个主要市场的价格、实时挂单、成交和订单簿，历史数据最早可追溯至 2013 年。
 
-cs2.sh 是面向 Counter-Strike 2 饰品市场的价格 API。它提供 Youpin、BUFF、CSFloat、Steam、Skinport 和 C5Game 上的价格、实时挂单、价格历史和成交历史。
+cs2.sh 是面向 Counter-Strike 2 饰品市场的价格 API。它提供 Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 和 CS.MONEY 上的价格、实时挂单、价格历史和成交历史。它的数据很深：七个市场上 `5m` 至 `1d` 的 OHLC K 线、回溯至 2023 年的小时级和日级买/卖价，以及回溯至 2013 年 4 月 26 日、全部来自真实成交的成交历史。
 
 ## 为什么选择 cs2.sh
 
-- Youpin、BUFF、CSFloat、Steam、Skinport 和 C5Game 上的买/卖价（bid/ask），每 5 分钟更新一次
+- Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 和 CS.MONEY 上的卖价（ask），每 5 分钟更新一次；除 Skinport 外均有买价（bid），Skinport 不公布求购订单
 - Youpin、CSFloat 和 Steam 上实时的挂单、求购订单、卖家店铺和搜索
 - 高频与长期价格历史
 - 成交价与成交量历史
@@ -25,7 +25,7 @@ cs2.sh 的目标是提供最好的价格数据，并让它易于用来构建，�
 
 | 板块 | 数据 |
 | --- | --- |
-| [价格](prices-overview.md) | 六个市场上每件饰品的买/卖价，约每 5 分钟更新一次。5m 至 1d 间隔的价格历史、3 年以上的小时级和日级历史，以及按磨损和渐变划分的 BUFF 价格。 |
+| [价格](prices-overview.md) | 七个市场上每件饰品的卖价，以及其中六个市场的买价，约每 5 分钟更新一次。5m 至 1d 间隔的价格历史、3 年以上的小时级和日级历史，以及按磨损和渐变划分的 BUFF 价格。 |
 | [实时](live-overview.md) | Youpin、CSFloat 和 Steam 的实时挂单，带磨损、图案模板和印花，以及市场搜索、求购订单、卖家店铺、拍卖和租赁。 |
 | 成交 | 带磨损和印花的 [CSFloat 单笔成交](individual-sales.md)，以及 Youpin、BUFF、CSFloat 和 Steam 的[成交价与成交量历史](sale-history.md)，最早可追溯至 2013 年。 |
 | 订单簿 | [CSFloat 求购订单](csfloat-orderbook-latest.md)和完整深度的 [Steam 买卖订单簿](steam-orderbook-latest.md)，两者都有历史数据。 |
@@ -40,10 +40,13 @@ cs2.sh 的目标是提供最好的价格数据，并让它易于用来构建，�
 | Steam | 有 | 有 | 成交历史 | 买卖订单簿 |
 | Skinport | 有 | - | - | - |
 | C5Game | 有 | - | - | - |
+| CS.MONEY | 有 | - | - | - |
+
+关于 cs2.sh 在数据与成本上与其他 CS2 价格 API 的对比，请参见 [CS2 饰品价格 API 对比](https://cs2.sh/compare/cs2-skin-price-apis)（英文）。
 
 ## 立即试用
 
-如果你想试用 API，可以在注册后到你的[仪表盘](https://cs2.sh/zh-cn/dashboard)上点击获取演示密钥，获得一个 24 小时的 developer 密钥。该密钥免费，并包含 [100 次实时请求](pricing.md#演示密钥)。我们还提供覆盖所有端点的实时交互式 API 演示，可以在[这里](https://cs2.sh/zh-cn/demo)查看。
+如果你想试用 API，可以在注册后到你的[仪表盘](https://cs2.sh/zh-cn/dashboard)上点击获取演示密钥，获得一个免费的 24 小时演示密钥。它可以调用所有端点，包含 [100 次请求、每次最多 10 个饰品、最近 30 天的历史和 100 次实时请求](pricing.md#演示密钥)。我们还提供覆盖所有端点的实时交互式 API 演示，可以在[这里](https://cs2.sh/zh-cn/demo)查看。
 
 **免费 24 小时 `developer` 密钥**
 

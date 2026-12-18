@@ -4,7 +4,7 @@
 
 Real-time Youpin, CSFloat, and Steam data: listings with float, paint seed, and stickers, buy orders, seller stores, and market search.
 
-Live endpoints fetch real-time data from Youpin, CSFloat, and Steam: listings with float, paint seed, and stickers, buy orders, seller stores, and market search. Each request covers one item, listing, seller, or search on one marketplace. For prices across many items, use [prices](prices-overview.md), which returns every item on six marketplaces, refreshed every ~5 minutes.
+Live endpoints fetch real-time data from Youpin, CSFloat, and Steam: listings with float, paint seed, and stickers, buy orders, seller stores, and market search. Each request covers one item, listing, seller, or search on one marketplace. For prices across many items, use [prices](prices-overview.md), which returns every item on seven marketplaces, refreshed every ~5 minutes.
 
 ```http
 POST /v1/live/csfloat/listings
@@ -30,6 +30,7 @@ Each operation has its own path, `POST /v1/live/{market}/{operation}`.
 | `buy_orders` | Buy orders for one item | [Yes](live-youpin-buy-orders.md) | [Yes](live-csfloat-buy-orders.md) | [Yes](live-steam-buy-orders.md) |
 | `float_rank` | The marketplace's float ranking for one item | [Yes](live-youpin-float-rank.md) | - | - |
 | `listing_detail` | One listing, by its ID | [Yes](live-youpin-listing-detail.md) | [Yes](live-csfloat-listing-detail.md) | [In `listings`](live-steam-listings.md) |
+| `inspect_links` | Inspect links and asset IDs for up to 100 listings | [Yes](live-youpin-inspect-links.md) | [In `listings`](live-csfloat-listings.md) | [In `listings`](live-steam-listings.md) |
 | `store` | One seller's listings | [Yes](live-youpin-store.md) | [Yes](live-csfloat-store.md) | - |
 
 CSFloat has no separate `search` operation. A CSFloat `listings` request without `market_hash_name` searches the whole market by filters. Steam has no separate `listing_detail` operation, because every Steam `listings` row already has the listing's full detail.
@@ -57,6 +58,7 @@ The request body is one JSON object. The path names the marketplace and operatio
 | `search` | `string` | Text for the marketplace's text search, on the operations that have one. |
 | `seller_id` | `string` | The seller, for `store`. |
 | `listing` | `object` | The listing, for `listing_detail`, in `listing.listing_id`. |
+| `listing_ids` | `array` | The listings, for `inspect_links`, as 1 to 100 listing IDs. |
 | `listing_type` | `string` | `buy_now`, `auction`, `rental`, or `pre_sale`, where the marketplace has them. Without it, the request reads `buy_now` listings. |
 | `filters` | `object` | Readable filters, such as price, float, paint seed, phase, and stickers. |
 | `sort` | `object` | `field` and an optional `direction`, `asc` or `desc`. |
@@ -70,7 +72,7 @@ A Doppler phase or another variant goes in the name, as in `★ Karambit | Doppl
 
 Numbers can be JSON numbers or numeric strings. IDs are always strings.
 
-Requests take no page size or offset, and can't be batched.
+Requests take no page size or offset, and can't be batched. `inspect_links` is the one operation that takes several listings.
 
 ## Filters and sorting
 
@@ -142,7 +144,7 @@ Options requests aren't data requests. They have their own [limit](#limits) and 
 
 ## Raw and structured responses
 
-Every live response is a [LiveResponse](objects.md#liveresponse):
+Every live response is a [LiveResponse](objects.md#liveresponse), or for `inspect_links` a [LiveInspectLinksResponse](objects.md#liveinspectlinksresponse):
 
 | Field | Meaning |
 | --- | --- |
@@ -162,6 +164,7 @@ With `raw_response: false`, `data` has one shape per operation, the same on ever
 | `listing_detail` | `listing`, one [LiveListing](objects.md#livelisting) |
 | `buy_orders` | `buy_orders[]` of [LiveBuyOrder](objects.md#livebuyorder). Steam returns its orderbook instead: [SteamBuyOrderBook](objects.md#steambuyorderbook). |
 | `float_rank` | `rankings[]` of [LiveFloatRanking](objects.md#livefloatranking) |
+| `inspect_links` | `listings[]` of [LiveInspectedListing](objects.md#liveinspectedlisting). It takes no `raw_response` and always has this shape. |
 | `search` | `items[]` of [LiveSearchItem](objects.md#livesearchitem) |
 
 In structured rows, prices are numbers in the [marketplace's currency](#currency), and every row with a price has its own `currency`. Times are RFC 3339 in UTC. IDs are strings, because CSFloat IDs are too large for a JSON number.
@@ -174,7 +177,7 @@ Auction, rental, and pre-sale listings carry an `auction`, `rental`, or `pre_sal
 
 `data.warnings` lists each value cs2.sh couldn't map, with the row's `index`, the `field`, and a `code`: `unparsed_value`, `unknown_currency`, `unknown_variant`, `unmapped_condition`, or `unmapped_row`. A row cs2.sh can't map at all is left out and reported as `unmapped_row`.
 
-If cs2.sh can't map the marketplace's response, the request returns `502` with `details.reason` set to `structure_unavailable`. Send it again with `raw_response: true` instead of waiting.
+If cs2.sh can't map the marketplace's response, the request returns `502` with `details.reason` set to `structure_unavailable`. Send it again with `raw_response: true` instead of waiting, except on `inspect_links`, which takes no `raw_response`.
 
 ## Paging
 
@@ -186,7 +189,7 @@ Page sizes are fixed, and the marketplace can return fewer rows than a full page
 | CSFloat | `listings` and `store`: 50. |
 | Steam | `listings`: 20 for an item, 30 without one. `search`: 30. |
 
-`listing_detail` on every marketplace, and `buy_orders` on CSFloat and Steam, aren't paged. Every paged response has a [LivePage](objects.md#livepage) in `page`.
+`inspect_links`, `listing_detail` on every marketplace, and `buy_orders` on CSFloat and Steam aren't paged. Every paged response has a [LivePage](objects.md#livepage) in `page`.
 
 When `page.next_cursor` isn't `null`, send it to the same path as the only field:
 
@@ -222,7 +225,7 @@ Live has per-minute limits instead of the 10 requests per second on the other en
 
 ## Demo keys
 
-A [demo key](pricing.md#demo-key) gets 100 live data requests for its lifetime instead of the plan limits. A request that never reaches the marketplace doesn't use one.
+A [demo key](pricing.md#live-requests-on-a-demo-key) gets 100 live data requests for its lifetime instead of the plan limits. A request that never reaches the marketplace doesn't use one.
 
 ## Latency
 

@@ -6,7 +6,7 @@ A liquidity bucket, from extremely illiquid to extremely liquid, and an estimate
 
 Returns the latest liquidity bucket and estimated sale time for every item.
 
-Available on Scale, at [10 requests per second](using-the-api.md#limits). Each request returns every item.
+Available on Scale and [demo keys](pricing.md#demo-key), at [10 requests per second](using-the-api.md#limits). Each request returns every item.
 
 Data updates daily. Doppler, Gamma Doppler, and Case Hardened variants are supported.
 
@@ -96,17 +96,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

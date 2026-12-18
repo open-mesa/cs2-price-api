@@ -2,13 +2,13 @@
 
 > https://cs2.sh/docs/archive-buff
 
-BUFF163 sale prices and total supply for CS2 items at up to 1-3h frequency, with data from September 6, 2024.
+BUFF163 sale prices and total supply for CS2 items at up to 1-3h frequency, with data from September 5, 2024.
 
 Returns BUFF sale prices and daily total supply from BUFF's sale trends chart.
 
-Available on Scale, at [10 requests per second](using-the-api.md#limits). Each request takes up to 100 items.
+Available on Scale and [demo keys](pricing.md#demo-key), at [10 requests per second](using-the-api.md#limits). Each request takes up to 100 items.
 
-Prices are in USD by default, or in any supported [currency](using-the-api.md#currency). Data updates ~1x per day. History starts September 6, 2024. Doppler, Gamma Doppler, Case Hardened, Marble Fade Fire & Ice, and Crimson Kimono variants are supported.
+Prices are in USD by default, or in any supported [currency](using-the-api.md#currency). Data updates ~1x per day. History starts September 5, 2024. Doppler, Gamma Doppler, Case Hardened, Marble Fade Fire & Ice, and Crimson Kimono variants are supported.
 
 Daily `total_supply` is included for items where BUFF reports it.
 
@@ -132,17 +132,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any

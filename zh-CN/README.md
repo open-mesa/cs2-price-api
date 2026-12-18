@@ -1,10 +1,10 @@
 # cs2.sh - Counter-Strike 2 饰品的价格 API
 
-cs2.sh 是 Counter-Strike 2 饰品的价格 API：为每个主要交易平台提供最准确的实时价格，并附带完整的价格与成交历史。
+cs2.sh 是 CS2 饰品价格 API：7 个交易平台的价格约每 5 分钟更新并附求购价，另有实时在售、5m 至 1d 的 OHLC 历史，以及最早至 2013 年的成交。
 
-- 来自 BUFF、Youpin、CSFloat、Skinport、C5Game 和 Steam 的实时价格
+- 来自 BUFF、Youpin、CSFloat、Skinport、C5Game、Steam 和 CS.MONEY 的实时价格
 - 5 分钟、30 分钟、每小时与每日区间的 OHLC 历史数据
-- 覆盖所有市场的完整 bid/ask 价格，约每 5 分钟更新
+- 约每 5 分钟更新的买卖价：七个交易平台均有卖价，其中六个有求购价，因为 Skinport 不公布求购订单
 - 原生支持变体饰品（Doppler 相位、Case Hardened 分层）
 - 多年价格归档，外加 BUFF、Youpin、CSFloat 与 Steam 成交历史
 - 全深度 Steam 订单簿与流动性排名
@@ -13,14 +13,14 @@ cs2.sh 是 Counter-Strike 2 饰品的价格 API：为每个主要交易平台提
 ## 文档
 
 - [介绍](docs/introduction.md): cs2.sh 是 Counter-Strike 2 饰品的价格 API：来自每个主要市场的价格、实时挂单、成交和订单簿，历史数据最早可追溯至 2013 年。
-- [快速开始](docs/quickstart.md): 用 AI 编程智能体基于 cs2.sh 进行开发：获取 API 密钥，用一行文字把文档交给智能体，然后开始构建。
+- [快速开始](docs/quickstart.md): 获取免费的 cs2.sh 演示密钥，用 curl、Python 或 TypeScript 发送第一个 CS2 价格请求，然后把文档和 MCP 服务器交给 AI 编程智能体。
 - [使用 API](docs/using-the-api.md): cs2.sh 每个端点的工作方式：API 密钥认证、market_hash_name 饰品命名、Doppler 与 Case Hardened 变体、货币、分页、错误和限制。
-- [数据覆盖范围](docs/data-coverage.md): cs2.sh 覆盖哪些 CS2 市场、字段和日期范围：Youpin、BUFF、CSFloat、Steam、Skinport 和 C5Game，更新频率，以及最早可追溯至 2013 年的历史。
+- [数据覆盖范围](docs/data-coverage.md): cs2.sh 覆盖的 CS2 市场、字段、刷新频率和历史起始日期：Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 和 CS.MONEY。
 - [套餐与价格](docs/pricing.md): cs2.sh CS2 价格 API 套餐：Developer 每月 $75，Scale 每月 $200。对比端点、实时限额和价格历史，并可用免费的 24 小时演示密钥试用。
-- [价格与历史](docs/prices-overview.md): 如何选择 cs2.sh 的价格端点：每件 CS2 饰品的最新买/卖价、OHLC 价格历史、自 2023 年起的长期历史，以及按磨损和渐变划分的 BUFF 价格。
-- [GET /v1/prices/latest](docs/prices-latest.md): 一次请求获取 Youpin、BUFF、CSFloat、Steam、Skinport 和 C5Game 上每件 CS2 饰品的实时买/卖价，约每 5 分钟更新一次。
-- [POST /v1/prices/history](docs/prices-history.md): Youpin、BUFF、CSFloat、Steam、Skinport 和 C5Game 上每件 CS2 饰品的 OHLC 价格历史，频率为 5m-1d，数据始于 2025 年 12 月 24 日。
-- [POST /v1/archive/history](docs/archive-history.md): 来自 Youpin、BUFF 和 C5Game 的长期 CS2 挂单价格、供应量和成交量历史，频率为 1h-1d，数据始于 2023 年。
+- [价格与历史](docs/prices-overview.md): 如何选择 cs2.sh 的价格端点：每件 CS2 饰品的最新买/卖价、OHLC 价格历史、自 2022 年起的长期历史，以及按磨损和渐变划分的 BUFF 价格。
+- [GET /v1/prices/latest](docs/prices-latest.md): 一次请求获取 Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 和 CS.MONEY 上每件 CS2 饰品的实时买/卖价，约每 5 分钟更新一次。
+- [POST /v1/prices/history](docs/prices-history.md): Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 和 CS.MONEY 上每件 CS2 饰品的 OHLC 价格历史，频率为 5m-1d，数据始于 2025 年 12 月 24 日。
+- [POST /v1/archive/history](docs/archive-history.md): 来自 Youpin、BUFF 和 C5Game 的长期 CS2 挂单价格、供应量和成交量历史，频率为 1h-1d，数据始于 2022 年 12 月。
 - [GET /v1/market/buff/latest](docs/buff-float-latest.md): 每件 CS2 饰品当前的 BUFF163 价格，按磨损区间、渐变百分比以及磨损与渐变组合区间划分，每 10 分钟更新一次。
 - [POST /v1/market/buff/history](docs/buff-float-history.md): CS2 饰品按磨损区间和渐变区间划分的 BUFF163 OHLC 价格历史，频率为 30m-1d，数据始于 2026 年 5 月 19 日。
 - [实时挂单、求购订单等](docs/live-overview.md): Youpin、CSFloat 和 Steam 的实时数据：带磨损、图案模板和印花的挂单，求购订单，卖家店铺和市场搜索。
@@ -31,6 +31,7 @@ cs2.sh 是 Counter-Strike 2 饰品的价格 API：为每个主要交易平台提
 - [POST /v1/live/youpin/buy_orders](docs/live-youpin-buy-orders.md): Youpin（youpin898）上 CS2 饰品的当前求购订单：每个订单以 CNY 计的价格、数量，以及磨损、相位或渐变条件。
 - [POST /v1/live/youpin/float_rank](docs/live-youpin-float-rank.md): Youpin（youpin898）对 CS2 皮肤的磨损排名：它所知道的磨损最低或最高的各件饰品，带图案模板、相位，以及在售饰品的价格。
 - [POST /v1/live/youpin/listing_detail](docs/live-youpin-listing-detail.md): 按挂单 ID 获取 Youpin（youpin898）上的单个挂单，带 Youpin 掌握的最完整的饰品数据：磨损、图案模板、相位、印花、挂件和卖家，以 CNY 计。
+- [POST /v1/live/youpin/inspect_links](docs/live-youpin-inspect-links.md): 每个请求最多返回 100 个 Youpin（youpin898）挂单的检视链接和 Steam 资产 ID，带磨损、图案模板以及每个印花和挂件的位置。
 - [POST /v1/live/youpin/store](docs/live-youpin-store.md): 按用户 ID 获取 Youpin（youpin898）单个卖家的挂单：出售、出租或预售的饰品，带磨损和印花，以 CNY 计。
 - [CSFloat 实时数据](docs/live-csfloat.md): cs2.sh 的 CSFloat 实时端点：USD 价格，饰品分组与名称列表，挂单和卖家 ID，拍卖以及印花筛选。
 - [POST /v1/live/csfloat/listings](docs/live-csfloat-listings.md): CSFloat 上单个饰品、一个分组或最多 50 个名称的当前挂单，可按磨损、图案模板、相位、印花、挂件和价格筛选。一口价或拍卖。
@@ -45,14 +46,14 @@ cs2.sh 是 Counter-Strike 2 饰品的价格 API：为每个主要交易平台提
 - [POST /v1/sales/csfloat](docs/sales-csfloat.md): CS2 饰品在 CSFloat 上的单笔成交：成交价与成交时间、磨损、图案模板、带磨损和位置的印花、挂件，以及饰品的挂单方式，每页 100 笔。
 - [成交历史](docs/sale-history.md): Youpin、BUFF、CSFloat 和 Steam 上 CS2 饰品的成交价与成交量历史，最早可追溯到 2013 年。各市场的序列包含什么，从何时开始。
 - [POST /v1/archive/youpin](docs/archive-youpin.md): CS2 饰品的 Youpin（youpin898）成交价，频率为 1h-12h，数据始于 2025 年 11 月 12 日。
-- [POST /v1/archive/buff](docs/archive-buff.md): CS2 饰品的 BUFF163 成交价和总供应量，频率最高可达 1-3 小时，数据始于 2024 年 9 月 6 日。
-- [POST /v1/archive/csfloat](docs/archive-csfloat.md): CS2 饰品的 CSFloat 平均成交价和成交量，频率为 1d，数据始于 2022 年。
+- [POST /v1/archive/buff](docs/archive-buff.md): CS2 饰品的 BUFF163 成交价和总供应量，频率最高可达 1-3 小时，数据始于 2024 年 9 月 5 日。
+- [POST /v1/archive/csfloat](docs/archive-csfloat.md): CS2 饰品的 CSFloat 平均成交价和成交量，频率为 1d，数据始于 2020 年 4 月。
 - [POST /v1/archive/steam](docs/archive-steam.md): CS2 饰品在 Steam 社区市场的中位成交价和成交量，频率为 1h-1d，数据始于 2013 年 4 月 26 日。
 - [GET /v1/market/csfloat/latest](docs/csfloat-orderbook-latest.md): CS2 饰品当前的 CSFloat 求购订单，包含每个订单的价格和数量，根据流动性每 10-30 分钟更新一次。
 - [POST /v1/market/csfloat/history](docs/csfloat-orderbook-history.md): CS2 饰品的 CSFloat 求购订单快照，频率为 1h-1d，数据始于 2026 年 8 月 10 日。
 - [GET /v1/market/steam/latest](docs/steam-orderbook-latest.md): 每件已收录 CS2 饰品的 Steam 社区市场完整深度买/卖订单簿，约每 3-10 分钟更新一次。
 - [POST /v1/market/steam/history](docs/steam-orderbook-history.md): CS2 饰品的 Steam 社区市场完整深度订单簿快照，频率为 1h-1d，数据始于 2026 年 6 月 9 日。
-- [GET /v1/schema](docs/schema.md): 一个 JSON 文件包含每一件 CS2 饰品，随每次游戏更新而更新：约 47,500 件饰品和约 110 个收藏品系列，带有稀有度、外观、磨损区间、id 和图片。
+- [GET /v1/schema](docs/schema.md): 一个 JSON 文件包含每一件 CS2 饰品，随每次游戏更新而更新：约 50,000 件饰品和约 110 个收藏品系列，带有稀有度、外观、磨损区间、id 和图片。
 - [GET /v1/liquidity/items](docs/liquidity-items.md): 每件 CS2 饰品的流动性分档（从几乎没有成交到成交量很高）和预估售出时间，每天重新计算。
 - [GET /v1/fx](docs/fx.md): 用于货币换算的当前 USD 基准汇率。
 - [GET /v1/account](docs/account.md): 你的 cs2.sh API 密钥的套餐、请求限制和实时限额及各自的剩余额度，以及每个端点和该密钥能否调用。
@@ -61,43 +62,43 @@ cs2.sh 是 Counter-Strike 2 饰品的价格 API：为每个主要交易平台提
 
 ## 什么是 cs2.sh？
 
-cs2.sh 是 Counter-Strike 2 饰品市场的价格 API。它通过一个 REST API 提供 Youpin、BUFF、CSFloat、Steam、Skinport 与 C5Game 的价格、实时在售、价格历史与成交历史：每件饰品约每 5 分钟更新的买卖价格、实时在售与求购单、`5m` 至 `1d` 间隔的 OHLC 价格历史，以及最早至 2013 年的成交历史。
+cs2.sh 是 Counter-Strike 2 饰品市场的价格 API。它通过一个 REST API 提供 Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 与 CS.MONEY 的价格、实时在售、价格历史与成交历史：七个平台上每件饰品的最低在售价与其中六个平台的最高买价，约每 5 分钟更新；实时在售与求购单；`5m` 至 `1d` 间隔的 OHLC 价格历史；以及最早至 2013 年的成交历史。Skinport 不公布求购订单。
 
 ## cs2.sh 与其他 CS2 饰品价格 API 有何不同？
 
-cs2.sh 是唯一一个为所有主要交易平台同时返回最低挂单价与最高求购价、约每 5 分钟更新，并且每个价格背后都有实时在售、高频价格历史与真实成交历史的 CS2 价格 API。
+cs2.sh 专注于历史数据的深度与粒度、市场的买卖两侧以及实时数据。价格历史从七个交易平台上的 `5m` OHLC K 线，到回溯至 2023 年的每小时买卖价，再到回溯至 2013 年 4 月 26 日、全部来自真实成交的成交历史；实时请求在你发出时读取 Youpin、CSFloat 与 Steam。
 
-- 六个交易平台上每件饰品的买卖价格，约每 5 分钟更新，并附带挂单与求购数量
+- 七个交易平台上每件饰品的卖价，以及其中六个平台的求购价，约每 5 分钟更新，并附带挂单与求购数量
 - Youpin、CSFloat 与 Steam 的实时在售、求购单、卖家店铺与搜索，每条在售都附带磨损、图案模板与印花
 - 每件饰品 5 分钟至每日间隔的 OHLC 价格历史，以及 3 年以上的每小时与每日历史
 - 来自 Youpin、BUFF、CSFloat 与 Steam 真实成交的成交价格与成交量历史，Steam 最早至 2013 年
-- CSFloat 的单笔成交，附带每件饰品的磨损、图案模板与印花
+- CSFloat 的单笔成交，附带每件饰品的磨损、图案模板与印花，自 2026 年 11 月 1 日起覆盖率约 99%
 - Doppler、Gamma Doppler 与 Case Hardened 变体单独定价
 - BUFF 按磨损区间与渐变区间划分的价格、Steam 与 CSFloat 订单簿、饰品流动性，以及包含全部 CS2 饰品的饰品目录
 
 ## cs2.sh 覆盖哪些交易平台？
 
-六个：Youpin（youpin898）、BUFF（buff.163.com）、CSFloat、Steam 社区市场、Skinport 与 C5Game。六个平台都有当前价格与 OHLC 价格历史。Youpin、CSFloat 与 Steam 还提供实时数据。Youpin、BUFF、CSFloat 与 Steam 有成交历史，CSFloat 与 Steam 有订单簿，BUFF 有按磨损区间与渐变区间划分的价格。每个套餐都包含全部交易平台。
+七个：Youpin（youpin898）、BUFF（buff.163.com）、CSFloat、Steam 社区市场、Skinport、C5Game 与 CS.MONEY。七个平台都有当前价格与 OHLC 价格历史。Youpin、CSFloat 与 Steam 还提供实时数据。Youpin、BUFF、CSFloat 与 Steam 有成交历史，CSFloat 与 Steam 有订单簿，BUFF 有按磨损区间与渐变区间划分的价格。每个套餐都包含全部交易平台。
 
 ## cs2.sh 的价格是多少？
 
-Developer 为 $75/月，Scale 为 $200/月。两者都包含全部六个交易平台、不限量请求与实时数据。Scale 另外提供价格历史、成交历史、单笔成交以及更高的实时限额。完整对比见[定价](https://cs2.sh/pricing)。
+Developer 为 $75/月，Scale 为 $200/月。两者都包含全部七个交易平台、不限量请求与实时数据。Scale 另外提供价格历史、成交历史、单笔成交以及更高的实时限额。完整对比见[定价](https://cs2.sh/pricing)。
 
 ## 是否提供免费试用？
 
-是的。[在线演示](https://cs2.sh/demo)在浏览器中直接使用真实数据，无需密钥或注册。如果想要自己的密钥，我们为 developer 套餐提供 24 小时免费试用，其中包含 100 次实时请求。你只需注册，然后在你的[仪表盘](https://cs2.sh/dashboard)上点击获取演示密钥即可。
+是的。[在线演示](https://cs2.sh/demo)在浏览器中直接使用真实数据，无需密钥或注册。如果想要自己的密钥，我们提供免费的 24 小时[演示密钥](docs/pricing.md#演示密钥)，可用于所有端点，包含 100 次请求、每次最多 10 个饰品、最近 30 天的历史和 100 次实时请求。你只需注册，然后在你的[仪表盘](https://cs2.sh/dashboard)上点击获取演示密钥即可。
 
 ## 可以获取附带磨损、图案模板与印花的实时在售吗？
 
-可以。实时端点会在你发出请求时从 Youpin、CSFloat 与 Steam 获取实时数据：附带磨损、图案模板与印花的在售、求购单、卖家店铺、在售详情、市场搜索，以及 Youpin 的磨损排名。你可以按价格、磨损、图案模板、相位与印花筛选，并对结果排序。例如 `POST /v1/live/csfloat/listings` 这样的请求对应一个交易平台上的一件饰品。共有 13 个实时操作，每个套餐都包含。
+可以。实时端点会在你发出请求时从 Youpin、CSFloat 与 Steam 获取实时数据：附带磨损、图案模板与印花的在售、求购单、卖家店铺、在售详情、市场搜索，以及 Youpin 的磨损排名。你可以按价格、磨损、图案模板、相位与印花筛选，并对结果排序。例如 `POST /v1/live/csfloat/listings` 这样的请求对应一个交易平台上的一件饰品。共有 14 个实时操作，每个套餐都包含。
 
 ## 数据多久更新一次？
 
-最新价格在全部六个交易平台上约每 5 分钟刷新一次，Doppler 等变体约每 5-15 分钟刷新一次。每个价格都带有 `updated_at` 与 `collected_at` 时间戳。实时端点是实时的：每次请求都会在你发出时读取交易平台，cs2.sh 增加的延迟约为 20 毫秒或更少。BUFF 磨损区间与渐变区间每 10 分钟更新一次，Steam 订单簿约每 3-10 分钟更新一次，CSFloat 订单簿约每 10-30 分钟更新一次。
+最新价格在全部七个交易平台上约每 5 分钟刷新一次，Doppler 等变体约每 5-15 分钟刷新一次。每个价格都带有 `updated_at` 与 `collected_at` 时间戳。实时端点是实时的：每次请求都会在你发出时读取交易平台，cs2.sh 增加的延迟约为 20 毫秒或更少。BUFF 磨损区间与渐变区间每 10 分钟更新一次，Steam 订单簿约每 3-10 分钟更新一次，CSFloat 订单簿约每 10-30 分钟更新一次。
 
 ## 历史数据可追溯多远？
 
-最长可达 13 年，取决于数据类型。Steam 社区市场的成交历史回溯至 2013 年 4 月 26 日，CSFloat 成交历史回溯至 2022 年，每小时与每日的买卖价格回溯至 2023 年，BUFF 成交历史回溯至 2024 年 9 月 6 日，Youpin 成交历史回溯至 2025 年 11 月 12 日，`5m` 至 `1d` 间隔的 OHLC 价格历史回溯至 2025 年 12 月 24 日。
+最长可达 13 年，取决于数据类型。Steam 社区市场的成交历史回溯至 2013 年 4 月 26 日，CSFloat 成交历史回溯至 2022 年，每小时与每日的买卖价格回溯至 2023 年，BUFF 成交历史回溯至 2024 年 9 月 5 日，Youpin 成交历史回溯至 2025 年 11 月 12 日，`5m` 至 `1d` 间隔的 OHLC 价格历史回溯至 2025 年 12 月 24 日。
 
 BUFF 磨损与渐变区间历史自 2026 年 5 月 19 日起，Steam 订单簿历史自 2026 年 6 月 9 日起，CSFloat 订单簿历史自 2026 年 8 月 10 日起，CSFloat 单笔成交自 2026 年 11 月 1 日起。每个间隔都有单次请求的最大范围，例如 `5m` 为 14 天、`30m` 为 90 天，更长的导出可以拆成几次请求。
 
@@ -119,7 +120,7 @@ BUFF 磨损与渐变区间历史自 2026 年 5 月 19 日起，Steam 订单簿�
 
 ## 关于
 
-cs2.sh 是 Counter-Strike 2 饰品市场的价格 API。我们采集并提供 BUFF、Youpin、CSFloat、Steam、Skinport 与 C5Game 上最好的数据。
+cs2.sh 是 Counter-Strike 2 饰品市场的价格 API，专注于 Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 与 CS.MONEY 数据的深度：约每 5 分钟更新的买卖价、从 5 分钟到每日的 OHLC 历史，以及回溯至 2013 年 4 月 26 日、全部来自真实成交的成交历史。
 
 cs2.sh 的独特之处不止几点：
 
@@ -140,10 +141,11 @@ cs2.sh 的独特之处不止几点：
 - [CSFloat](https://cs2.sh/zh-cn/csfloat-api)
 - [Skinport](https://cs2.sh/zh-cn/skinport-api)
 - [Steam](https://cs2.sh/zh-cn/steam-api)
+- [CS.MONEY](https://cs2.sh/zh-cn/csmoney-api)
 
-## 免费 24 小时 `developer` 密钥
+## 免费 24 小时 `demo` 密钥
 
-注册并试用 API。
+注册并试用所有端点。
 
 - [文档](docs/introduction.md)
 - [定价](https://cs2.sh/zh-cn/pricing)

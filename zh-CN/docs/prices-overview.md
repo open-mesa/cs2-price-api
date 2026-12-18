@@ -2,9 +2,9 @@
 
 > https://cs2.sh/zh-cn/docs/prices-overview
 
-如何选择 cs2.sh 的价格端点：每件 CS2 饰品的最新买/卖价、OHLC 价格历史、自 2023 年起的长期历史，以及按磨损和渐变划分的 BUFF 价格。
+如何选择 cs2.sh 的价格端点：每件 CS2 饰品的最新买/卖价、OHLC 价格历史、自 2022 年起的长期历史，以及按磨损和渐变划分的 BUFF 价格。
 
-价格端点返回 Youpin、BUFF、CSFloat、Steam、Skinport 和 C5Game 上每件 CS2 饰品当前和历史的买/卖价（bid/ask）。
+价格端点返回 Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 和 CS.MONEY 上每件 CS2 饰品当前和历史的买/卖价（bid/ask）。
 
 ## 选择端点
 
@@ -16,7 +16,7 @@
 | [GET /v1/market/buff/latest](buff-float-latest.md) | 按磨损区间或渐变百分比划分的当前 BUFF 价格 | 所有套餐 |
 | [POST /v1/market/buff/history](buff-float-history.md) | BUFF 磨损与渐变价格历史 | Scale |
 
-`prices/history` 始于 2025 年 12 月 24 日。`archive/history` 提供 Youpin、BUFF 和 C5Game 自 2023 年起的小时级和日级数据。
+`prices/history` 始于 2025 年 12 月 24 日。`archive/history` 提供 Youpin、BUFF 和 C5Game 自 2022 年 12 月 25 日起的小时级和日级数据。
 
 ## ask、bid 与数量
 
@@ -28,6 +28,8 @@
 | `bid` | 当前最高的普通求购价，即没有磨损或其他要求的求购订单。 |
 | `ask_volume` | 活跃挂单的数量。 |
 | `bid_volume` | 活跃求购订单的数量。 |
+
+在 CS.MONEY P2P Market `csmoney` 上，`bid` 是 CS.MONEY 的 Instant Sell 价格（即 CS.MONEY 以现金收购该饰品的价格）。在 Trade 商店 `csmoney_trade` 上，`bid` 是 CS.MONEY 以交易余额计入的以旧换新价值。
 
 `ask` 和 `bid` 不是成交价。成交价见[成交历史](sale-history.md)和[单笔成交](individual-sales.md)。
 

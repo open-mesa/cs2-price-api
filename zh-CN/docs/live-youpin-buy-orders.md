@@ -135,17 +135,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
@@ -225,7 +225,7 @@ data <- resp_body_json(resp)
 | `quantity` | 买家想要的数量。 |
 | `market_hash_name` | 订单对应的饰品。 |
 | `conditions` | 订单对饰品的要求：`min_float` 和 `max_float`、`min_fade` 和 `max_fade`，或 `variant`。`null` 表示订单接受该饰品的任意一件。 |
-| `created_at` | 买家下单的时间。 |
+| `created_at` | 始终为 `null`：Youpin 不提供下单时间。 |
 
 `conditions` 为 `{}` 且 `data.warnings` 中有 `unmapped_condition` 条目的订单，带有 cs2.sh 无法读取的条件。请把它当作有限制的订单，而不是接受任意一件的订单。
 
@@ -365,17 +365,17 @@ func main() {
     if err != nil { panic(err) }
     defer resp.Body.Close()
 
-    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-        body, _ := io.ReadAll(resp.Body)
-        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
-    }
-
     var reader io.Reader = resp.Body
     if resp.Header.Get("Content-Encoding") == "gzip" {
         gz, err := gzip.NewReader(resp.Body)
         if err != nil { panic(err) }
         defer gz.Close()
         reader = gz
+    }
+
+    if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+        body, _ := io.ReadAll(reader)
+        panic(fmt.Sprintf("HTTP %d: %s", resp.StatusCode, body))
     }
 
     var data any
