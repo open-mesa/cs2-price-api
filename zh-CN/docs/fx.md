@@ -2,7 +2,7 @@
 
 > https://cs2.sh/zh-cn/docs/fx
 
-用于货币换算的当前 USD 基准汇率。
+USD 兑 AUD、CAD、CHF、CNY、EUR、GBP、JPY、NZD 和 SGD 的当前汇率，即 cs2.sh 换算价格所用的汇率，约每 1 小时更新一次。
 
 返回当前以 USD 为基准的汇率。当你请求 USD 以外的[货币](using-the-api.md#货币)时，最新价格按这些汇率换算。
 

@@ -2,7 +2,7 @@
 
 > https://cs2.sh/docs/objects
 
-Response object shapes used across the cs2.sh API.
+Field reference for every cs2.sh API response object: response envelopes, items, history buckets, latest and OHLC prices, live rows, sales, schema, and errors.
 
 Response object field reference for the cs2.sh API.
 

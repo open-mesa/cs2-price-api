@@ -2,7 +2,7 @@
 
 > https://cs2.sh/zh-cn/docs/objects
 
-cs2.sh API 中使用的响应对象结构。
+cs2.sh API 每个响应对象的字段参考：响应封装、饰品对象、历史分桶、最新价格与 OHLC 来源数据、实时数据行、单笔成交、schema 和错误。
 
 cs2.sh API 的响应对象字段参考。
 

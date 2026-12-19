@@ -2,7 +2,7 @@
 
 > https://cs2.sh/docs/health
 
-Service health status.
+Current cs2.sh status for every marketplace source, variant prices, endpoint datasets, and the item schema, with database counts. No API key needed.
 
 Returns current health for marketplace sources, variant prices, public endpoint datasets, the item schema, and aggregate database counts.
 

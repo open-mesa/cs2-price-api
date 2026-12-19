@@ -2,7 +2,7 @@
 
 > https://cs2.sh/docs/fx
 
-Current USD-based exchange rates used for currency conversion.
+Current exchange rates from USD to AUD, CAD, CHF, CNY, EUR, GBP, JPY, NZD, and SGD: the rates cs2.sh converts prices with, updated every ~1 hour.
 
 Returns the current USD-based exchange rates used to convert latest prices when you request a [currency](using-the-api.md#currency) other than USD.
 

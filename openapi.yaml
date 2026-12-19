@@ -11,7 +11,7 @@ info:
   description: |-
     REST API for Counter-Strike 2 skin market data from Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, and CS.MONEY.
 
-    - Current prices: ask on all seven marketplaces and bid on six, with listing and buy order counts. Most prices refresh every ~5 minutes.
+    - Current prices: bid and ask, with listing and buy order counts. Most prices refresh every ~5 minutes.
     - Live data: listings, buy orders, seller stores, and search on Youpin, CSFloat, and Steam, read from the marketplace when you send the request.
     - Price history: OHLC candles at `5m`, `30m`, `1h`, and `1d` on all seven marketplaces, plus hourly and daily prices, sale volume, and item supply since 2023.
     - Sale history: Steam daily sales since April 26, 2013, CSFloat since 2022, BUFF since September 5, 2024, and Youpin since November 12, 2025.

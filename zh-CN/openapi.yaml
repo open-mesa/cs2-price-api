@@ -11,7 +11,7 @@ info:
   description: |-
     Counter-Strike 2 饰品市场数据 REST API，覆盖 Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 和 CS.MONEY。
 
-    - 当前价格：七个市场都有卖价，其中六个市场有买价，并附带挂单数与求购订单数。大多数价格约每 5 分钟刷新。
+    - 当前价格：买价和卖价，并附带挂单数与求购订单数。大多数价格约每 5 分钟刷新。
     - 实时数据：在你发起请求时从 Youpin、CSFloat 和 Steam 读取挂单、求购订单、卖家店铺和搜索结果。
     - 价格历史：七个市场的 `5m`、`30m`、`1h` 和 `1d` OHLC K 线，以及自 2023 年起的每小时与每日价格、成交量和饰品供应量。
     - 成交历史：Steam 每日成交自 2013 年 4 月 26 日起，CSFloat 自 2022 年起，BUFF 自 2024 年 9 月 5 日起，Youpin 自 2025 年 11 月 12 日起。

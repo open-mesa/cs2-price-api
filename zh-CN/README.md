@@ -4,7 +4,7 @@ cs2.sh 是 CS2 饰品价格 API：7 个交易平台的价格约每 5 分钟更�
 
 - 来自 BUFF、Youpin、CSFloat、Skinport、C5Game、Steam 和 CS.MONEY 的实时价格
 - 5 分钟、30 分钟、每小时与每日区间的 OHLC 历史数据
-- 约每 5 分钟更新的买卖价：七个交易平台均有卖价，其中六个有求购价，因为 Skinport 不公布求购订单
+- 完整的 bid/ask 价格，约每 5 分钟更新
 - 原生支持变体饰品（Doppler 相位、Case Hardened 分层）
 - 多年价格归档，外加 BUFF、Youpin、CSFloat 与 Steam 成交历史
 - 全深度 Steam 订单簿与流动性排名
@@ -55,20 +55,20 @@ cs2.sh 是 CS2 饰品价格 API：7 个交易平台的价格约每 5 分钟更�
 - [POST /v1/market/steam/history](docs/steam-orderbook-history.md): CS2 饰品的 Steam 社区市场完整深度订单簿快照，频率为 1h-1d，数据始于 2026 年 6 月 9 日。
 - [GET /v1/schema](docs/schema.md): 一个 JSON 文件包含每一件 CS2 饰品，随每次游戏更新而更新：约 50,000 件饰品和约 110 个收藏品系列，带有稀有度、外观、磨损区间、id 和图片。
 - [GET /v1/liquidity/items](docs/liquidity-items.md): 每件 CS2 饰品的流动性分档（从几乎没有成交到成交量很高）和预估售出时间，每天重新计算。
-- [GET /v1/fx](docs/fx.md): 用于货币换算的当前 USD 基准汇率。
+- [GET /v1/fx](docs/fx.md): USD 兑 AUD、CAD、CHF、CNY、EUR、GBP、JPY、NZD 和 SGD 的当前汇率，即 cs2.sh 换算价格所用的汇率，约每 1 小时更新一次。
 - [GET /v1/account](docs/account.md): 你的 cs2.sh API 密钥的套餐、请求限制和实时限额及各自的剩余额度，以及每个端点和该密钥能否调用。
-- [GET /health](docs/health.md): 服务健康状态。
-- [API 对象](docs/objects.md): cs2.sh API 中使用的响应对象结构。
+- [GET /health](docs/health.md): cs2.sh 各市场来源、变体价格、端点数据集和饰品 schema 的当前状态，以及数据库计数。不需要 API 密钥。
+- [API 对象](docs/objects.md): cs2.sh API 每个响应对象的字段参考：响应封装、饰品对象、历史分桶、最新价格与 OHLC 来源数据、实时数据行、单笔成交、schema 和错误。
 
 ## 什么是 cs2.sh？
 
-cs2.sh 是 Counter-Strike 2 饰品市场的价格 API。它通过一个 REST API 提供 Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 与 CS.MONEY 的价格、实时在售、价格历史与成交历史：七个平台上每件饰品的最低在售价与其中六个平台的最高买价，约每 5 分钟更新；实时在售与求购单；`5m` 至 `1d` 间隔的 OHLC 价格历史；以及最早至 2013 年的成交历史。Skinport 不公布求购订单。
+cs2.sh 是 Counter-Strike 2 饰品市场的价格 API。它通过一个 REST API 提供 Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 与 CS.MONEY 的价格、实时在售、价格历史与成交历史：每件饰品的买卖价，约每 5 分钟更新；实时在售与求购单；`5m` 至 `1d` 间隔的 OHLC 价格历史；以及最早至 2013 年的成交历史。
 
 ## cs2.sh 与其他 CS2 饰品价格 API 有何不同？
 
-cs2.sh 专注于历史数据的深度与粒度、市场的买卖两侧以及实时数据。价格历史从七个交易平台上的 `5m` OHLC K 线，到回溯至 2023 年的每小时买卖价，再到回溯至 2013 年 4 月 26 日、全部来自真实成交的成交历史；实时请求在你发出时读取 Youpin、CSFloat 与 Steam。
+cs2.sh 提供所覆盖每个交易平台的最佳数据：约每 5 分钟更新的完整 bid/ask 价格、完全实时的数据，以及最早回溯至 2013 年的价格与成交历史。
 
-- 七个交易平台上每件饰品的卖价，以及其中六个平台的求购价，约每 5 分钟更新，并附带挂单与求购数量
+- 每件饰品的买卖价格，约每 5 分钟更新，并附带挂单与求购数量
 - Youpin、CSFloat 与 Steam 的实时在售、求购单、卖家店铺与搜索，每条在售都附带磨损、图案模板与印花
 - 每件饰品 5 分钟至每日间隔的 OHLC 价格历史，以及 3 年以上的每小时与每日历史
 - 来自 Youpin、BUFF、CSFloat 与 Steam 真实成交的成交价格与成交量历史，Steam 最早至 2013 年
@@ -120,7 +120,7 @@ BUFF 磨损与渐变区间历史自 2026 年 5 月 19 日起，Steam 订单簿�
 
 ## 关于
 
-cs2.sh 是 Counter-Strike 2 饰品市场的价格 API，专注于 Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 与 CS.MONEY 数据的深度：约每 5 分钟更新的买卖价、从 5 分钟到每日的 OHLC 历史，以及回溯至 2013 年 4 月 26 日、全部来自真实成交的成交历史。
+cs2.sh 是 Counter-Strike 2 饰品市场的价格 API。我们采集并提供 Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 与 CS.MONEY 上最好的数据。你可以通过一个 API 获得约每 5 分钟更新的 bid/ask 价格、完全实时的数据，以及最早回溯至 2013 年的价格与成交历史。
 
 cs2.sh 的独特之处不止几点：
 

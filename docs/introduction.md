@@ -8,16 +8,18 @@ cs2.sh is a price API for the Counter-Strike 2 skin market. It serves prices, li
 
 ## Why cs2.sh
 
-- Ask prices updated every 5 minutes on Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, and CS.MONEY, and bid prices on all but Skinport, which publishes no buy orders
-- Real-time live listings, buy orders, seller stores, and search on Youpin, CSFloat, and Steam
-- High frequency & long-term price history
-- Sale price and volume history
-- Separate prices for Doppler, Gamma Doppler, and Case Hardened variants
-- Individual sales with each item's float, paint seed, and stickers
-- BUFF prices by float range, item liquidity, and a schema of every CS2 item
-- Unlimited requests on every plan
+- Bid and ask prices for every item on Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, and CS.MONEY, updated every ~5 minutes
+- 14 real-time live operations on Youpin, CSFloat, and Steam: listings with float, paint seed, and stickers, buy orders, seller stores, and search
+- OHLC price history at `5m`, `30m`, `1h`, and `1d` intervals for every item on all seven marketplaces, since December 24, 2025
+- 3+ years of hourly and daily bid and ask prices, sale volume, and item supply, back to 2023
+- 13 years of Steam sale history, back to April 26, 2013, and sale history from real sales on CSFloat (since 2022), BUFF (since 2024), and Youpin (since 2025)
+- Individual CSFloat sales with each item's float, paint seed, and stickers, at ~99% coverage since November 1, 2026
+- Separate prices for Doppler and Gamma Doppler phases and Case Hardened tiers
+- BUFF prices by float and fade range, full-depth Steam orderbooks, and CSFloat buy orders, each with history
+- Item liquidity and a schema of ~50,000 CS2 items
+- Unlimited requests on every plan, with up to 100 items per request
 
-cs2.sh's goal is to provide the best price data and make it easy to build with - since it tends to be an integral part of a website, automated trading system, bot, or app. We handle all of the headaches that come with continuous, high-frequency data collection (we're at 30 billion+ events and counting) so that you can focus on building what matters to you.
+cs2.sh's goal is to provide the best price data and make it easy to build with - since it tends to be an integral part of a website, automated trading system, bot, or app. We handle all of the headaches that come with continuous, high-frequency data collection (we're at 40 billion+ events and counting) so that you can focus on building what matters to you.
 
 In short, cs2.sh is built with care and a focus on quality. If that's something you value, too, you'll probably like the API :).
 
@@ -25,7 +27,7 @@ In short, cs2.sh is built with care and a focus on quality. If that's something 
 
 | Section | Data |
 | --- | --- |
-| [Prices](prices-overview.md) | Ask prices for every item on seven marketplaces and bid prices on six, updated every ~5 minutes. Price history at 5m to 1d intervals, 3+ years of hourly and daily history, and BUFF prices by float and fade. |
+| [Prices](prices-overview.md) | Bid and ask prices for every item on seven marketplaces, updated every ~5 minutes. Price history at 5m to 1d intervals, 3+ years of hourly and daily history, and BUFF prices by float and fade. |
 | [Live](live-overview.md) | Real-time Youpin, CSFloat, and Steam listings with float, paint seed, and stickers, plus market search, buy orders, seller stores, auctions, and rentals. |
 | Sales | [Individual CSFloat sales](individual-sales.md) with their float and stickers, and [sale price and volume history](sale-history.md) for Youpin, BUFF, CSFloat, and Steam, back to 2013. |
 | Orderbooks | [CSFloat buy orders](csfloat-orderbook-latest.md) and full-depth [Steam bid and ask books](steam-orderbook-latest.md), both with history. |
