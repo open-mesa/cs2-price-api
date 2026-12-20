@@ -10,20 +10,20 @@ Available on Scale and [demo keys](pricing.md#demo-key), at [10 requests per sec
 
 Data updates daily. Doppler, Gamma Doppler, and Case Hardened variants are supported.
 
-Liquidity is computed from sale volume and traded value over rolling 30- and 90-day windows, weighted toward recent activity. Variants are scored independently from their base item.
-
 ## Liquidity buckets
 
-| Bucket | Meaning |
+Each bucket is a fixed range of an item's [estimated sales](#estimated-sales) per 30 days.
+
+| Bucket | Estimated sales per 30 days |
 | --- | --- |
-| `unknown` | Too few recent sales to classify. |
-| `extremely_illiquid` | Almost no sales. |
-| `very_illiquid` | Very low sale volume. |
-| `illiquid` | Low sale volume. |
-| `moderate` | Moderate sale volume. |
-| `liquid` | Consistent sale volume. |
-| `very_liquid` | High sale volume. |
-| `extremely_liquid` | Very high sale volume; among the most-traded items. |
+| `extremely_illiquid` | Under 2 |
+| `very_illiquid` | 2 or more |
+| `illiquid` | 8 or more |
+| `moderate` | 25 or more |
+| `liquid` | 75 or more |
+| `very_liquid` | 250 or more |
+| `extremely_liquid` | 1,000 or more |
+| `unknown` | No sales and no listings to estimate from |
 
 ## Variants
 
@@ -162,7 +162,7 @@ data <- resp_body_json(resp)
 | --- | --- |
 | `items.<name>.liquidity` | Liquidity bucket, from `extremely_illiquid` to `extremely_liquid`. |
 | `items.<name>.estimated_sale_time` | Estimated sale time range, assuming a competitive listing price. |
-| `items.<name>.variants` | Per-variant liquidity entries, scored independently. |
+| `items.<name>.variants` | The item's variants, each with its own bucket and estimated sale time. |
 
 - `market_hash_name`, `liquidity`, and `estimated_sale_time` are present on returned items.
 - `variants` appears only for items with variant liquidity data.
@@ -179,6 +179,53 @@ Item liquidity bucket and estimated sale time for a single item.
 | `liquidity` | `string` | No | Allowed: `unknown`, `extremely_illiquid`, `very_illiquid`, `illiquid`, `moderate`, `liquid`, `very_liquid`, `extremely_liquid`. Item liquidity bucket, recomputed daily. |
 | `estimated_sale_time` | `string` | No | Allowed: `under 1 hour`, `1 - 2 hours`, `2 - 6 hours`, `6 - 12 hours`, `12 - 24 hours`, `1 - 2 days`, `2 - 3 days`, `3 - 4 days`, `4 - 5 days`, `5 - 7 days`, `7 - 10 days`, `10 - 14 days`, `2 - 3 weeks`, `3 - 4 weeks`, `1 - 1.5 months`, `1.5 - 2 months`, `2+ months`, `unknown`. 80th-percentile estimated time for a competitively priced listing to sell. |
 | `variants` | [`Record<string, ItemLiquidityVariant>`](objects.md#itemliquidityvariant) | No | Per-variant item liquidity keyed by display name. |
+
+## Estimated sales
+
+cs2.sh adds an item's sales from three series: `aggregate.hourly_volume` on [POST /v1/archive/history](archive-history.md), `volume` on [POST /v1/archive/steam](archive-steam.md), and `volume` on [POST /v1/archive/csfloat](archive-csfloat.md). It converts the sales in each of four windows to a rate per 30 days and takes the weighted average.
+
+| Window | Weight |
+| --- | --- |
+| 14 days | 25% |
+| 30 days | 40% |
+| 60 days | 20% |
+| 90 days | 15% |
+
+The CSFloat windows end at `run_date`. The `hourly_volume` and Steam windows end 7 days before `run_date`.
+
+Two rules lower the bucket:
+
+- An item with fewer than 3 days with sales in the 90 days is `illiquid` at most. A day counts once for `hourly_volume` and Steam sales, and once more for CSFloat sales.
+- An item with unstable prices is one bucket lower. Prices are unstable when the standard deviation of the daily price around its 7-day rolling median is more than 30% of the average price over the 90 days. Items under $1 and items with 1,000 or more estimated sales are exempt.
+
+## Variant estimates
+
+A variant's sales come from CSFloat only, so its rate is the same weighted average over its CSFloat sales. cs2.sh multiplies that rate by the base item's ratio of all sales to CSFloat sales over the 90 days, and caps the result at the base item's estimate. A variant reaches each bucket at 95% of the bucket's sales. The price rule doesn't apply to variants.
+
+## Buckets from CSFloat sales or listings
+
+cs2.sh sets these buckets from the CSFloat rate alone, without the two rules:
+
+- An item with CSFloat sales and no `hourly_volume` or Steam sales.
+- A variant whose base item has no `hourly_volume` or Steam sales, or fewer than 30 CSFloat sales in the 90 days.
+
+An item or variant with no sales in the 90 days gets its bucket from its current listings on Youpin, BUFF, CSFloat, Steam, Skinport, and C5Game. Its `estimated_sale_time` is `unknown`.
+
+| Bucket | CSFloat sales per 30 days | Current listings |
+| --- | --- | --- |
+| `extremely_illiquid` | Under 0.5 | Under 15 |
+| `very_illiquid` | 0.5 or more | 15 or more |
+| `illiquid` | 1.8 or more | 35 or more |
+| `moderate` | 4 or more | 75 or more |
+| `liquid` | 11 or more | 150 or more |
+| `very_liquid` | 29 or more | 350 or more |
+| `extremely_liquid` | 107 or more | Not assigned |
+
+A bucket from listings is one higher, up to `very_liquid`, when the item is listed on at least two of Youpin, BUFF, and CSFloat and their lowest asks are within 15% of each other.
+
+## Estimated sale time
+
+`estimated_sale_time` is the time within which a competitively priced listing sells 8 times out of 10. cs2.sh calculates it as 1.61 divided by the estimated sales per day, and returns the range that time falls in, from `under 1 hour` to `2+ months`. The two rules that lower a bucket don't change it.
 
 ## Errors
 

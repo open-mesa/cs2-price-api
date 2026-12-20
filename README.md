@@ -133,6 +133,8 @@ Live requests (`POST /v1/live/{market}/{operation}`) go to Youpin, CSFloat, or S
 - [`GET /v1/schema`](docs/schema.md): Complete CS2 item metadata, wears, variants, marketplace ids, and images.
 - [`GET /v1/liquidity/items`](docs/liquidity-items.md): Daily liquidity buckets and estimated sale times for every item.
 - [`GET /v1/fx`](docs/fx.md): Current exchange rates used for currency conversion.
+- [`GET /v1/fx/steam`](docs/fx-steam.md): Current exchange rates Steam uses on the Community Market, for all 39 Steam currencies.
+- [`POST /v1/fx/steam/history`](docs/fx-steam.md): The exchange rates Steam used over time, each set with the time it took effect.
 - [`GET /v1/account`](docs/account.md): Your API key's plan, request and live limits with what's left of each, and the endpoints it can call.
 - [`GET /health`](docs/health.md): Public service health status.
 - [API Objects](docs/objects.md): Shared request and response object definitions.

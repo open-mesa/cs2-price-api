@@ -222,25 +222,38 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "data": null,
-  "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+  "data": {
+    "items": [
+      {
+        "market_hash_name": "AK-47 | Redline",
+        "item_id": "G1807209A023004",
+        "lowest_price": 21.54,
+        "listing_count": 1542,
+        "highest_buy_order": null,
+        "buy_order_quantity": null,
+        "currency": "USD",
+        "rental": null,
+        "listings_query": {
+          "path": "/v1/live/steam/listings",
+          "body": {
+            "item_id": "G1807209A023004"
+          }
+        }
+      }
+    ],
+    "warnings": []
   },
-  "warnings": [
-    {
-      "code": "string",
-      "field": "string",
-      "message": "string"
-    }
-  ],
-  "response_time": "string"
+  "market": "steam",
+  "operation": "search",
+  "page": {
+    "page_size": 30,
+    "has_next": false,
+    "next_cursor": null,
+    "total_count": 1,
+    "total_exact": true,
+    "cursor_expires_at": null
+  },
+  "response_time": "2026-12-19T16:26:54.094797606Z"
 }
 ```
 
@@ -446,30 +459,41 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "field": "string",
-  "availability": "string",
-  "completeness": "string",
+  "availability": "available",
+  "completeness": "complete",
+  "field": "filters.collection",
+  "market": "steam",
+  "metadata": {
+    "source": "adopted_steam_metadata",
+    "adopted_at": "2026-12-19T13:43:28.988Z",
+    "fetched_at": "2026-12-19T13:43:28.988Z",
+    "expires_at": "2026-12-19T19:43:28.988Z",
+    "generation": "faa9fe58a0412705dfcc0e52"
+  },
+  "operation": "search",
   "options": [
     {
-      "label": "string",
+      "label": "The Gallery Collection",
+      "field": "filters.collection",
       "query": {
-        "path": "string",
-        "body": null
+        "path": "/v1/live/steam/search",
+        "body": {
+          "filters": {
+            "collection": "set_community_34"
+          }
+        }
       }
     }
   ],
-  "metadata": null,
   "page": {
-    "page_size": 0,
+    "page_size": 20,
     "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+    "next_cursor": null,
+    "total_count": 1,
+    "total_exact": true,
+    "cursor_expires_at": null
   },
-  "response_time": "string"
+  "response_time": "2026-12-19T16:26:54.666723717Z"
 }
 ```
 

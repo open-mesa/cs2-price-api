@@ -20,6 +20,7 @@ cs2.sh supports Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, and CS.MONEY.
 | Individual sales | [`sales/csfloat`](sales-csfloat.md) | CSFloat |
 | Orderbooks | [`market/csfloat/latest`](csfloat-orderbook-latest.md), [`market/csfloat/history`](csfloat-orderbook-history.md), [`market/steam/latest`](steam-orderbook-latest.md), [`market/steam/history`](steam-orderbook-history.md) | CSFloat, Steam |
 | Live | [`live/{market}/{operation}`](live-overview.md) | Youpin, CSFloat, Steam |
+| Steam exchange rates | [`fx/steam`](fx-steam.md), [`fx/steam/history`](fx-steam.md#post-v1fxsteamhistory) | Steam |
 
 Price history is OHLC. The CSFloat orderbook has every bid, and the Steam orderbook every bid and ask. Start dates are under [Historical coverage](#historical-coverage).
 
@@ -79,6 +80,7 @@ Depending on the endpoint, archive data is listing prices, sale prices, sale vol
 | [`GET /v1/market/steam/latest`](steam-orderbook-latest.md), [`POST /v1/market/steam/history`](steam-orderbook-history.md) | Every ~3-10 minutes |
 | [`GET /v1/schema`](schema.md) | When Counter-Strike 2 game files update |
 | [`GET /v1/liquidity/items`](liquidity-items.md) | Daily |
+| [`GET /v1/fx/steam`](fx-steam.md), [`POST /v1/fx/steam/history`](fx-steam.md#post-v1fxsteamhistory) | When Steam changes its rates, ~1x per day |
 | [`POST /v1/sales/csfloat`](sales-csfloat.md) | Continuously |
 | [`POST /v1/live/{market}/{operation}`](live-overview.md) | Real-time |
 
@@ -131,6 +133,7 @@ BUFF float and fade ranges, including ranges for variants, update every 10 minut
 | [`POST /v1/market/csfloat/history`](csfloat-orderbook-history.md) | `1h`, `1d` | August 10, 2026 |
 | [`POST /v1/market/steam/history`](steam-orderbook-history.md) | `1h`, `1d` | June 9, 2026 |
 | [`POST /v1/sales/csfloat`](sales-csfloat.md) | Per sale | November 1, 2026 |
+| [`POST /v1/fx/steam/history`](fx-steam.md#post-v1fxsteamhistory) | Per rate change | December 19, 2026 |
 
 Individual sales have ~99% coverage from about November 1, 2026. Earlier sales, back to April 2020 on CSFloat, exist only for rarely sold items that were still on the marketplace's recent-sales list in October 2026, when cs2.sh started recording them.
 

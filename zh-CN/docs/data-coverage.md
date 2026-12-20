@@ -20,6 +20,7 @@ cs2.sh 支持 Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 和 CS.MONEY�
 | 单笔成交 | [`sales/csfloat`](sales-csfloat.md) | CSFloat |
 | 订单簿 | [`market/csfloat/latest`](csfloat-orderbook-latest.md)、[`market/csfloat/history`](csfloat-orderbook-history.md)、[`market/steam/latest`](steam-orderbook-latest.md)、[`market/steam/history`](steam-orderbook-history.md) | CSFloat、Steam |
 | 实时 | [`live/{market}/{operation}`](live-overview.md) | Youpin、CSFloat、Steam |
+| Steam 汇率 | [`fx/steam`](fx-steam.md)、[`fx/steam/history`](fx-steam.md#post-v1fxsteamhistory) | Steam |
 
 价格历史是 OHLC。CSFloat 订单簿包含每一个求购订单，Steam 订单簿包含每一个买价和卖价。起始日期见[历史覆盖范围](#历史覆盖范围)。
 
@@ -79,6 +80,7 @@ Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 和 CS.MONEY 支持当前 Do
 | [`GET /v1/market/steam/latest`](steam-orderbook-latest.md)、[`POST /v1/market/steam/history`](steam-orderbook-history.md) | 约每 3-10 分钟 |
 | [`GET /v1/schema`](schema.md) | 在 Counter-Strike 2 游戏文件更新时 |
 | [`GET /v1/liquidity/items`](liquidity-items.md) | 每日 |
+| [`GET /v1/fx/steam`](fx-steam.md)、[`POST /v1/fx/steam/history`](fx-steam.md#post-v1fxsteamhistory) | Steam 更换汇率时，每天约 1 次 |
 | [`POST /v1/sales/csfloat`](sales-csfloat.md) | 持续更新 |
 | [`POST /v1/live/{market}/{operation}`](live-overview.md) | 实时 |
 
@@ -131,6 +133,7 @@ BUFF 磨损与渐变区间（包括变体的区间）每 10 分钟更新一次�
 | [`POST /v1/market/csfloat/history`](csfloat-orderbook-history.md) | `1h`、`1d` | 2026 年 8 月 10 日 |
 | [`POST /v1/market/steam/history`](steam-orderbook-history.md) | `1h`、`1d` | 2026 年 6 月 9 日 |
 | [`POST /v1/sales/csfloat`](sales-csfloat.md) | 每笔成交 | 2026 年 11 月 1 日 |
+| [`POST /v1/fx/steam/history`](fx-steam.md#post-v1fxsteamhistory) | 每次汇率变更 | 2026 年 12 月 19 日 |
 
 单笔成交自 2026 年 11 月 1 日前后起约有 99% 的覆盖率。更早的成交（在 CSFloat 上最早可追溯至 2020 年 4 月）只存在于很少成交的饰品上：2026 年 10 月 cs2.sh 开始记录时，这些成交仍在市场的近期成交列表中。
 

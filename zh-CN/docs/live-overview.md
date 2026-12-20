@@ -215,7 +215,7 @@ cs2.sh 从不换算实时价格，实时请求也没有 `currency` 参数。
 | CSFloat | USD |
 | Steam | USD，为买家支付的总价，含 Steam 手续费 |
 
-[不指定饰品](live-steam-listings.md#不指定饰品的请求)的 Steam `listings` 请求可能返回其他货币的数据行，因此请检查每一行的 `currency`。
+[不指定饰品](live-steam-listings.md#不指定饰品的请求)的 Steam `listings` 请求可能返回其他货币的数据行，因此请检查每一行的 `currency`。Steam 按自己的汇率在货币之间换算，这些汇率见 [GET /v1/fx/steam](fx-steam.md)。
 
 价格筛选和价格排序使用同一种货币。如需换算，请使用 [GET /v1/fx](fx.md) 的汇率。
 

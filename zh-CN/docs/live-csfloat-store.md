@@ -222,25 +222,137 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "data": null,
-  "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+  "data": {
+    "listings": [
+      {
+        "id": "1048314219952475745",
+        "listing_type": "buy_now",
+        "price": 0.3,
+        "currency": "USD",
+        "seller_id": "76561198108734820",
+        "created_at": "2026-12-02T19:06:26.773805Z",
+        "item": {
+          "market_hash_name": "P90 | Grim (Well-Worn)",
+          "variant": null,
+          "float": 0.39755484461784363,
+          "paint_seed": 123,
+          "paint_index": 611,
+          "stickers": [
+            {
+              "name": "Sticker | Patsi (Glitter) | Antwerp 2022",
+              "slot": 0,
+              "wear": null
+            },
+            {
+              "name": "Sticker | Patsi (Glitter) | Antwerp 2022",
+              "slot": 1,
+              "wear": null
+            },
+            {
+              "name": "Sticker | Patsi (Glitter) | Antwerp 2022",
+              "slot": 2,
+              "wear": null
+            },
+            {
+              "name": "Sticker | Patsi (Glitter) | Antwerp 2022",
+              "slot": 3,
+              "wear": null
+            }
+          ],
+          "charms": [],
+          "patches": [],
+          "name_tag": null,
+          "asset_id": "54316463799",
+          "inspect_link": "steam://rungame/730/76561202255233023/+csgo_econ_action_preview%200010B7ED8DACCA01181320E3042803300438CF98AEF603407B620A080010F52C1D00000000620A080110F52C1D00000000620A080210F52C1D00000000620A080310F52C1D0000000047104918",
+          "image_url": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhx8bf_jdk_6v-V6N_Kf2eMWqVxedjva9qGHHqk0l36jyEwomocnyRawMlCpEjROZZtxS_x9bvNOnqs1CKio1C02yg2ZRsFRzK"
+        },
+        "detail_query": {
+          "path": "/v1/live/csfloat/listing_detail",
+          "body": {
+            "listing": {
+              "listing_id": "1048314219952475745"
+            }
+          }
+        },
+        "store_query": {
+          "path": "/v1/live/csfloat/store",
+          "body": {
+            "seller_id": "76561198108734820"
+          }
+        }
+      },
+      {
+        "id": "1038434487236693649",
+        "listing_type": "buy_now",
+        "price": 0.45,
+        "currency": "USD",
+        "seller_id": "76561198108734820",
+        "created_at": "2026-11-05T12:47:54.937899Z",
+        "item": {
+          "market_hash_name": "StatTrak™ P250 | Iron Clad (Battle-Scarred)",
+          "variant": null,
+          "float": 0.48127955198287964,
+          "paint_seed": 347,
+          "paint_index": 592,
+          "stickers": [
+            {
+              "name": "Sticker | Toxic Wave Rider",
+              "slot": 0,
+              "wear": null
+            },
+            {
+              "name": "Sticker | Toxic Wave Rider",
+              "slot": 1,
+              "wear": null
+            },
+            {
+              "name": "Sticker | Toxic Wave Rider",
+              "slot": 2,
+              "wear": null
+            },
+            {
+              "name": "Sticker | Toxic Wave Rider",
+              "slot": 3,
+              "wear": null
+            }
+          ],
+          "charms": [],
+          "patches": [],
+          "name_tag": null,
+          "asset_id": "54106758067",
+          "inspect_link": "steam://rungame/730/76561202255233023/+csgo_econ_action_preview%200010B3B78EC8C901182420D0042803300938C6D4D9F70340DB02480050B90A620A080010F3251D00000000620A080110F3251D00000000620A080210F3251D00000000620A080310F3251D00000000BB31CEDC",
+          "image_url": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwiVI0OL8PfRSLfWHD2uv0e94te16cCG2lAs-_W3Qn9ehdHOTaA51W5pwR-UP5xGww4C1MePg7gHeiI9ExCn6hykbvCp1o7FV59VacmE"
+        },
+        "detail_query": {
+          "path": "/v1/live/csfloat/listing_detail",
+          "body": {
+            "listing": {
+              "listing_id": "1038434487236693649"
+            }
+          }
+        },
+        "store_query": {
+          "path": "/v1/live/csfloat/store",
+          "body": {
+            "seller_id": "76561198108734820"
+          }
+        }
+      },
+      "..."
+    ],
+    "warnings": []
   },
-  "warnings": [
-    {
-      "code": "string",
-      "field": "string",
-      "message": "string"
-    }
-  ],
-  "response_time": "string"
+  "market": "csfloat",
+  "operation": "store",
+  "page": {
+    "page_size": 50,
+    "has_next": true,
+    "next_cursor": "eyJ2IjoxLCJrIjoi...",
+    "total_count": 322,
+    "total_exact": true,
+    "cursor_expires_at": "2026-12-19T16:41:49Z"
+  },
+  "response_time": "2026-12-19T16:26:49.032441232Z"
 }
 ```
 
@@ -441,30 +553,138 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "field": "string",
-  "availability": "string",
-  "completeness": "string",
+  "availability": "available",
+  "completeness": "complete",
+  "constraints": {
+    "description": "Choose a ranking field; direction defaults to that field's documented direction. Item and listing-type restrictions apply.",
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "const": "price"
+          },
+          "direction": {
+            "const": "asc",
+            "default": "asc"
+          }
+        },
+        "required": [
+          "field"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "const": "price"
+          },
+          "direction": {
+            "const": "desc"
+          }
+        },
+        "required": [
+          "field",
+          "direction"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "const": "float"
+          },
+          "direction": {
+            "const": "asc",
+            "default": "asc"
+          }
+        },
+        "required": [
+          "field"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "const": "float"
+          },
+          "direction": {
+            "const": "desc"
+          }
+        },
+        "required": [
+          "field",
+          "direction"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "const": "created_at"
+          },
+          "direction": {
+            "const": "desc",
+            "default": "desc"
+          }
+        },
+        "required": [
+          "field"
+        ]
+      }
+    ]
+  },
+  "market": "csfloat",
+  "operation": "store",
   "options": [
     {
-      "label": "string",
+      "label": "price asc",
       "query": {
-        "path": "string",
-        "body": null
+        "path": "/v1/live/csfloat/store",
+        "body": {
+          "sort": {
+            "field": "price",
+            "direction": "asc"
+          },
+          "listing_type": "auction"
+        }
       }
-    }
+    },
+    {
+      "label": "price desc",
+      "query": {
+        "path": "/v1/live/csfloat/store",
+        "body": {
+          "sort": {
+            "field": "price",
+            "direction": "desc"
+          },
+          "listing_type": "auction"
+        }
+      }
+    },
+    {
+      "label": "float asc",
+      "query": {
+        "path": "/v1/live/csfloat/store",
+        "body": {
+          "sort": {
+            "field": "float",
+            "direction": "asc"
+          },
+          "listing_type": "auction"
+        }
+      }
+    },
+    "..."
   ],
-  "metadata": null,
-  "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
-  },
-  "response_time": "string"
+  "response_time": "2026-12-19T16:26:49.518475422Z"
 }
 ```
 

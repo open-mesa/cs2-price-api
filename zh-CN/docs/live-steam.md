@@ -20,7 +20,7 @@ Steam 的价格以 USD 计，是含 Steam 手续费的买家总价，cs2.sh 不�
 
 价格筛选和结构化数据行的 `price` 都是以美元计的买家总价。原始响应以美分给出每个价格，并分成两部分，因此其中挂单的买家总价是 `unPrice + unFee`。
 
-[不指定饰品](live-steam-listings.md#不指定饰品的请求)的 `listings` 请求可能返回其他货币的数据行，因此请检查每一行的 `currency`。
+[不指定饰品](live-steam-listings.md#不指定饰品的请求)的 `listings` 请求可能返回其他货币的数据行，因此请检查每一行的 `currency`。Steam 按自己的汇率在货币之间换算，这些汇率见 [GET /v1/fx/steam](fx-steam.md)。
 
 ## 饰品与分组
 

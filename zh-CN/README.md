@@ -13,7 +13,7 @@ cs2.sh 是 CS2 饰品价格 API：7 个交易平台的价格约每 5 分钟更�
 ## 文档
 
 - [介绍](docs/introduction.md): cs2.sh 是 Counter-Strike 2 饰品的价格 API：来自每个主要市场的价格、实时挂单、成交和订单簿，历史数据最早可追溯至 2013 年。
-- [快速开始](docs/quickstart.md): 获取免费的 cs2.sh 演示密钥，用 curl、Python 或 TypeScript 发送第一个 CS2 价格请求，然后把文档和 MCP 服务器交给 AI 编程智能体。
+- [快速开始](docs/quickstart.md): 获取免费的 cs2.sh 演示密钥，并把本页交给你的 AI 编程智能体来接入 CS2 价格 API：文档、OpenAPI 规范、SDK 和文档 MCP 服务器。
 - [使用 API](docs/using-the-api.md): cs2.sh 每个端点的工作方式：API 密钥认证、market_hash_name 饰品命名、Doppler 与 Case Hardened 变体、货币、分页、错误和限制。
 - [数据覆盖范围](docs/data-coverage.md): cs2.sh 覆盖的 CS2 市场、字段、刷新频率和历史起始日期：Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 和 CS.MONEY。
 - [套餐与价格](docs/pricing.md): cs2.sh CS2 价格 API 套餐：Developer 每月 $75，Scale 每月 $200。对比端点、实时限额和价格历史，并可用免费的 24 小时演示密钥试用。
@@ -56,6 +56,7 @@ cs2.sh 是 CS2 饰品价格 API：7 个交易平台的价格约每 5 分钟更�
 - [GET /v1/schema](docs/schema.md): 一个 JSON 文件包含每一件 CS2 饰品，随每次游戏更新而更新：约 50,000 件饰品和约 110 个收藏品系列，带有稀有度、外观、磨损区间、id 和图片。
 - [GET /v1/liquidity/items](docs/liquidity-items.md): 每件 CS2 饰品的流动性分档（从几乎没有成交到成交量很高）和预估售出时间，每天重新计算。
 - [GET /v1/fx](docs/fx.md): USD 兑 AUD、CAD、CHF、CNY、EUR、GBP、JPY、NZD 和 SGD 的当前汇率，即 cs2.sh 换算价格所用的汇率，约每 1 小时更新一次。
+- [GET /v1/fx/steam](docs/fx-steam.md): Steam 在社区市场使用的汇率，覆盖全部 39 种 Steam 货币：当前汇率与自 2026 年 12 月 19 日起的历史。
 - [GET /v1/account](docs/account.md): 你的 cs2.sh API 密钥的套餐、请求限制和实时限额及各自的剩余额度，以及每个端点和该密钥能否调用。
 - [GET /health](docs/health.md): cs2.sh 各市场来源、变体价格、端点数据集和饰品 schema 的当前状态，以及数据库计数。不需要 API 密钥。
 - [API 对象](docs/objects.md): cs2.sh API 每个响应对象的字段参考：响应封装、饰品对象、历史分桶、最新价格与 OHLC 来源数据、实时数据行、单笔成交、schema 和错误。

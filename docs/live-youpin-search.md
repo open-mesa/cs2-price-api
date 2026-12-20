@@ -248,25 +248,65 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "data": null,
-  "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+  "data": {
+    "items": [
+      {
+        "market_hash_name": "AK-47 | The Outsiders (Battle-Scarred)",
+        "item_id": "109756",
+        "lowest_price": 31,
+        "listing_count": 75,
+        "highest_buy_order": null,
+        "buy_order_quantity": null,
+        "currency": "CNY",
+        "rental": {
+          "short_daily_rent": 0.01,
+          "long_daily_rent": 0.03,
+          "deposit": 42.48,
+          "listing_count": 12
+        },
+        "listings_query": {
+          "path": "/v1/live/youpin/listings",
+          "body": {
+            "market_hash_name": "AK-47 | The Outsiders (Battle-Scarred)"
+          }
+        }
+      },
+      {
+        "market_hash_name": "AK-47 | The Outsiders (Well-Worn)",
+        "item_id": "109596",
+        "lowest_price": 34,
+        "listing_count": 98,
+        "highest_buy_order": null,
+        "buy_order_quantity": null,
+        "currency": "CNY",
+        "rental": {
+          "short_daily_rent": 0.02,
+          "long_daily_rent": 0.02,
+          "deposit": 60,
+          "listing_count": 24
+        },
+        "listings_query": {
+          "path": "/v1/live/youpin/listings",
+          "body": {
+            "market_hash_name": "AK-47 | The Outsiders (Well-Worn)"
+          }
+        }
+      },
+      "..."
+    ],
+    "warnings": []
   },
-  "warnings": [
-    {
-      "code": "string",
-      "field": "string",
-      "message": "string"
-    }
-  ],
-  "response_time": "string"
+  "market": "youpin",
+  "operation": "search",
+  "page": {
+    "page_size": 20,
+    "has_next": false,
+    "next_cursor": null,
+    "total_count": 10,
+    "total_exact": true,
+    "cursor_expires_at": null
+  },
+  "response_time": "2026-12-19T16:26:35.006555285Z"
 }
 ```
 
@@ -480,30 +520,39 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "field": "string",
-  "availability": "string",
-  "completeness": "string",
+  "availability": "available",
+  "completeness": "complete",
+  "field": "filters.collection",
+  "market": "youpin",
+  "metadata": {
+    "source": "public_query_schema_and_adopted_catalog",
+    "generation": "f75ae4d1a783a09346b075dc",
+    "fetched_at": null,
+    "expires_at": null
+  },
+  "operation": "search",
   "options": [
     {
-      "label": "string",
+      "label": "The Gallery Collection",
       "query": {
-        "path": "string",
-        "body": null
+        "path": "/v1/live/youpin/search",
+        "body": {
+          "filters": {
+            "collection": "The Gallery Collection"
+          }
+        }
       }
     }
   ],
-  "metadata": null,
   "page": {
-    "page_size": 0,
+    "page_size": 20,
     "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+    "next_cursor": null,
+    "total_count": 1,
+    "total_exact": true,
+    "cursor_expires_at": null
   },
-  "response_time": "string"
+  "response_time": "2026-12-19T16:26:35.484599907Z"
 }
 ```
 

@@ -10,6 +10,8 @@ Available on Scale and [demo keys](pricing.md#demo-key), at [10 requests per sec
 
 Prices are in USD by default, or in any supported [currency](using-the-api.md#currency). Data updates every ~3-10 minutes. History starts June 9, 2026. Intervals are `1h` (up to 90 days per request) and `1d` (unlimited). Variants aren't supported.
 
+For the exchange rates Steam uses on the Community Market, use [GET /v1/fx/steam](fx-steam.md).
+
 Each bucket holds the last full orderbook collected within its interval, with no open, high, low, or close like on [POST /v1/prices/history](prices-history.md).
 
 ## Supported intervals

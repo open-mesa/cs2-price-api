@@ -171,59 +171,57 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "market_hash_name": "string",
-  "currency": "string",
-  "start": "string",
-  "end": "string",
+  "market": "csfloat",
+  "market_hash_name": "★ Karambit | Doppler (Factory New)",
+  "currency": "USD",
+  "start": "2026-11-01T00:00:00Z",
+  "end": "2026-11-29T00:00:00Z",
   "sales": [
     {
-      "sale_id": "string",
-      "time": "string",
-      "price": 0,
-      "listing_type": "string",
-      "listed_at": "string",
+      "sale_id": "1029657306968752538",
+      "time": "2026-11-28T23:32:45.75Z",
+      "price": 922.47,
       "item": {
-        "asset_id": "string",
-        "float": 0,
-        "paint_seed": 0,
-        "paint_index": 0,
-        "variant": "string",
-        "stickers": [
-          {
-            "name": "string",
-            "slot": 0,
-            "wear": 0,
-            "offset_x": 0,
-            "offset_y": 0,
-            "rotation": 0
-          }
-        ],
-        "charms": [
-          {
-            "name": "string",
-            "slot": 0,
-            "pattern": 0
-          }
-        ],
-        "patches": [
-          {
-            "name": "string",
-            "slot": 0
-          }
-        ]
-      }
-    }
+        "asset_id": "52659553163",
+        "float": 0.015220259316265583,
+        "paint_seed": 78,
+        "paint_index": 420,
+        "variant": "Phase 3",
+        "stickers": null,
+        "charms": null,
+        "patches": null
+      },
+      "listing_type": "buy_now",
+      "listed_at": "2026-10-12T07:30:32.089Z"
+    },
+    {
+      "sale_id": "1043657769078623357",
+      "time": "2026-11-28T22:29:57.726Z",
+      "price": 955.35,
+      "item": {
+        "asset_id": "54528377778",
+        "float": 0.007167335133999586,
+        "paint_seed": 419,
+        "paint_index": 418,
+        "variant": "Phase 1",
+        "stickers": null,
+        "charms": null,
+        "patches": null
+      },
+      "listing_type": "buy_now",
+      "listed_at": "2026-11-19T22:43:22.372Z"
+    },
+    "..."
   ],
   "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
+    "page_size": 100,
+    "has_next": true,
+    "next_cursor": "eyJ2IjoyLCJxIjp7...",
+    "cursor_expires_at": "2026-12-20T16:26:31Z",
+    "total_count": null,
     "total_exact": false
   },
-  "response_time": "string"
+  "response_time": "2026-12-19T16:26:31.853808098Z"
 }
 ```
 

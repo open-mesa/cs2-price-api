@@ -302,6 +302,8 @@ GET /v1/prices/latest?currency=CNY
 
 Youpin、BUFF 和 C5Game 的价格从市场自身的 CNY 价格换算，因此 `CNY` 返回的就是该价格本身。`prices/history` 例外，它始终从 USD 换算。
 
+Steam 的价格也按这些汇率换算。Steam 自己按另一套汇率换算，见 [GET /v1/fx/steam](fx-steam.md)。
+
 `400 validation_error` 表示不支持该货币，或所请求的某个历史日期没有可用汇率。`503 service_unavailable` 表示汇率暂时不可用。
 
 单笔成交接受同样的 `currency` 请求体字段。实时请求没有 `currency` 选项，返回的价格使用[市场自身的货币](live-overview.md#货币)。

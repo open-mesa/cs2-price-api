@@ -10,6 +10,8 @@ Available on all plans, at [10 requests per second](using-the-api.md#limits).
 
 Data updates every ~1 hour.
 
+Steam converts its own prices with different rates, which are on [GET /v1/fx/steam](fx-steam.md).
+
 ## Request
 
 `GET https://api.cs2.sh/v1/fx`

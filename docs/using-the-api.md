@@ -302,6 +302,8 @@ Supported currencies are `USD`, `EUR`, `GBP`, `CNY`, `JPY`, `CAD`, `AUD`, `CHF`,
 
 Youpin, BUFF, and C5Game prices are converted from the marketplace's own CNY price, so `CNY` returns that price unchanged. The exception is `prices/history`, which always converts from USD.
 
+Steam prices are converted at these rates too. Steam itself converts at its own rates, which are on [GET /v1/fx/steam](fx-steam.md).
+
 `400 validation_error` means the currency is not supported, or no rate is available for a requested historical date. `503 service_unavailable` means exchange rates are temporarily unavailable.
 
 Individual sales take the same `currency` body field. Live requests have no `currency` option and return prices in the [marketplace's own currency](live-overview.md#currency).

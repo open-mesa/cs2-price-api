@@ -10,6 +10,8 @@ Available on all plans, at [10 requests per second](using-the-api.md#limits). Ea
 
 Prices are in USD by default, or in any supported [currency](using-the-api.md#currency). Data updates every ~3-10 minutes. Variants aren't supported.
 
+For the exchange rates Steam uses on the Community Market, use [GET /v1/fx/steam](fx-steam.md).
+
 The bid/ask data is columnar, so you'll have to match price to volume. Ask price is sorted in ascending order, bid price descending, and each value in `volumes` corresponds to price at the same array index.
 
 The update rate depends on item liquidity. For one item's real-time orderbook, use [live Steam buy orders](live-steam-buy-orders.md).

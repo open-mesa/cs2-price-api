@@ -111,15 +111,158 @@ data <- resp_body_json(resp)
 ```json
 {
   "status": "up",
-  "last_refreshed_at": "string",
-  "schema_ready": false,
-  "sources": null,
-  "variants": null,
-  "endpoints": null,
+  "last_refreshed_at": "2026-11-30T05:56:55.301224196Z",
+  "schema_ready": true,
+  "sources": {
+    "buff": {
+      "updated_at": "2026-11-30T05:54:45Z",
+      "collected_at": "2026-11-30T05:56:07.004Z",
+      "status": "up"
+    },
+    "c5game": {
+      "updated_at": "2026-11-30T05:56:17.984Z",
+      "collected_at": "2026-11-30T05:56:19.002Z",
+      "status": "up"
+    },
+    "csfloat": {
+      "updated_at": "2026-11-30T05:55:46.475Z",
+      "collected_at": "2026-11-30T05:56:22.958Z",
+      "status": "up"
+    },
+    "skinport": {
+      "updated_at": "2026-11-30T05:56:12.657Z",
+      "collected_at": "2026-11-30T05:56:20.99Z",
+      "status": "up"
+    },
+    "steam": {
+      "updated_at": "2026-11-30T05:56:12.269Z",
+      "collected_at": "2026-11-30T05:56:21.008Z",
+      "status": "up"
+    },
+    "youpin": {
+      "updated_at": "2026-11-30T05:56:19.936Z",
+      "collected_at": "2026-11-30T05:56:26.17Z",
+      "status": "up"
+    }
+  },
+  "variants": {
+    "buff_variant": {
+      "updated_at": "2026-11-30T05:55:06Z",
+      "collected_at": "2026-11-30T05:56:07.004Z",
+      "status": "up"
+    },
+    "c5game_variant": {
+      "updated_at": "2026-11-30T05:55:36.998Z",
+      "collected_at": "2026-11-30T05:55:48.347Z",
+      "status": "up"
+    },
+    "csfloat_variant": {
+      "updated_at": "2026-11-30T05:55:24.774Z",
+      "collected_at": "2026-11-30T05:56:22.958Z",
+      "status": "up"
+    },
+    "skinport_variant": {
+      "updated_at": "2026-11-30T05:56:12.657Z",
+      "collected_at": "2026-11-30T05:56:20.99Z",
+      "status": "up"
+    },
+    "steam_variant": {
+      "updated_at": "2026-11-30T05:56:20.002Z",
+      "collected_at": "2026-11-30T05:56:28.511Z",
+      "status": "up"
+    },
+    "youpin_variant": {
+      "updated_at": "2026-11-30T05:56:20.057Z",
+      "collected_at": "2026-11-30T05:56:30.725Z",
+      "status": "up"
+    }
+  },
+  "endpoints": {
+    "archive/buff": {
+      "updated_at": "2026-11-30T05:56:16.965Z",
+      "collected_at": "2026-11-30T05:56:16.965Z",
+      "status": "up"
+    },
+    "archive/csfloat": {
+      "updated_at": "2026-11-30T00:00:00Z",
+      "collected_at": "2026-11-30T05:55:45.683Z",
+      "status": "up"
+    },
+    "archive/history": {
+      "updated_at": "2026-11-30T05:05:37Z",
+      "collected_at": "2026-11-30T05:05:17.924Z",
+      "status": "up"
+    },
+    "archive/steam": {
+      "updated_at": "2026-11-30T04:00:00Z",
+      "collected_at": "2026-11-30T04:00:00Z",
+      "status": "up"
+    },
+    "archive/youpin": {
+      "updated_at": "2026-11-30T05:56:34.48Z",
+      "collected_at": "2026-11-30T05:56:34.48Z",
+      "status": "up"
+    },
+    "fx": {
+      "updated_at": "2026-11-30T05:00:01Z",
+      "collected_at": "2026-11-30T05:03:08.295Z",
+      "status": "up"
+    },
+    "liquidity": {
+      "updated_at": "2026-11-30T05:36:22Z",
+      "collected_at": "2026-11-30T05:40:04.45Z",
+      "status": "up"
+    },
+    "liquidity/items": {
+      "updated_at": "2026-11-30T00:00:00Z",
+      "collected_at": "2026-11-30T00:00:25.237Z",
+      "status": "up"
+    },
+    "market/buff/history": {
+      "updated_at": "2026-11-30T05:50:50.966Z",
+      "collected_at": "2026-11-30T05:50:50.966Z",
+      "status": "up"
+    },
+    "market/buff/latest": {
+      "updated_at": "2026-11-30T05:50:50.966Z",
+      "collected_at": "2026-11-30T05:50:50.966Z",
+      "status": "up"
+    },
+    "market/csfloat/orderbook/latest": {
+      "updated_at": "2026-11-30T05:55:28.463Z",
+      "collected_at": "2026-11-30T05:55:31.934Z",
+      "status": "up"
+    },
+    "market/steam/history": {
+      "updated_at": "2026-11-30T05:00:00Z",
+      "collected_at": "2026-11-30T05:00:00Z",
+      "status": "up"
+    },
+    "market/steam/latest": {
+      "updated_at": "2026-11-30T05:56:00.601Z",
+      "collected_at": "2026-11-30T05:56:08.955Z",
+      "status": "up"
+    },
+    "prices/history": {
+      "updated_at": "2026-11-30T05:55:00Z",
+      "collected_at": "2026-11-30T05:55:00Z",
+      "status": "up"
+    },
+    "prices/latest": {
+      "updated_at": "2026-11-30T05:56:20.057Z",
+      "collected_at": "2026-11-30T05:56:30.725Z",
+      "status": "up"
+    },
+    "schema": {
+      "updated_at": "2026-11-23T22:50:55Z",
+      "collected_at": "2026-11-30T03:58:46.63978795Z",
+      "status": "up"
+    }
+  },
   "stats": {
-    "total_events": 0,
-    "market_hash_names": 0,
-    "variant_items": 0
+    "total_events": 52792878468,
+    "market_hash_names": 47617,
+    "variant_items": 2148
   }
 }
 ```
@@ -135,7 +278,7 @@ data <- resp_body_json(resp)
 | `schema_ready` | `boolean` | 是 | 饰品 schema 是否可用。 |
 | `sources` | [`Record<string, HealthEntry>`](objects.md#healthentry) | 是 | 按来源键控的市场健康状态。 |
 | `variants` | [`Record<string, HealthEntry>`](objects.md#healthentry) | 是 | 按来源采集器键控的变体价格健康状态。 |
-| `endpoints` | [`Record<string, HealthEntry>`](objects.md#healthentry) | 是 | 按端点名称键控的数据集健康状态。`fx` 报告货币换算所用汇率的状态。 |
+| `endpoints` | [`Record<string, HealthEntry>`](objects.md#healthentry) | 是 | 按端点名称键控的数据集健康状态。`fx` 报告货币换算所用汇率的状态，`fx/steam` 报告 Steam 汇率的状态。 |
 | `stats` | [HealthStats](objects.md#healthstats) | 是 | 上次健康状态刷新时的数据库汇总计数。 |
 
 ## 健康条目
@@ -143,6 +286,8 @@ data <- resp_body_json(resp)
 `sources`、`variants` 和 `endpoints` 下的条目都包含 `updated_at`、`collected_at` 和 `status`。`status` 根据该数据集的预期刷新频率取值为 `up`、`degraded` 或 `down`。
 
 `endpoints.fx` 对应[货币换算](using-the-api.md#货币)所用的汇率。汇率超过 2 小时时为 `degraded`。
+
+`endpoints` 中有 `fx/steam` 条目，对应 [Steam 汇率](fx-steam.md)。这些汇率最近一次确认距今超过 45 分钟时为 `degraded`。
 
 `endpoints` 中有 `live/youpin`、`live/csfloat` 和 `live/steam` 条目，显示向各市场发出的[实时](live-overview.md)请求是否正常。它们不影响顶层的 `status`。
 

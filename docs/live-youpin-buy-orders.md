@@ -179,25 +179,50 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "data": null,
-  "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+  "data": {
+    "buy_orders": [
+      {
+        "id": "2026121962773167347",
+        "price": 610,
+        "currency": "CNY",
+        "quantity": 1,
+        "market_hash_name": "AWP | Asiimov (Field-Tested)",
+        "conditions": null,
+        "created_at": null
+      },
+      {
+        "id": "2026121962773538395",
+        "price": 609,
+        "currency": "CNY",
+        "quantity": 1,
+        "market_hash_name": "AWP | Asiimov (Field-Tested)",
+        "conditions": null,
+        "created_at": null
+      },
+      {
+        "id": "2026121962773185388",
+        "price": 608,
+        "currency": "CNY",
+        "quantity": 1,
+        "market_hash_name": "AWP | Asiimov (Field-Tested)",
+        "conditions": null,
+        "created_at": null
+      },
+      "..."
+    ],
+    "warnings": []
   },
-  "warnings": [
-    {
-      "code": "string",
-      "field": "string",
-      "message": "string"
-    }
-  ],
-  "response_time": "string"
+  "market": "youpin",
+  "operation": "buy_orders",
+  "page": {
+    "page_size": 100,
+    "has_next": false,
+    "next_cursor": null,
+    "total_count": null,
+    "total_exact": false,
+    "cursor_expires_at": null
+  },
+  "response_time": "2026-12-19T16:26:36.992648445Z"
 }
 ```
 
@@ -417,30 +442,82 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "field": "string",
-  "availability": "string",
-  "completeness": "string",
+  "availability": "available",
+  "completeness": "partial",
+  "constraints": {
+    "type": [
+      "number",
+      "string"
+    ],
+    "minimum": 0,
+    "maximum": 1,
+    "description": "Exact lower bound of the buy order condition; supply max_float too. Menu choices are suggestions, not a whitelist.",
+    "x-discovery-requires": [
+      "market_hash_name"
+    ],
+    "pattern": "^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$",
+    "maxLength": 128
+  },
+  "field": "filters.min_float",
+  "market": "youpin",
+  "metadata": {
+    "source": "public_query_schema_and_adopted_catalog",
+    "generation": "f75ae4d1a783a09346b075dc",
+    "fetched_at": null,
+    "expires_at": null
+  },
+  "operation": "buy_orders",
   "options": [
     {
-      "label": "string",
+      "label": "Any",
       "query": {
-        "path": "string",
-        "body": null
+        "path": "/v1/live/youpin/buy_orders",
+        "body": {
+          "market_hash_name": "AK-47 | Red Laminate (Factory New)",
+          "filters": {
+            "min_float": 0,
+            "max_float": 1
+          }
+        }
       }
-    }
+    },
+    {
+      "label": "0-0.01",
+      "query": {
+        "path": "/v1/live/youpin/buy_orders",
+        "body": {
+          "market_hash_name": "AK-47 | Red Laminate (Factory New)",
+          "filters": {
+            "min_float": 0,
+            "max_float": 0.01
+          }
+        }
+      }
+    },
+    {
+      "label": "0.01-0.02",
+      "query": {
+        "path": "/v1/live/youpin/buy_orders",
+        "body": {
+          "market_hash_name": "AK-47 | Red Laminate (Factory New)",
+          "filters": {
+            "min_float": 0.01,
+            "max_float": 0.02
+          }
+        }
+      }
+    },
+    "..."
   ],
-  "metadata": null,
   "page": {
-    "page_size": 0,
+    "page_size": 20,
     "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+    "next_cursor": null,
+    "total_count": 6,
+    "total_exact": true,
+    "cursor_expires_at": null
   },
-  "response_time": "string"
+  "response_time": "2026-12-19T16:26:37.467722355Z"
 }
 ```
 

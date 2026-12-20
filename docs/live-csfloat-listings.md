@@ -279,25 +279,138 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "data": null,
-  "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+  "data": {
+    "listings": [
+      {
+        "id": "1054381046449178290",
+        "listing_type": "buy_now",
+        "price": 37.13,
+        "currency": "USD",
+        "seller_id": null,
+        "created_at": "2026-12-19T12:53:50.926470Z",
+        "item": {
+          "market_hash_name": "AK-47 | Redline (Field-Tested)",
+          "variant": null,
+          "float": 0.19984400272369385,
+          "paint_seed": 996,
+          "paint_index": 282,
+          "stickers": [
+            {
+              "name": "Sticker | MOUZ (Holo) | Paris 2023",
+              "slot": 0,
+              "wear": null
+            },
+            {
+              "name": "Sticker | Into The Breach (Holo) | Paris 2023",
+              "slot": 1,
+              "wear": null
+            },
+            {
+              "name": "Sticker | FaZe Clan (Holo) | Paris 2023",
+              "slot": 2,
+              "wear": null
+            },
+            {
+              "name": "Sticker | forZe eSports (Holo) | Paris 2023",
+              "slot": 3,
+              "wear": null
+            }
+          ],
+          "charms": [],
+          "patches": [],
+          "name_tag": null,
+          "asset_id": "54868692513",
+          "inspect_link": "steam://rungame/730/76561202255233023/+csgo_econ_action_preview%200010A19CB7B3CC011807209A022805300438E8C7B2F20340E4076214080010A2341D000000003D0014713A45A0B3063C620A080110EA331D00000000621408021096341D000000003DE076823C45005C68BA6214080310FA331D000000003D00C52FBC4500DC233BCC88026C",
+          "image_url": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSI_-RHGavzOtyufRkASq2lkxx4W-HnNyqJC3FZwYoC5p0Q7FfthW6wdWxPu-371Pdit5HnyXgznQeHYY5wyA"
+        },
+        "detail_query": {
+          "path": "/v1/live/csfloat/listing_detail",
+          "body": {
+            "listing": {
+              "listing_id": "1054381046449178290"
+            }
+          }
+        },
+        "store_query": null
+      },
+      {
+        "id": "1053294652909816593",
+        "listing_type": "buy_now",
+        "price": 37.37,
+        "currency": "USD",
+        "seller_id": "76561198993431789",
+        "created_at": "2026-12-16T12:56:54.522118Z",
+        "item": {
+          "market_hash_name": "AK-47 | Redline (Field-Tested)",
+          "variant": null,
+          "float": 0.18949246406555176,
+          "paint_seed": 286,
+          "paint_index": 282,
+          "stickers": [
+            {
+              "name": "Sticker | TYLOO (Holo) | 2020 RMR",
+              "slot": 3,
+              "wear": null
+            },
+            {
+              "name": "Sticker | TYLOO (Holo) | 2020 RMR",
+              "slot": 2,
+              "wear": null
+            },
+            {
+              "name": "Sticker | TYLOO (Holo) | 2020 RMR",
+              "slot": 1,
+              "wear": null
+            },
+            {
+              "name": "Sticker | TYLOO (Holo) | 2020 RMR",
+              "slot": 0,
+              "wear": null
+            }
+          ],
+          "charms": [
+            {
+              "name": "Souvenir Charm | Budapest 2025 Highlight | broky Boiler cleanup",
+              "slot": 0,
+              "pattern": null
+            }
+          ],
+          "patches": [],
+          "name_tag": null,
+          "asset_id": "54282059411",
+          "inspect_link": "steam://rungame/730/76561202255233023/+csgo_econ_action_preview%20001093FDD99BCA011807209A022805300438D09488F203409E02620A080310BA251D00000000620A080210BA251D00000000620A080110BA251D00000000620A080010BA251D00000000A2011B080010531D000000003D6B463A4145366AEE3E4D4387784058DA047D1CD5AC",
+          "image_url": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSI_-RHGavzOtyufRkASq2lkxx4W-HnNyqJC3FZwYoC5p0Q7FfthW6wdWxPu-371Pdit5HnyXgznQeHYY5wyA"
+        },
+        "detail_query": {
+          "path": "/v1/live/csfloat/listing_detail",
+          "body": {
+            "listing": {
+              "listing_id": "1053294652909816593"
+            }
+          }
+        },
+        "store_query": {
+          "path": "/v1/live/csfloat/store",
+          "body": {
+            "seller_id": "76561198993431789"
+          }
+        }
+      },
+      "..."
+    ],
+    "warnings": []
   },
-  "warnings": [
-    {
-      "code": "string",
-      "field": "string",
-      "message": "string"
-    }
-  ],
-  "response_time": "string"
+  "market": "csfloat",
+  "operation": "listings",
+  "page": {
+    "page_size": 50,
+    "has_next": true,
+    "next_cursor": "eyJ2IjoxLCJrIjoi...",
+    "total_count": null,
+    "total_exact": false,
+    "cursor_expires_at": "2026-12-19T16:41:44Z"
+  },
+  "response_time": "2026-12-19T16:26:44.06511766Z"
 }
 ```
 
@@ -524,30 +637,48 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "field": "string",
-  "availability": "string",
-  "completeness": "string",
+  "availability": "available",
+  "completeness": "complete",
+  "field": "filters.stickers.entries[].name",
+  "market": "csfloat",
+  "metadata": {
+    "source": "adopted_csfloat_schema",
+    "adopted_at": "2026-12-19T15:44:27.631Z",
+    "fetched_at": "2026-12-19T15:44:27.731Z",
+    "expires_at": "2026-12-19T19:44:27.731Z",
+    "generation": "f82e5df5ffcc2c4999dfad54"
+  },
+  "operation": "listings",
   "options": [
     {
-      "label": "string",
+      "label": "Sticker | Crown (Foil)",
+      "field": "filters.stickers.entries[].name",
       "query": {
-        "path": "string",
-        "body": null
+        "path": "/v1/live/csfloat/listings",
+        "body": {
+          "market_hash_name": "AK-47 | Redline (Field-Tested)",
+          "filters": {
+            "stickers": {
+              "entries": [
+                {
+                  "id": "37"
+                }
+              ]
+            }
+          }
+        }
       }
     }
   ],
-  "metadata": null,
   "page": {
-    "page_size": 0,
+    "page_size": 20,
     "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+    "next_cursor": null,
+    "total_count": 1,
+    "total_exact": true,
+    "cursor_expires_at": null
   },
-  "response_time": "string"
+  "response_time": "2026-12-19T16:26:44.737009265Z"
 }
 ```
 

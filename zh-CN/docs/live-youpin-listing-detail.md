@@ -179,25 +179,55 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "data": null,
-  "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+  "data": {
+    "listing": {
+      "id": "2108650166",
+      "listing_type": "buy_now",
+      "price": 562.87,
+      "currency": "CNY",
+      "seller_id": "6674377",
+      "created_at": null,
+      "item": {
+        "market_hash_name": "AK-47 | Neon Revolution (Field-Tested)",
+        "variant": null,
+        "float": 0.23680166900157928,
+        "paint_seed": 77,
+        "paint_index": 600,
+        "stickers": [
+          {
+            "name": "Sticker | Terrorist-Tech",
+            "slot": 0,
+            "wear": null
+          }
+        ],
+        "charms": [],
+        "patches": [],
+        "name_tag": null,
+        "asset_id": null,
+        "inspect_link": null,
+        "image_url": "https://youpin.img898.com/csgo/template/0528b62f9de74fc0bacca50a046af75d.png"
+      },
+      "detail_query": {
+        "path": "/v1/live/youpin/listing_detail",
+        "body": {
+          "listing": {
+            "listing_id": "2108650166"
+          }
+        }
+      },
+      "store_query": {
+        "path": "/v1/live/youpin/store",
+        "body": {
+          "seller_id": "6674377"
+        }
+      }
+    },
+    "warnings": []
   },
-  "warnings": [
-    {
-      "code": "string",
-      "field": "string",
-      "message": "string"
-    }
-  ],
-  "response_time": "string"
+  "market": "youpin",
+  "operation": "listing_detail",
+  "page": null,
+  "response_time": "2026-12-19T16:26:40.365614876Z"
 }
 ```
 
@@ -378,30 +408,56 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "field": "string",
-  "availability": "string",
-  "completeness": "string",
+  "availability": "available",
+  "completeness": "complete",
+  "field": "market_hash_name",
+  "market": "youpin",
+  "metadata": {
+    "source": "adopted_runtime_schema",
+    "generation": "2937179926468589707-20261219T030555Z",
+    "fetched_at": null,
+    "expires_at": null
+  },
+  "operation": "listing_detail",
   "options": [
     {
-      "label": "string",
+      "label": "Black Pearl",
       "query": {
-        "path": "string",
-        "body": null
+        "path": "/v1/live/youpin/listing_detail",
+        "body": {
+          "market_hash_name": "★ Karambit | Doppler (Factory New) | Black Pearl"
+        }
       }
-    }
+    },
+    {
+      "label": "Phase 1",
+      "query": {
+        "path": "/v1/live/youpin/listing_detail",
+        "body": {
+          "market_hash_name": "★ Karambit | Doppler (Factory New) | Phase 1"
+        }
+      }
+    },
+    {
+      "label": "Phase 2",
+      "query": {
+        "path": "/v1/live/youpin/listing_detail",
+        "body": {
+          "market_hash_name": "★ Karambit | Doppler (Factory New) | Phase 2"
+        }
+      }
+    },
+    "..."
   ],
-  "metadata": null,
   "page": {
-    "page_size": 0,
+    "page_size": 20,
     "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+    "next_cursor": null,
+    "total_count": 7,
+    "total_exact": true,
+    "cursor_expires_at": null
   },
-  "response_time": "string"
+  "response_time": "2026-12-19T16:26:40.878804898Z"
 }
 ```
 

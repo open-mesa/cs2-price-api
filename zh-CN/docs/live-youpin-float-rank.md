@@ -196,25 +196,71 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "data": null,
-  "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+  "data": {
+    "rankings": [
+      {
+        "rank": 1,
+        "item": {
+          "market_hash_name": "★ M9 Bayonet | Doppler (Factory New)",
+          "variant": "Ruby",
+          "float": 0.0000365792257071007,
+          "paint_seed": 859,
+          "paint_index": null,
+          "stickers": null,
+          "charms": null,
+          "patches": null,
+          "name_tag": null,
+          "asset_id": null,
+          "inspect_link": null,
+          "image_url": "https://youpin.img898.com/csgo/template/04755e24096640f89f3dcc96ab6f01ce.png"
+        },
+        "listing": null
+      },
+      {
+        "rank": 2,
+        "item": {
+          "market_hash_name": "★ M9 Bayonet | Doppler (Factory New)",
+          "variant": "Ruby",
+          "float": 0.0001269446220248938,
+          "paint_seed": 115,
+          "paint_index": null,
+          "stickers": null,
+          "charms": null,
+          "patches": null,
+          "name_tag": null,
+          "asset_id": null,
+          "inspect_link": null,
+          "image_url": "https://youpin.img898.com/csgo/template/04755e24096640f89f3dcc96ab6f01ce.png"
+        },
+        "listing": {
+          "id": "2068345625",
+          "price": 77777,
+          "currency": "CNY",
+          "detail_query": {
+            "path": "/v1/live/youpin/listing_detail",
+            "body": {
+              "listing": {
+                "listing_id": "2068345625"
+              }
+            }
+          }
+        }
+      },
+      "..."
+    ],
+    "warnings": []
   },
-  "warnings": [
-    {
-      "code": "string",
-      "field": "string",
-      "message": "string"
-    }
-  ],
-  "response_time": "string"
+  "market": "youpin",
+  "operation": "float_rank",
+  "page": {
+    "page_size": 20,
+    "has_next": true,
+    "next_cursor": "eyJ2IjoxLCJrIjoi...",
+    "total_count": null,
+    "total_exact": false,
+    "cursor_expires_at": "2026-12-19T16:41:38Z"
+  },
+  "response_time": "2026-12-19T16:26:38.355709987Z"
 }
 ```
 
@@ -417,30 +463,66 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "field": "string",
-  "availability": "string",
-  "completeness": "string",
+  "availability": "available",
+  "completeness": "partial",
+  "field": "filters.phase",
+  "market": "youpin",
+  "metadata": {
+    "fetched_at": "2026-12-19T16:19:48.697785+00:00",
+    "expires_at": "2026-12-19T22:19:48.697785+00:00"
+  },
+  "operation": "float_rank",
   "options": [
     {
-      "label": "string",
+      "label": "All",
+      "field": "filters.phase",
       "query": {
-        "path": "string",
-        "body": null
+        "path": "/v1/live/youpin/float_rank",
+        "body": {
+          "market_hash_name": "★ M9 Bayonet | Doppler (Factory New)",
+          "filters": {
+            "phase": "总榜"
+          }
+        }
       }
-    }
+    },
+    {
+      "label": "Phase 1",
+      "field": "filters.phase",
+      "query": {
+        "path": "/v1/live/youpin/float_rank",
+        "body": {
+          "market_hash_name": "★ M9 Bayonet | Doppler (Factory New)",
+          "filters": {
+            "phase": "P1"
+          }
+        }
+      }
+    },
+    {
+      "label": "Phase 2",
+      "field": "filters.phase",
+      "query": {
+        "path": "/v1/live/youpin/float_rank",
+        "body": {
+          "market_hash_name": "★ M9 Bayonet | Doppler (Factory New)",
+          "filters": {
+            "phase": "P2"
+          }
+        }
+      }
+    },
+    "..."
   ],
-  "metadata": null,
   "page": {
-    "page_size": 0,
+    "page_size": 50,
     "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+    "next_cursor": null,
+    "total_count": 8,
+    "total_exact": true,
+    "cursor_expires_at": null
   },
-  "response_time": "string"
+  "response_time": "2026-12-19T16:26:38.84511015Z"
 }
 ```
 

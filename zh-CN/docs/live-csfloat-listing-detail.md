@@ -175,25 +175,65 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "data": null,
-  "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+  "data": {
+    "listing": {
+      "id": "1046652083283034404",
+      "listing_type": "buy_now",
+      "price": 28.4,
+      "currency": "USD",
+      "seller_id": null,
+      "created_at": "2026-11-28T05:01:42.510387Z",
+      "item": {
+        "market_hash_name": "AK-47 | Redline (Field-Tested)",
+        "variant": null,
+        "float": 0.2390885055065155,
+        "paint_seed": 296,
+        "paint_index": 282,
+        "stickers": [
+          {
+            "name": "Sticker | Tyloo | Boston 2018",
+            "slot": 0,
+            "wear": null
+          },
+          {
+            "name": "Sticker | Tyloo | Boston 2018",
+            "slot": 1,
+            "wear": null
+          },
+          {
+            "name": "Sticker | Tyloo | Boston 2018",
+            "slot": 2,
+            "wear": null
+          },
+          {
+            "name": "Sticker | Tyloo | Boston 2018",
+            "slot": 3,
+            "wear": null
+          }
+        ],
+        "charms": [],
+        "patches": [],
+        "name_tag": null,
+        "asset_id": "54631860488",
+        "inspect_link": "steam://rungame/730/76561202255233023/+csgo_econ_action_preview%2000108892C0C2CB011807209A0228053004389EA7D3F30340A802620A080010E0131D00000000620A080110E0131D00000000620A080210E0131D00000000620A080310E0131D000000004A926C98",
+        "image_url": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSI_-RHGavzOtyufRkASq2lkxx4W-HnNyqJC3FZwYoC5p0Q7FfthW6wdWxPu-371Pdit5HnyXgznQeHYY5wyA"
+      },
+      "detail_query": {
+        "path": "/v1/live/csfloat/listing_detail",
+        "body": {
+          "listing": {
+            "listing_id": "1046652083283034404"
+          }
+        }
+      },
+      "store_query": null
+    },
+    "warnings": []
   },
-  "warnings": [
-    {
-      "code": "string",
-      "field": "string",
-      "message": "string"
-    }
-  ],
-  "response_time": "string"
+  "market": "csfloat",
+  "operation": "listing_detail",
+  "page": null,
+  "response_time": "2026-12-19T16:26:47.514455591Z"
 }
 ```
 

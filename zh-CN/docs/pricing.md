@@ -14,7 +14,8 @@ cs2.sh CS2 价格 API 套餐：Developer 每月 $75，Scale 每月 $200。对比
 | [最新价格](prices-latest.md)，GET 与 POST，约每 5 分钟更新一次 | 包含 | 包含 |
 | [BUFF 磨损与渐变区间](buff-float-latest.md)，最新数据 | 包含 | 包含 |
 | [Steam 订单簿](steam-orderbook-latest.md)，最新数据 | 包含 | 包含 |
-| [饰品 schema](schema.md) 和[汇率](fx.md) | 包含 | 包含 |
+| [饰品 schema](schema.md)和[汇率](fx.md) | 包含 | 包含 |
+| [Steam 汇率](fx-steam.md)，最新数据与历史 | 包含 | 包含 |
 | [Youpin、CSFloat 和 Steam 实时数据](live-overview.md)，全部 14 个操作 | 包含，按 Developer 的[实时限额](#实时限额) | 包含，限额约为 Developer 的 6 倍 |
 | [价格历史](prices-history.md)和[长期价格历史](archive-history.md) | - | 包含 |
 | [BUFF 磨损与渐变历史](buff-float-history.md) | - | 包含 |
@@ -96,7 +97,7 @@ Enterprise 是在 Scale 的基础上，加上几乎可用于任何需求的定�
 
 ### 什么算作一次请求
 
-这 100 次请求覆盖实时端点以外的所有 `/v1` 端点：最新价格、BUFF 磨损价格、订单簿、价格历史、成交历史、单笔成交和流动性。返回全部饰品的 GET 请求（例如 `GET /v1/prices/latest`）算一次请求，单笔成交的每一页也算一次请求。只有成功的响应才计数，因此返回错误的请求不占用次数。
+这 100 次请求覆盖实时端点以外的所有 `/v1` 端点：最新价格、BUFF 磨损价格、订单簿、价格历史、成交历史、单笔成交、流动性和 Steam 汇率。返回全部饰品的 GET 请求（例如 `GET /v1/prices/latest`）算一次请求，单笔成交的每一页也算一次请求。只有成功的响应才计数，因此返回错误的请求不占用次数。
 
 以下端点从不计数：
 
@@ -111,7 +112,7 @@ Enterprise 是在 Scale 的基础上，加上几乎可用于任何需求的定�
 
 在所有接受 `items` 列表的端点上，演示密钥每次最多可以发送 10 个饰品。超过这个数量的请求返回 `400`，`details.code` 为 `demo_items_limit`。
 
-在所有接受 `start` 和 `end` 的端点上，演示密钥可以读取最近 30 天：价格历史、BUFF 磨损历史、订单簿历史、长期价格历史、成交历史和单笔成交。`start` 必须不早于 30 天前那一天的 UTC 00:00。
+在所有接受 `start` 和 `end` 的端点上，演示密钥可以读取最近 30 天：价格历史、BUFF 磨损历史、订单簿历史、长期价格历史、成交历史、单笔成交和 Steam 历史汇率。`start` 必须不早于 30 天前那一天的 UTC 00:00。
 
 更早的 `start` 返回 `400`，`details.code` 为 `demo_history_limit`。如果端点的默认范围超过 30 天，不带 `start` 的请求也会返回这个错误，因此每个历史请求都要发送 `start`。错误中的 `details.earliest_start` 是该密钥可以发送的最早 `start`，把它作为 `start` 发送即可被接受。cs2.sh 不会为了符合限制而缩短范围。
 

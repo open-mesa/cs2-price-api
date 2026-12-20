@@ -261,25 +261,119 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "data": null,
-  "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+  "data": {
+    "listings": [
+      {
+        "id": "6065819514147167723",
+        "listing_type": "buy_now",
+        "price": 148.87,
+        "currency": "USD",
+        "seller_id": null,
+        "created_at": null,
+        "item": {
+          "market_hash_name": "AK-47 | Redline (Field-Tested)",
+          "variant": null,
+          "float": 0.15003645420074463,
+          "paint_seed": 678,
+          "paint_index": null,
+          "stickers": [],
+          "charms": [],
+          "patches": [],
+          "name_tag": null,
+          "asset_id": "51766379783",
+          "inspect_link": "steam://run/730//+csgo_econ_action_preview%208494030E156844859C83A41E86AC81B480BC2C42627487C42281ECDEF48C19E31504",
+          "image_url": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSI_-RHGavzOtyufRkASq2lkxx4W-HnNyqJC3FZwYoC5p0Q7FfthW6wdWxPu-371Pdit5HnyXgznQeHYY5wyA"
+        },
+        "detail_query": null,
+        "store_query": null
+      },
+      {
+        "id": "7552689044911575752",
+        "listing_type": "buy_now",
+        "price": 114.58,
+        "currency": "USD",
+        "seller_id": null,
+        "created_at": null,
+        "item": {
+          "market_hash_name": "AK-47 | Redline (Field-Tested)",
+          "variant": null,
+          "float": 0.15025097131729126,
+          "paint_seed": 315,
+          "paint_index": null,
+          "stickers": [
+            {
+              "name": "Sticker | Vitality (Foil) | 2020 RMR",
+              "slot": null,
+              "wear": 0
+            },
+            {
+              "name": "Sticker | Vitality (Foil) | 2020 RMR",
+              "slot": null,
+              "wear": 0
+            },
+            {
+              "name": "Sticker | Vitality (Foil) | 2020 RMR",
+              "slot": null,
+              "wear": 0
+            },
+            {
+              "name": "Sticker | Vitality (Foil) | 2020 RMR",
+              "slot": null,
+              "wear": 0
+            },
+            {
+              "name": "Sticker | GuardiaN | Berlin 2019",
+              "slot": null,
+              "wear": 1
+            }
+          ],
+          "charms": [
+            {
+              "name": "Charm | Hot Hands",
+              "slot": null,
+              "pattern": 49227
+            }
+          ],
+          "patches": [],
+          "name_tag": "玫瑰盛开我仍在，梦中故人不再来",
+          "asset_id": "50343025290",
+          "inspect_link": "steam://run/730//+csgo_econ_action_preview%207464FEC1C2B1CF756C7354EE765C7144704C90C293847734CF7616717C7764AB5016717C7664AB5016717C7564AB5016717C7464AB50166D7C76648A54697474F44B59747434364994BE2CC831EC82444A1C40047CD675637C74646849BD10423531F1E09B4A3969680E3424BFF47702ED16B3",
+          "image_url": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSI_-RHGavzOtyufRkASq2lkxx4W-HnNyqJC3FZwYoC5p0Q7FfthW6wdWxPu-371Pdit5HnyXgznQeHYY5wyA"
+        },
+        "detail_query": null,
+        "store_query": null
+      },
+      "..."
+    ],
+    "warnings": [
+      {
+        "index": 16,
+        "field": "item.stickers",
+        "code": "unparsed_value"
+      },
+      {
+        "index": 16,
+        "field": "item.charms",
+        "code": "unparsed_value"
+      },
+      {
+        "index": 16,
+        "field": "item.patches",
+        "code": "unparsed_value"
+      }
+    ]
   },
-  "warnings": [
-    {
-      "code": "string",
-      "field": "string",
-      "message": "string"
-    }
-  ],
-  "response_time": "string"
+  "market": "steam",
+  "operation": "listings",
+  "page": {
+    "page_size": 20,
+    "has_next": true,
+    "next_cursor": "eyJ2IjoxLCJrIjoi...",
+    "total_count": 214,
+    "total_exact": true,
+    "cursor_expires_at": "2026-12-19T16:41:52Z"
+  },
+  "response_time": "2026-12-19T16:26:52.113451336Z"
 }
 ```
 
@@ -506,30 +600,48 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "field": "string",
-  "availability": "string",
-  "completeness": "string",
+  "availability": "available",
+  "completeness": "partial",
+  "field": "filters.stickers.entries[].name",
+  "market": "steam",
+  "metadata": {
+    "source": "adopted_steam_metadata",
+    "adopted_at": "2026-12-19T13:43:28.740Z",
+    "fetched_at": "2026-12-19T13:43:28.740Z",
+    "expires_at": "2026-12-19T19:43:28.740Z",
+    "generation": "dd8d3e6c56752bc78bc5710e"
+  },
+  "operation": "listings",
   "options": [
     {
-      "label": "string",
+      "label": "Sticker | Crown (Foil)",
+      "field": "filters.stickers.entries[].name",
       "query": {
-        "path": "string",
-        "body": null
+        "path": "/v1/live/steam/listings",
+        "body": {
+          "market_hash_name": "AK-47 | Redline (Field-Tested)",
+          "filters": {
+            "stickers": {
+              "entries": [
+                {
+                  "name": "Sticker | Crown (Foil)"
+                }
+              ]
+            }
+          }
+        }
       }
     }
   ],
-  "metadata": null,
   "page": {
-    "page_size": 0,
+    "page_size": 20,
     "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+    "next_cursor": null,
+    "total_count": 1,
+    "total_exact": true,
+    "cursor_expires_at": null
   },
-  "response_time": "string"
+  "response_time": "2026-12-19T16:26:52.651661966Z"
 }
 ```
 

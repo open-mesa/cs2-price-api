@@ -231,6 +231,34 @@ cs2.sh API 的响应对象字段参考。
 | `fresh` | `boolean` | 是 | 汇率超过 2 小时时为 `false`。最新价格换算在最长 24 小时内仍会继续使用这些汇率。 |
 | `rates` | `Record<string, number>` | 是 | 每 1 USD 可兑换的各货币数量，以货币代码为键。 |
 
+### SteamFXResponse
+
+Steam 的当前汇率。由 `GET /v1/fx/steam` 返回。
+
+| 字段 | 类型 | 必需 | 描述 |
+| --- | --- | --- | --- |
+| `base` | `string` | 是 | 基准货币（始终为 `USD`）。 |
+| `updated_at` | `string (date-time)` | 是 | cs2.sh 首次发现 Steam 使用这些汇率的时间。 |
+| `collected_at` | `string (date-time)` | 是 | cs2.sh 最近一次确认 Steam 仍在使用这些汇率的时间。 |
+| `fresh` | `boolean` | 是 | 这些汇率最近一次确认距今超过 45 分钟时为 `false`。端点最长 24 小时内仍会返回它们。 |
+| `rates` | `Record<string, number>` | 是 | 每 1 USD 可兑换的各货币数量，以货币代码为键。 |
+| `rates_low` | `Record<string, number>` | 是 | Steam 对各货币可能使用的最低汇率，以货币代码为键。 |
+| `rates_high` | `Record<string, number>` | 是 | Steam 对各货币可能使用的最高汇率，以货币代码为键。 |
+| `exact` | `string[]` | 是 | `rates` 值为 Steam 精确汇率的货币。对于其他货币，`rates` 是介于 `rates_low` 和 `rates_high` 之间的估计值。 |
+
+### SteamFXHistoryResponse
+
+`POST /v1/fx/steam/history` 的响应结构。区间早于历史数据的起点时，`data` 为空。
+
+| 字段 | 类型 | 必需 | 描述 |
+| --- | --- | --- | --- |
+| `response_time` | `string (date-time)` | 是 | 响应生成时间。 |
+| `base` | `string` | 是 | 基准货币（始终为 `USD`）。 |
+| `start` | `string (date-time)` | 是 | 查询区间的起点。 |
+| `end` | `string (date-time)` | 是 | 查询区间的终点。 |
+| `count` | `integer` | 是 | `data` 中汇率的组数。 |
+| `data` | [SteamFXRates[]](objects.md#steamfxrates) | 是 | 该区间内 Steam 使用过的每组汇率，按时间从早到晚排列。 |
+
 ### AccountResponse
 
 调用该接口的 API 密钥的套餐、限额和端点权限。
@@ -875,6 +903,19 @@ Steam 订单簿的盘口顶部：最低卖单与最高买单。某一侧缺失�
 | `collected_at` | `string (date-time)` | 是 | cs2.sh 采集该分桶所代表订单簿的时间。 |
 | `top` | [SteamOrderbookTop](objects.md#steamorderbooktop) | 是 | Steam 订单簿的盘口顶部：最低卖单与最高买单。某一侧缺失时对应字段为 `null`。 |
 | `depth` | [SteamOrderbookDepth](objects.md#steamorderbookdepth) | 是 | 列式表示的全深度 Steam 订单簿档位。 |
+
+### SteamFXRates
+
+一组 Steam 汇率。每组从其 `updated_at` 起生效，直到下一组的 `updated_at`。
+
+| 字段 | 类型 | 必需 | 描述 |
+| --- | --- | --- | --- |
+| `updated_at` | `string (date-time)` | 是 | cs2.sh 首次发现 Steam 使用这些汇率的时间。 |
+| `collected_at` | `string (date-time)` | 是 | cs2.sh 最近一次确认 Steam 仍在使用这些汇率的时间。 |
+| `rates` | `Record<string, number>` | 是 | 每 1 USD 可兑换的各货币数量，以货币代码为键。 |
+| `rates_low` | `Record<string, number>` | 是 | Steam 对各货币可能使用的最低汇率，以货币代码为键。 |
+| `rates_high` | `Record<string, number>` | 是 | Steam 对各货币可能使用的最高汇率，以货币代码为键。 |
+| `exact` | `string[]` | 是 | `rates` 值为 Steam 精确汇率的货币。对于其他货币，`rates` 是介于 `rates_low` 和 `rates_high` 之间的估计值。 |
 
 ## 最新价格来源数据
 
@@ -1611,7 +1652,7 @@ cs2.sh 数据来源和公共数据集的当前健康状态。
 | `schema_ready` | `boolean` | 是 | 饰品 schema 是否可用。 |
 | `sources` | [`Record<string, HealthEntry>`](objects.md#healthentry) | 是 | 按来源键控的市场健康状态。 |
 | `variants` | [`Record<string, HealthEntry>`](objects.md#healthentry) | 是 | 按来源采集器键控的变体价格健康状态。 |
-| `endpoints` | [`Record<string, HealthEntry>`](objects.md#healthentry) | 是 | 按端点名称键控的数据集健康状态。`fx` 报告货币换算所用汇率的状态。 |
+| `endpoints` | [`Record<string, HealthEntry>`](objects.md#healthentry) | 是 | 按端点名称键控的数据集健康状态。`fx` 报告货币换算所用汇率的状态，`fx/steam` 报告 Steam 汇率的状态。 |
 | `stats` | [HealthStats](objects.md#healthstats) | 是 | 上次健康状态刷新时的数据库汇总计数。 |
 
 ### HealthEntry

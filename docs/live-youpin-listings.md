@@ -280,25 +280,147 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "data": null,
-  "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+  "data": {
+    "listings": [
+      {
+        "id": "2116522522",
+        "listing_type": "buy_now",
+        "price": 260,
+        "currency": "CNY",
+        "seller_id": "7649752",
+        "created_at": null,
+        "item": {
+          "market_hash_name": "AK-47 | Redline (Field-Tested)",
+          "variant": null,
+          "float": 0.19043979048728943,
+          "paint_seed": 581,
+          "paint_index": 282,
+          "stickers": [
+            {
+              "name": "Sticker | Bad News Eagles (Glitter) | Antwerp 2022",
+              "slot": 0,
+              "wear": null
+            },
+            {
+              "name": "Sticker | Bad News Eagles (Glitter) | Antwerp 2022",
+              "slot": 1,
+              "wear": null
+            },
+            {
+              "name": "Sticker | Killjoy",
+              "slot": 2,
+              "wear": null
+            },
+            {
+              "name": "Sticker | Battle Scarred",
+              "slot": 3,
+              "wear": null
+            },
+            {
+              "name": "Sticker | NiKo (Glitter) | Shanghai 2024",
+              "slot": 1,
+              "wear": null
+            }
+          ],
+          "charms": [],
+          "patches": [],
+          "name_tag": null,
+          "asset_id": null,
+          "inspect_link": null,
+          "image_url": "https://youpin.img898.com/csgo/template/b3103b2cbf0047c690397e3111a71e51.png"
+        },
+        "detail_query": {
+          "path": "/v1/live/youpin/listing_detail",
+          "body": {
+            "listing": {
+              "listing_id": "2116522522"
+            }
+          }
+        },
+        "store_query": {
+          "path": "/v1/live/youpin/store",
+          "body": {
+            "seller_id": "7649752"
+          }
+        }
+      },
+      {
+        "id": "2118425424",
+        "listing_type": "buy_now",
+        "price": 260,
+        "currency": "CNY",
+        "seller_id": "3536737",
+        "created_at": null,
+        "item": {
+          "market_hash_name": "AK-47 | Redline (Field-Tested)",
+          "variant": null,
+          "float": 0.19628873467445374,
+          "paint_seed": 831,
+          "paint_index": 282,
+          "stickers": [
+            {
+              "name": "Sticker | donk (Champion) | Shanghai 2024",
+              "slot": 2,
+              "wear": null
+            },
+            {
+              "name": "Sticker | FaZe Clan (Holo) | Paris 2023",
+              "slot": 3,
+              "wear": null
+            },
+            {
+              "name": "Sticker | FaZe Clan (Holo) | Paris 2023",
+              "slot": 0,
+              "wear": null
+            },
+            {
+              "name": "Sticker | FaZe Clan (Holo) | Paris 2023",
+              "slot": 2,
+              "wear": null
+            },
+            {
+              "name": "Sticker | FaZe Clan (Holo) | Paris 2023",
+              "slot": 2,
+              "wear": null
+            }
+          ],
+          "charms": [],
+          "patches": [],
+          "name_tag": null,
+          "asset_id": null,
+          "inspect_link": null,
+          "image_url": "https://youpin.img898.com/csgo/template/b3103b2cbf0047c690397e3111a71e51.png"
+        },
+        "detail_query": {
+          "path": "/v1/live/youpin/listing_detail",
+          "body": {
+            "listing": {
+              "listing_id": "2118425424"
+            }
+          }
+        },
+        "store_query": {
+          "path": "/v1/live/youpin/store",
+          "body": {
+            "seller_id": "3536737"
+          }
+        }
+      },
+      "..."
+    ],
+    "warnings": []
   },
-  "warnings": [
-    {
-      "code": "string",
-      "field": "string",
-      "message": "string"
-    }
-  ],
-  "response_time": "string"
+  "market": "youpin",
+  "operation": "listings",
+  "page": {
+    "page_size": 20,
+    "has_next": true,
+    "next_cursor": "eyJ2IjoxLCJrIjoi...",
+    "total_count": 153,
+    "total_exact": false,
+    "cursor_expires_at": "2026-12-19T16:41:33Z"
+  },
+  "response_time": "2026-12-19T16:26:33.587535608Z"
 }
 ```
 
@@ -522,30 +644,66 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "field": "string",
-  "availability": "string",
-  "completeness": "string",
+  "availability": "available",
+  "completeness": "partial",
+  "field": "filters.phase",
+  "market": "youpin",
+  "metadata": {
+    "fetched_at": "2026-12-19T15:06:41.241140+00:00",
+    "expires_at": "2026-12-19T21:06:41.241140+00:00"
+  },
+  "operation": "listings",
   "options": [
     {
-      "label": "string",
+      "label": "Phase 1",
+      "field": "filters.phase",
       "query": {
-        "path": "string",
-        "body": null
+        "path": "/v1/live/youpin/listings",
+        "body": {
+          "market_hash_name": "★ Karambit | Doppler (Factory New)",
+          "filters": {
+            "phase": "P1"
+          }
+        }
       }
-    }
+    },
+    {
+      "label": "Phase 2",
+      "field": "filters.phase",
+      "query": {
+        "path": "/v1/live/youpin/listings",
+        "body": {
+          "market_hash_name": "★ Karambit | Doppler (Factory New)",
+          "filters": {
+            "phase": "P2"
+          }
+        }
+      }
+    },
+    {
+      "label": "Phase 3",
+      "field": "filters.phase",
+      "query": {
+        "path": "/v1/live/youpin/listings",
+        "body": {
+          "market_hash_name": "★ Karambit | Doppler (Factory New)",
+          "filters": {
+            "phase": "P3"
+          }
+        }
+      }
+    },
+    "..."
   ],
-  "metadata": null,
   "page": {
-    "page_size": 0,
+    "page_size": 50,
     "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+    "next_cursor": null,
+    "total_count": 7,
+    "total_exact": true,
+    "cursor_expires_at": null
   },
-  "response_time": "string"
+  "response_time": "2026-12-19T16:26:34.071380333Z"
 }
 ```
 

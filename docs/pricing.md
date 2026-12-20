@@ -15,6 +15,7 @@ Every plan includes all marketplaces and unlimited requests. Requests are rate-l
 | [BUFF float and fade ranges](buff-float-latest.md), latest | Yes | Yes |
 | [Steam orderbook](steam-orderbook-latest.md), latest | Yes | Yes |
 | [Item schema](schema.md) and [exchange rates](fx.md) | Yes | Yes |
+| [Steam exchange rates](fx-steam.md), latest and history | Yes | Yes |
 | [Live Youpin, CSFloat, and Steam](live-overview.md), all 14 operations | Yes, at the Developer [live limits](#live-limits) | Yes, at ~6x the Developer limits |
 | [Price history](prices-history.md) and [long-term price history](archive-history.md) | - | Yes |
 | [BUFF float and fade history](buff-float-history.md) | - | Yes |
@@ -96,7 +97,7 @@ A demo key has the same [10 requests per second](using-the-api.md#limits) as eve
 
 ### What counts as a request
 
-The 100 requests cover every `/v1` endpoint except live: latest prices, BUFF float prices, orderbooks, price history, sale history, individual sales, and liquidity. A GET that returns every item, such as `GET /v1/prices/latest`, is one request, and so is each page of individual sales. Only a successful response counts, so a request that returns an error doesn't use one.
+The 100 requests cover every `/v1` endpoint except live: latest prices, BUFF float prices, orderbooks, price history, sale history, individual sales, liquidity, and Steam exchange rates. A GET that returns every item, such as `GET /v1/prices/latest`, is one request, and so is each page of individual sales. Only a successful response counts, so a request that returns an error doesn't use one.
 
 These endpoints never count:
 
@@ -111,7 +112,7 @@ Live requests use the demo key's separate [live requests](#live-requests-on-a-de
 
 On every endpoint that takes an `items` list, a demo key can send up to 10 items. A request with more returns `400` with `details.code` set to `demo_items_limit`.
 
-On every endpoint that takes `start` and `end`, a demo key can read the last 30 days: price history, BUFF float history, orderbook history, long-term price history, sale history, and individual sales. `start` must be on or after 00:00 UTC on the day 30 days before today.
+On every endpoint that takes `start` and `end`, a demo key can read the last 30 days: price history, BUFF float history, orderbook history, long-term price history, sale history, individual sales, and Steam exchange rate history. `start` must be on or after 00:00 UTC on the day 30 days before today.
 
 An older `start` returns `400` with `details.code` set to `demo_history_limit`. So does a request without `start` on an endpoint whose default range reaches back further, so send `start` with every history request. The error's `details.earliest_start` is the earliest `start` the key can send, and cs2.sh accepts it as `start`. cs2.sh never shortens the range to fit.
 

@@ -163,25 +163,48 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "data": null,
-  "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+  "data": {
+    "currency": "USD",
+    "highest_buy_order": 26.8,
+    "lowest_sell_order": 28,
+    "buy_order_quantity": 47673,
+    "sell_order_quantity": 1117,
+    "buy_levels": [
+      {
+        "price": 26.8,
+        "quantity": 28
+      },
+      {
+        "price": 26.41,
+        "quantity": 1
+      },
+      {
+        "price": 26.4,
+        "quantity": 34
+      },
+      "..."
+    ],
+    "sell_levels": [
+      {
+        "price": 28,
+        "quantity": 1
+      },
+      {
+        "price": 28.01,
+        "quantity": 2
+      },
+      {
+        "price": 28.02,
+        "quantity": 1
+      },
+      "..."
+    ],
+    "warnings": []
   },
-  "warnings": [
-    {
-      "code": "string",
-      "field": "string",
-      "message": "string"
-    }
-  ],
-  "response_time": "string"
+  "market": "steam",
+  "operation": "buy_orders",
+  "page": null,
+  "response_time": "2026-12-19T16:26:56.304372723Z"
 }
 ```
 

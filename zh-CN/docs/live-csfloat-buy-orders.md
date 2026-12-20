@@ -205,25 +205,52 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "data": null,
-  "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+  "data": {
+    "buy_orders": [
+      {
+        "id": null,
+        "price": 38.8,
+        "currency": "USD",
+        "quantity": 3,
+        "market_hash_name": "AK-47 | Redline (Field-Tested)",
+        "conditions": {
+          "min_float": 0.15,
+          "max_float": 0.18
+        },
+        "created_at": null
+      },
+      {
+        "id": null,
+        "price": 38.7,
+        "currency": "USD",
+        "quantity": 1,
+        "market_hash_name": "AK-47 | Redline (Field-Tested)",
+        "conditions": {
+          "min_float": 0.15,
+          "max_float": 0.18
+        },
+        "created_at": null
+      },
+      {
+        "id": null,
+        "price": 38.4,
+        "currency": "USD",
+        "quantity": 1,
+        "market_hash_name": "AK-47 | Redline (Field-Tested)",
+        "conditions": {
+          "min_float": 0.15,
+          "max_float": 0.18
+        },
+        "created_at": null
+      },
+      "..."
+    ],
+    "warnings": []
   },
-  "warnings": [
-    {
-      "code": "string",
-      "field": "string",
-      "message": "string"
-    }
-  ],
-  "response_time": "string"
+  "market": "csfloat",
+  "operation": "buy_orders",
+  "page": null,
+  "response_time": "2026-12-19T16:26:45.953327491Z"
 }
 ```
 
@@ -438,30 +465,56 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "field": "string",
-  "availability": "string",
-  "completeness": "string",
+  "availability": "available",
+  "completeness": "complete",
+  "field": "market_hash_name",
+  "market": "csfloat",
+  "metadata": {
+    "source": "adopted_runtime_schema",
+    "generation": "2937179926468589707-20261219T030555Z",
+    "fetched_at": null,
+    "expires_at": null
+  },
+  "operation": "buy_orders",
   "options": [
     {
-      "label": "string",
+      "label": "Black Pearl",
       "query": {
-        "path": "string",
-        "body": null
+        "path": "/v1/live/csfloat/buy_orders",
+        "body": {
+          "market_hash_name": "★ Karambit | Doppler (Factory New) | Black Pearl"
+        }
       }
-    }
+    },
+    {
+      "label": "Phase 1",
+      "query": {
+        "path": "/v1/live/csfloat/buy_orders",
+        "body": {
+          "market_hash_name": "★ Karambit | Doppler (Factory New) | Phase 1"
+        }
+      }
+    },
+    {
+      "label": "Phase 2",
+      "query": {
+        "path": "/v1/live/csfloat/buy_orders",
+        "body": {
+          "market_hash_name": "★ Karambit | Doppler (Factory New) | Phase 2"
+        }
+      }
+    },
+    "..."
   ],
-  "metadata": null,
   "page": {
-    "page_size": 0,
+    "page_size": 20,
     "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+    "next_cursor": null,
+    "total_count": 7,
+    "total_exact": true,
+    "cursor_expires_at": null
   },
-  "response_time": "string"
+  "response_time": "2026-12-19T16:26:46.432487329Z"
 }
 ```
 

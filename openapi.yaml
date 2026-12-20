@@ -24,7 +24,7 @@ info:
     - `Authorization: Bearer <api_key>`: your API key from the dashboard.
     - `Accept-Encoding: gzip`: successful 2xx responses are gzipped. Error responses are uncompressed even on `/v1` paths.
 
-    **Plan gating.** The Developer plan can call `GET/POST /v1/prices/latest`, `GET /v1/market/buff/latest`, `GET /v1/market/steam/latest`, `GET /v1/schema`, `GET /v1/fx`, `GET /v1/account`, `GET /v1/live/capabilities`, and every `/v1/live/*` operation; other endpoints return `403 forbidden`. Scale has full access. Each live operation has its own per-minute limit.
+    **Plan gating.** The Developer plan can call `GET/POST /v1/prices/latest`, `GET /v1/market/buff/latest`, `GET /v1/market/steam/latest`, `GET /v1/schema`, `GET /v1/fx`, `GET /v1/fx/steam`, `GET /v1/account`, `GET /v1/live/capabilities`, and every `/v1/live/*` operation; other endpoints return `403 forbidden`. Scale has full access. Each live operation has its own per-minute limit.
 
     **Demo keys.** A free demo key lasts 24 hours and can call every endpoint, with 100 requests in total on every endpoint except live, up to 10 items per request, a `start` no more than 30 days back, and 100 live requests in total. `GET /v1/account`, `GET /v1/schema`, `GET /v1/fx`, and `GET /v1/live/capabilities` never count. `GET /v1/account` returns the requests left in `demo.remaining`. A demo key's own errors are `400` with `details.code` `demo_items_limit` or `demo_history_limit`, `403` with `demo_exhausted` or `live_demo_exhausted`, and `503` with `demo_unavailable`. Details: https://cs2.sh/docs/pricing#demo-key.
 
@@ -34,7 +34,7 @@ info:
 
     **Variants.** General price, history, archive, liquidity, and BUFF market endpoints can include a `variants` object for Doppler and Gamma Doppler phases or Case Hardened tiers. CSFloat orderbook endpoints support Doppler and Gamma Doppler phases only. Dedicated Steam orderbook and native Steam market-history endpoints do not support variants and do not return a `variants` object.
 
-    **Currency.** Prices are USD by default. Set `currency` in a POST body, or `?currency=` on the GET latest endpoints, to return every price in `AUD`, `CAD`, `CHF`, `CNY`, `EUR`, `GBP`, `JPY`, `NZD`, `SGD`, or `USD`; fields described as USD are then in the requested currency. BUFF, Youpin, and C5Game prices convert from their native CNY price, so `CNY` returns the marketplace's own price; `POST /v1/prices/history` always converts from USD. Latest prices convert at the current rate from `GET /v1/fx`, and historical prices at each observation's UTC-day rate. Liquidity has no prices to convert. Live prices are never converted: they stay in the marketplace's own currency (USD on Steam and CSFloat, CNY on Youpin).
+    **Currency.** Prices are USD by default. Set `currency` in a POST body, or `?currency=` on the GET latest endpoints, to return every price in `AUD`, `CAD`, `CHF`, `CNY`, `EUR`, `GBP`, `JPY`, `NZD`, `SGD`, or `USD`; fields described as USD are then in the requested currency. BUFF, Youpin, and C5Game prices convert from their native CNY price, so `CNY` returns the marketplace's own price; `POST /v1/prices/history` always converts from USD. Latest prices convert at the current rate from `GET /v1/fx`, and historical prices at each observation's UTC-day rate. Liquidity has no prices to convert. Live prices are never converted: they stay in the marketplace's own currency (USD on Steam and CSFloat, CNY on Youpin). Steam's own exchange rates, which Steam converts its prices with, are on `GET /v1/fx/steam`.
 servers:
   - url: https://api.cs2.sh
     description: Production
@@ -62,7 +62,7 @@ tags:
   - name: Liquidity
     description: Liquidity ranking endpoints
   - name: FX
-    description: Exchange rates used for currency conversion
+    description: Exchange rates used for currency conversion, and Steam's own exchange rates
   - name: Health
     description: Service health monitoring
 paths:
@@ -351,6 +351,107 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveResponse'
+                example:
+                  data:
+                    listings:
+                      - id: '2116522522'
+                        listing_type: buy_now
+                        price: 260
+                        currency: CNY
+                        seller_id: '7649752'
+                        created_at: null
+                        item:
+                          market_hash_name: AK-47 | Redline (Field-Tested)
+                          variant: null
+                          float: 0.19043979048728943
+                          paint_seed: 581
+                          paint_index: 282
+                          stickers:
+                            - name: Sticker | Bad News Eagles (Glitter) | Antwerp 2022
+                              slot: 0
+                              wear: null
+                            - name: Sticker | Bad News Eagles (Glitter) | Antwerp 2022
+                              slot: 1
+                              wear: null
+                            - name: Sticker | Killjoy
+                              slot: 2
+                              wear: null
+                            - name: Sticker | Battle Scarred
+                              slot: 3
+                              wear: null
+                            - name: Sticker | NiKo (Glitter) | Shanghai 2024
+                              slot: 1
+                              wear: null
+                          charms: []
+                          patches: []
+                          name_tag: null
+                          asset_id: null
+                          inspect_link: null
+                          image_url: https://youpin.img898.com/csgo/template/b3103b2cbf0047c690397e3111a71e51.png
+                        detail_query:
+                          path: /v1/live/youpin/listing_detail
+                          body:
+                            listing:
+                              listing_id: '2116522522'
+                        store_query:
+                          path: /v1/live/youpin/store
+                          body:
+                            seller_id: '7649752'
+                      - id: '2118425424'
+                        listing_type: buy_now
+                        price: 260
+                        currency: CNY
+                        seller_id: '3536737'
+                        created_at: null
+                        item:
+                          market_hash_name: AK-47 | Redline (Field-Tested)
+                          variant: null
+                          float: 0.19628873467445374
+                          paint_seed: 831
+                          paint_index: 282
+                          stickers:
+                            - name: Sticker | donk (Champion) | Shanghai 2024
+                              slot: 2
+                              wear: null
+                            - name: Sticker | FaZe Clan (Holo) | Paris 2023
+                              slot: 3
+                              wear: null
+                            - name: Sticker | FaZe Clan (Holo) | Paris 2023
+                              slot: 0
+                              wear: null
+                            - name: Sticker | FaZe Clan (Holo) | Paris 2023
+                              slot: 2
+                              wear: null
+                            - name: Sticker | FaZe Clan (Holo) | Paris 2023
+                              slot: 2
+                              wear: null
+                          charms: []
+                          patches: []
+                          name_tag: null
+                          asset_id: null
+                          inspect_link: null
+                          image_url: https://youpin.img898.com/csgo/template/b3103b2cbf0047c690397e3111a71e51.png
+                        detail_query:
+                          path: /v1/live/youpin/listing_detail
+                          body:
+                            listing:
+                              listing_id: '2118425424'
+                        store_query:
+                          path: /v1/live/youpin/store
+                          body:
+                            seller_id: '3536737'
+                      - '...'
+                    warnings: []
+                  market: youpin
+                  operation: listings
+                  page:
+                    page_size: 20
+                    has_next: true
+                    next_cursor: eyJ2IjoxLCJrIjoi...
+                    total_count: 153
+                    total_exact: false
+                    cursor_expires_at: '2026-12-19T16:41:33Z'
+                  response_time: '2026-12-19T16:26:33.587535608Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -387,6 +488,49 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveOptionsResponse'
+                example:
+                  availability: available
+                  completeness: partial
+                  field: filters.phase
+                  market: youpin
+                  metadata:
+                    fetched_at: '2026-12-19T15:06:41.241140+00:00'
+                    expires_at: '2026-12-19T21:06:41.241140+00:00'
+                  operation: listings
+                  options:
+                    - label: Phase 1
+                      field: filters.phase
+                      query:
+                        path: /v1/live/youpin/listings
+                        body:
+                          market_hash_name: ★ Karambit | Doppler (Factory New)
+                          filters:
+                            phase: P1
+                    - label: Phase 2
+                      field: filters.phase
+                      query:
+                        path: /v1/live/youpin/listings
+                        body:
+                          market_hash_name: ★ Karambit | Doppler (Factory New)
+                          filters:
+                            phase: P2
+                    - label: Phase 3
+                      field: filters.phase
+                      query:
+                        path: /v1/live/youpin/listings
+                        body:
+                          market_hash_name: ★ Karambit | Doppler (Factory New)
+                          filters:
+                            phase: P3
+                    - '...'
+                  page:
+                    page_size: 50
+                    has_next: false
+                    next_cursor: null
+                    total_count: 7
+                    total_exact: true
+                    cursor_expires_at: null
+                  response_time: '2026-12-19T16:26:34.071380333Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -423,6 +567,53 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveResponse'
+                example:
+                  data:
+                    items:
+                      - market_hash_name: AK-47 | The Outsiders (Battle-Scarred)
+                        item_id: '109756'
+                        lowest_price: 31
+                        listing_count: 75
+                        highest_buy_order: null
+                        buy_order_quantity: null
+                        currency: CNY
+                        rental:
+                          short_daily_rent: 0.01
+                          long_daily_rent: 0.03
+                          deposit: 42.48
+                          listing_count: 12
+                        listings_query:
+                          path: /v1/live/youpin/listings
+                          body:
+                            market_hash_name: AK-47 | The Outsiders (Battle-Scarred)
+                      - market_hash_name: AK-47 | The Outsiders (Well-Worn)
+                        item_id: '109596'
+                        lowest_price: 34
+                        listing_count: 98
+                        highest_buy_order: null
+                        buy_order_quantity: null
+                        currency: CNY
+                        rental:
+                          short_daily_rent: 0.02
+                          long_daily_rent: 0.02
+                          deposit: 60
+                          listing_count: 24
+                        listings_query:
+                          path: /v1/live/youpin/listings
+                          body:
+                            market_hash_name: AK-47 | The Outsiders (Well-Worn)
+                      - '...'
+                    warnings: []
+                  market: youpin
+                  operation: search
+                  page:
+                    page_size: 20
+                    has_next: false
+                    next_cursor: null
+                    total_count: 10
+                    total_exact: true
+                    cursor_expires_at: null
+                  response_time: '2026-12-19T16:26:35.006555285Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -459,6 +650,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveOptionsResponse'
+                example:
+                  availability: available
+                  completeness: complete
+                  field: filters.collection
+                  market: youpin
+                  metadata:
+                    source: public_query_schema_and_adopted_catalog
+                    generation: f75ae4d1a783a09346b075dc
+                    fetched_at: null
+                    expires_at: null
+                  operation: search
+                  options:
+                    - label: The Gallery Collection
+                      query:
+                        path: /v1/live/youpin/search
+                        body:
+                          filters:
+                            collection: The Gallery Collection
+                  page:
+                    page_size: 20
+                    has_next: false
+                    next_cursor: null
+                    total_count: 1
+                    total_exact: true
+                    cursor_expires_at: null
+                  response_time: '2026-12-19T16:26:35.484599907Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -495,6 +712,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveResponse'
+                example:
+                  data:
+                    buy_orders:
+                      - id: '2026121962773167347'
+                        price: 610
+                        currency: CNY
+                        quantity: 1
+                        market_hash_name: AWP | Asiimov (Field-Tested)
+                        conditions: null
+                        created_at: null
+                      - id: '2026121962773538395'
+                        price: 609
+                        currency: CNY
+                        quantity: 1
+                        market_hash_name: AWP | Asiimov (Field-Tested)
+                        conditions: null
+                        created_at: null
+                      - id: '2026121962773185388'
+                        price: 608
+                        currency: CNY
+                        quantity: 1
+                        market_hash_name: AWP | Asiimov (Field-Tested)
+                        conditions: null
+                        created_at: null
+                      - '...'
+                    warnings: []
+                  market: youpin
+                  operation: buy_orders
+                  page:
+                    page_size: 100
+                    has_next: false
+                    next_cursor: null
+                    total_count: null
+                    total_exact: false
+                    cursor_expires_at: null
+                  response_time: '2026-12-19T16:26:36.992648445Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -531,6 +784,62 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveOptionsResponse'
+                example:
+                  availability: available
+                  completeness: partial
+                  constraints:
+                    type:
+                      - number
+                      - string
+                    minimum: 0
+                    maximum: 1
+                    description: Exact lower bound of the buy order condition; supply max_float too. Menu choices are suggestions, not a whitelist.
+                    x-discovery-requires:
+                      - market_hash_name
+                    pattern: ^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$
+                    maxLength: 128
+                  field: filters.min_float
+                  market: youpin
+                  metadata:
+                    source: public_query_schema_and_adopted_catalog
+                    generation: f75ae4d1a783a09346b075dc
+                    fetched_at: null
+                    expires_at: null
+                  operation: buy_orders
+                  options:
+                    - label: Any
+                      query:
+                        path: /v1/live/youpin/buy_orders
+                        body:
+                          market_hash_name: AK-47 | Red Laminate (Factory New)
+                          filters:
+                            min_float: 0
+                            max_float: 1
+                    - label: 0-0.01
+                      query:
+                        path: /v1/live/youpin/buy_orders
+                        body:
+                          market_hash_name: AK-47 | Red Laminate (Factory New)
+                          filters:
+                            min_float: 0
+                            max_float: 0.01
+                    - label: 0.01-0.02
+                      query:
+                        path: /v1/live/youpin/buy_orders
+                        body:
+                          market_hash_name: AK-47 | Red Laminate (Factory New)
+                          filters:
+                            min_float: 0.01
+                            max_float: 0.02
+                    - '...'
+                  page:
+                    page_size: 20
+                    has_next: false
+                    next_cursor: null
+                    total_count: 6
+                    total_exact: true
+                    cursor_expires_at: null
+                  response_time: '2026-12-19T16:26:37.467722355Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -567,6 +876,59 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveResponse'
+                example:
+                  data:
+                    rankings:
+                      - rank: 1
+                        item:
+                          market_hash_name: ★ M9 Bayonet | Doppler (Factory New)
+                          variant: Ruby
+                          float: 0.0000365792257071007
+                          paint_seed: 859
+                          paint_index: null
+                          stickers: null
+                          charms: null
+                          patches: null
+                          name_tag: null
+                          asset_id: null
+                          inspect_link: null
+                          image_url: https://youpin.img898.com/csgo/template/04755e24096640f89f3dcc96ab6f01ce.png
+                        listing: null
+                      - rank: 2
+                        item:
+                          market_hash_name: ★ M9 Bayonet | Doppler (Factory New)
+                          variant: Ruby
+                          float: 0.0001269446220248938
+                          paint_seed: 115
+                          paint_index: null
+                          stickers: null
+                          charms: null
+                          patches: null
+                          name_tag: null
+                          asset_id: null
+                          inspect_link: null
+                          image_url: https://youpin.img898.com/csgo/template/04755e24096640f89f3dcc96ab6f01ce.png
+                        listing:
+                          id: '2068345625'
+                          price: 77777
+                          currency: CNY
+                          detail_query:
+                            path: /v1/live/youpin/listing_detail
+                            body:
+                              listing:
+                                listing_id: '2068345625'
+                      - '...'
+                    warnings: []
+                  market: youpin
+                  operation: float_rank
+                  page:
+                    page_size: 20
+                    has_next: true
+                    next_cursor: eyJ2IjoxLCJrIjoi...
+                    total_count: null
+                    total_exact: false
+                    cursor_expires_at: '2026-12-19T16:41:38Z'
+                  response_time: '2026-12-19T16:26:38.355709987Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -603,6 +965,49 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveOptionsResponse'
+                example:
+                  availability: available
+                  completeness: partial
+                  field: filters.phase
+                  market: youpin
+                  metadata:
+                    fetched_at: '2026-12-19T16:19:48.697785+00:00'
+                    expires_at: '2026-12-19T22:19:48.697785+00:00'
+                  operation: float_rank
+                  options:
+                    - label: All
+                      field: filters.phase
+                      query:
+                        path: /v1/live/youpin/float_rank
+                        body:
+                          market_hash_name: ★ M9 Bayonet | Doppler (Factory New)
+                          filters:
+                            phase: 总榜
+                    - label: Phase 1
+                      field: filters.phase
+                      query:
+                        path: /v1/live/youpin/float_rank
+                        body:
+                          market_hash_name: ★ M9 Bayonet | Doppler (Factory New)
+                          filters:
+                            phase: P1
+                    - label: Phase 2
+                      field: filters.phase
+                      query:
+                        path: /v1/live/youpin/float_rank
+                        body:
+                          market_hash_name: ★ M9 Bayonet | Doppler (Factory New)
+                          filters:
+                            phase: P2
+                    - '...'
+                  page:
+                    page_size: 50
+                    has_next: false
+                    next_cursor: null
+                    total_count: 8
+                    total_exact: true
+                    cursor_expires_at: null
+                  response_time: '2026-12-19T16:26:38.84511015Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -639,6 +1044,45 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveResponse'
+                example:
+                  data:
+                    listing:
+                      id: '2108650166'
+                      listing_type: buy_now
+                      price: 562.87
+                      currency: CNY
+                      seller_id: '6674377'
+                      created_at: null
+                      item:
+                        market_hash_name: AK-47 | Neon Revolution (Field-Tested)
+                        variant: null
+                        float: 0.23680166900157928
+                        paint_seed: 77
+                        paint_index: 600
+                        stickers:
+                          - name: Sticker | Terrorist-Tech
+                            slot: 0
+                            wear: null
+                        charms: []
+                        patches: []
+                        name_tag: null
+                        asset_id: null
+                        inspect_link: null
+                        image_url: https://youpin.img898.com/csgo/template/0528b62f9de74fc0bacca50a046af75d.png
+                      detail_query:
+                        path: /v1/live/youpin/listing_detail
+                        body:
+                          listing:
+                            listing_id: '2108650166'
+                      store_query:
+                        path: /v1/live/youpin/store
+                        body:
+                          seller_id: '6674377'
+                    warnings: []
+                  market: youpin
+                  operation: listing_detail
+                  page: null
+                  response_time: '2026-12-19T16:26:40.365614876Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -675,6 +1119,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveOptionsResponse'
+                example:
+                  availability: available
+                  completeness: complete
+                  field: market_hash_name
+                  market: youpin
+                  metadata:
+                    source: adopted_runtime_schema
+                    generation: 2937179926468589707-20261219T030555Z
+                    fetched_at: null
+                    expires_at: null
+                  operation: listing_detail
+                  options:
+                    - label: Black Pearl
+                      query:
+                        path: /v1/live/youpin/listing_detail
+                        body:
+                          market_hash_name: ★ Karambit | Doppler (Factory New) | Black Pearl
+                    - label: Phase 1
+                      query:
+                        path: /v1/live/youpin/listing_detail
+                        body:
+                          market_hash_name: ★ Karambit | Doppler (Factory New) | Phase 1
+                    - label: Phase 2
+                      query:
+                        path: /v1/live/youpin/listing_detail
+                        body:
+                          market_hash_name: ★ Karambit | Doppler (Factory New) | Phase 2
+                    - '...'
+                  page:
+                    page_size: 20
+                    has_next: false
+                    next_cursor: null
+                    total_count: 7
+                    total_exact: true
+                    cursor_expires_at: null
+                  response_time: '2026-12-19T16:26:40.878804898Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -775,6 +1255,95 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveResponse'
+                example:
+                  data:
+                    listings:
+                      - id: '2119918268'
+                        listing_type: buy_now
+                        price: 996.49
+                        currency: CNY
+                        seller_id: '6674377'
+                        created_at: null
+                        item:
+                          market_hash_name: ★ Sport Gloves | Omega (Field-Tested)
+                          variant: null
+                          float: 0.3788034915924072
+                          paint_seed: 251
+                          paint_index: 10047
+                          stickers: []
+                          charms: []
+                          patches: []
+                          name_tag: null
+                          asset_id: null
+                          inspect_link: null
+                          image_url: https://youpin.img898.com/csgo/template/2f2c7598b7d34898a2199b6f0740f8d8.png
+                        detail_query:
+                          path: /v1/live/youpin/listing_detail
+                          body:
+                            listing:
+                              listing_id: '2119918268'
+                        store_query:
+                          path: /v1/live/youpin/store
+                          body:
+                            seller_id: '6674377'
+                      - id: '2117603516'
+                        listing_type: buy_now
+                        price: 4983.74
+                        currency: CNY
+                        seller_id: '6674377'
+                        created_at: null
+                        item:
+                          market_hash_name: StatTrak™ M4A1-S | Printstream (Factory New)
+                          variant: null
+                          float: 0.06977815926074982
+                          paint_seed: 77
+                          paint_index: 984
+                          stickers:
+                            - name: Sticker | Natus Vincere (Holo) | Paris 2023
+                              slot: null
+                              wear: null
+                            - name: Sticker | Natus Vincere (Holo) | Paris 2023
+                              slot: null
+                              wear: null
+                            - name: Sticker | s1mple (Holo) | Paris 2023
+                              slot: null
+                              wear: null
+                            - name: Sticker | Natus Vincere (Holo) | Paris 2023
+                              slot: null
+                              wear: null
+                            - name: Sticker | Natus Vincere (Holo) | Paris 2023
+                              slot: null
+                              wear: null
+                          charms: []
+                          patches: []
+                          name_tag: null
+                          asset_id: null
+                          inspect_link: null
+                          image_url: https://youpin.img898.com/csgo/template/37119f5ac98349f0b6d6a2a8382ff637.png
+                        detail_query:
+                          path: /v1/live/youpin/listing_detail
+                          body:
+                            listing:
+                              listing_id: '2117603516'
+                        store_query:
+                          path: /v1/live/youpin/store
+                          body:
+                            seller_id: '6674377'
+                      - '...'
+                    warnings:
+                      - index: 54
+                        field: item.variant
+                        code: unknown_variant
+                  market: youpin
+                  operation: store
+                  page:
+                    page_size: 100
+                    has_next: false
+                    next_cursor: null
+                    total_count: 65
+                    total_exact: true
+                    cursor_expires_at: null
+                  response_time: '2026-12-19T16:26:42.057535402Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -811,6 +1380,101 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveOptionsResponse'
+                example:
+                  availability: available
+                  completeness: complete
+                  constraints:
+                    description: Choose a ranking field; direction defaults to that field's documented direction. Item and listing-type restrictions apply.
+                    oneOf:
+                      - type: object
+                        additionalProperties: false
+                        properties:
+                          field:
+                            const: short_daily_rent
+                          direction:
+                            const: asc
+                            default: asc
+                        required:
+                          - field
+                      - type: object
+                        additionalProperties: false
+                        properties:
+                          field:
+                            const: short_daily_rent
+                          direction:
+                            const: desc
+                        required:
+                          - field
+                          - direction
+                      - type: object
+                        additionalProperties: false
+                        properties:
+                          field:
+                            const: long_daily_rent
+                          direction:
+                            const: asc
+                            default: asc
+                        required:
+                          - field
+                      - type: object
+                        additionalProperties: false
+                        properties:
+                          field:
+                            const: long_daily_rent
+                          direction:
+                            const: desc
+                        required:
+                          - field
+                          - direction
+                      - type: object
+                        additionalProperties: false
+                        properties:
+                          field:
+                            const: deposit
+                          direction:
+                            const: asc
+                            default: asc
+                        required:
+                          - field
+                      - type: object
+                        additionalProperties: false
+                        properties:
+                          field:
+                            const: deposit
+                          direction:
+                            const: desc
+                        required:
+                          - field
+                          - direction
+                  market: youpin
+                  operation: store
+                  options:
+                    - label: short_daily_rent asc
+                      query:
+                        path: /v1/live/youpin/store
+                        body:
+                          sort:
+                            field: short_daily_rent
+                            direction: asc
+                          listing_type: rental
+                    - label: short_daily_rent desc
+                      query:
+                        path: /v1/live/youpin/store
+                        body:
+                          sort:
+                            field: short_daily_rent
+                            direction: desc
+                          listing_type: rental
+                    - label: long_daily_rent asc
+                      query:
+                        path: /v1/live/youpin/store
+                        body:
+                          sort:
+                            field: long_daily_rent
+                            direction: asc
+                          listing_type: rental
+                    - '...'
+                  response_time: '2026-12-19T16:26:42.534386224Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -847,6 +1511,101 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveResponse'
+                example:
+                  data:
+                    listings:
+                      - id: '1054381046449178290'
+                        listing_type: buy_now
+                        price: 37.13
+                        currency: USD
+                        seller_id: null
+                        created_at: '2026-12-19T12:53:50.926470Z'
+                        item:
+                          market_hash_name: AK-47 | Redline (Field-Tested)
+                          variant: null
+                          float: 0.19984400272369385
+                          paint_seed: 996
+                          paint_index: 282
+                          stickers:
+                            - name: Sticker | MOUZ (Holo) | Paris 2023
+                              slot: 0
+                              wear: null
+                            - name: Sticker | Into The Breach (Holo) | Paris 2023
+                              slot: 1
+                              wear: null
+                            - name: Sticker | FaZe Clan (Holo) | Paris 2023
+                              slot: 2
+                              wear: null
+                            - name: Sticker | forZe eSports (Holo) | Paris 2023
+                              slot: 3
+                              wear: null
+                          charms: []
+                          patches: []
+                          name_tag: null
+                          asset_id: '54868692513'
+                          inspect_link: steam://rungame/730/76561202255233023/+csgo_econ_action_preview%200010A19CB7B3CC011807209A022805300438E8C7B2F20340E4076214080010A2341D000000003D0014713A45A0B3063C620A080110EA331D00000000621408021096341D000000003DE076823C45005C68BA6214080310FA331D000000003D00C52FBC4500DC233BCC88026C
+                          image_url: https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSI_-RHGavzOtyufRkASq2lkxx4W-HnNyqJC3FZwYoC5p0Q7FfthW6wdWxPu-371Pdit5HnyXgznQeHYY5wyA
+                        detail_query:
+                          path: /v1/live/csfloat/listing_detail
+                          body:
+                            listing:
+                              listing_id: '1054381046449178290'
+                        store_query: null
+                      - id: '1053294652909816593'
+                        listing_type: buy_now
+                        price: 37.37
+                        currency: USD
+                        seller_id: '76561198993431789'
+                        created_at: '2026-12-16T12:56:54.522118Z'
+                        item:
+                          market_hash_name: AK-47 | Redline (Field-Tested)
+                          variant: null
+                          float: 0.18949246406555176
+                          paint_seed: 286
+                          paint_index: 282
+                          stickers:
+                            - name: Sticker | TYLOO (Holo) | 2020 RMR
+                              slot: 3
+                              wear: null
+                            - name: Sticker | TYLOO (Holo) | 2020 RMR
+                              slot: 2
+                              wear: null
+                            - name: Sticker | TYLOO (Holo) | 2020 RMR
+                              slot: 1
+                              wear: null
+                            - name: Sticker | TYLOO (Holo) | 2020 RMR
+                              slot: 0
+                              wear: null
+                          charms:
+                            - name: Souvenir Charm | Budapest 2025 Highlight | broky Boiler cleanup
+                              slot: 0
+                              pattern: null
+                          patches: []
+                          name_tag: null
+                          asset_id: '54282059411'
+                          inspect_link: steam://rungame/730/76561202255233023/+csgo_econ_action_preview%20001093FDD99BCA011807209A022805300438D09488F203409E02620A080310BA251D00000000620A080210BA251D00000000620A080110BA251D00000000620A080010BA251D00000000A2011B080010531D000000003D6B463A4145366AEE3E4D4387784058DA047D1CD5AC
+                          image_url: https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSI_-RHGavzOtyufRkASq2lkxx4W-HnNyqJC3FZwYoC5p0Q7FfthW6wdWxPu-371Pdit5HnyXgznQeHYY5wyA
+                        detail_query:
+                          path: /v1/live/csfloat/listing_detail
+                          body:
+                            listing:
+                              listing_id: '1053294652909816593'
+                        store_query:
+                          path: /v1/live/csfloat/store
+                          body:
+                            seller_id: '76561198993431789'
+                      - '...'
+                    warnings: []
+                  market: csfloat
+                  operation: listings
+                  page:
+                    page_size: 50
+                    has_next: true
+                    next_cursor: eyJ2IjoxLCJrIjoi...
+                    total_count: null
+                    total_exact: false
+                    cursor_expires_at: '2026-12-19T16:41:44Z'
+                  response_time: '2026-12-19T16:26:44.06511766Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -883,6 +1642,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveOptionsResponse'
+                example:
+                  availability: available
+                  completeness: complete
+                  field: filters.stickers.entries[].name
+                  market: csfloat
+                  metadata:
+                    source: adopted_csfloat_schema
+                    adopted_at: '2026-12-19T15:44:27.631Z'
+                    fetched_at: '2026-12-19T15:44:27.731Z'
+                    expires_at: '2026-12-19T19:44:27.731Z'
+                    generation: f82e5df5ffcc2c4999dfad54
+                  operation: listings
+                  options:
+                    - label: Sticker | Crown (Foil)
+                      field: filters.stickers.entries[].name
+                      query:
+                        path: /v1/live/csfloat/listings
+                        body:
+                          market_hash_name: AK-47 | Redline (Field-Tested)
+                          filters:
+                            stickers:
+                              entries:
+                                - id: '37'
+                  page:
+                    page_size: 20
+                    has_next: false
+                    next_cursor: null
+                    total_count: 1
+                    total_exact: true
+                    cursor_expires_at: null
+                  response_time: '2026-12-19T16:26:44.737009265Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -919,6 +1709,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveResponse'
+                example:
+                  data:
+                    buy_orders:
+                      - id: null
+                        price: 38.8
+                        currency: USD
+                        quantity: 3
+                        market_hash_name: AK-47 | Redline (Field-Tested)
+                        conditions:
+                          min_float: 0.15
+                          max_float: 0.18
+                        created_at: null
+                      - id: null
+                        price: 38.7
+                        currency: USD
+                        quantity: 1
+                        market_hash_name: AK-47 | Redline (Field-Tested)
+                        conditions:
+                          min_float: 0.15
+                          max_float: 0.18
+                        created_at: null
+                      - id: null
+                        price: 38.4
+                        currency: USD
+                        quantity: 1
+                        market_hash_name: AK-47 | Redline (Field-Tested)
+                        conditions:
+                          min_float: 0.15
+                          max_float: 0.18
+                        created_at: null
+                      - '...'
+                    warnings: []
+                  market: csfloat
+                  operation: buy_orders
+                  page: null
+                  response_time: '2026-12-19T16:26:45.953327491Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -955,6 +1781,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveOptionsResponse'
+                example:
+                  availability: available
+                  completeness: complete
+                  field: market_hash_name
+                  market: csfloat
+                  metadata:
+                    source: adopted_runtime_schema
+                    generation: 2937179926468589707-20261219T030555Z
+                    fetched_at: null
+                    expires_at: null
+                  operation: buy_orders
+                  options:
+                    - label: Black Pearl
+                      query:
+                        path: /v1/live/csfloat/buy_orders
+                        body:
+                          market_hash_name: ★ Karambit | Doppler (Factory New) | Black Pearl
+                    - label: Phase 1
+                      query:
+                        path: /v1/live/csfloat/buy_orders
+                        body:
+                          market_hash_name: ★ Karambit | Doppler (Factory New) | Phase 1
+                    - label: Phase 2
+                      query:
+                        path: /v1/live/csfloat/buy_orders
+                        body:
+                          market_hash_name: ★ Karambit | Doppler (Factory New) | Phase 2
+                    - '...'
+                  page:
+                    page_size: 20
+                    has_next: false
+                    next_cursor: null
+                    total_count: 7
+                    total_exact: true
+                    cursor_expires_at: null
+                  response_time: '2026-12-19T16:26:46.432487329Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -991,6 +1853,51 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveResponse'
+                example:
+                  data:
+                    listing:
+                      id: '1046652083283034404'
+                      listing_type: buy_now
+                      price: 28.4
+                      currency: USD
+                      seller_id: null
+                      created_at: '2026-11-28T05:01:42.510387Z'
+                      item:
+                        market_hash_name: AK-47 | Redline (Field-Tested)
+                        variant: null
+                        float: 0.2390885055065155
+                        paint_seed: 296
+                        paint_index: 282
+                        stickers:
+                          - name: Sticker | Tyloo | Boston 2018
+                            slot: 0
+                            wear: null
+                          - name: Sticker | Tyloo | Boston 2018
+                            slot: 1
+                            wear: null
+                          - name: Sticker | Tyloo | Boston 2018
+                            slot: 2
+                            wear: null
+                          - name: Sticker | Tyloo | Boston 2018
+                            slot: 3
+                            wear: null
+                        charms: []
+                        patches: []
+                        name_tag: null
+                        asset_id: '54631860488'
+                        inspect_link: steam://rungame/730/76561202255233023/+csgo_econ_action_preview%2000108892C0C2CB011807209A0228053004389EA7D3F30340A802620A080010E0131D00000000620A080110E0131D00000000620A080210E0131D00000000620A080310E0131D000000004A926C98
+                        image_url: https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSI_-RHGavzOtyufRkASq2lkxx4W-HnNyqJC3FZwYoC5p0Q7FfthW6wdWxPu-371Pdit5HnyXgznQeHYY5wyA
+                      detail_query:
+                        path: /v1/live/csfloat/listing_detail
+                        body:
+                          listing:
+                            listing_id: '1046652083283034404'
+                      store_query: null
+                    warnings: []
+                  market: csfloat
+                  operation: listing_detail
+                  page: null
+                  response_time: '2026-12-19T16:26:47.514455591Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -1057,6 +1964,101 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveResponse'
+                example:
+                  data:
+                    listings:
+                      - id: '1048314219952475745'
+                        listing_type: buy_now
+                        price: 0.3
+                        currency: USD
+                        seller_id: '76561198108734820'
+                        created_at: '2026-12-02T19:06:26.773805Z'
+                        item:
+                          market_hash_name: P90 | Grim (Well-Worn)
+                          variant: null
+                          float: 0.39755484461784363
+                          paint_seed: 123
+                          paint_index: 611
+                          stickers:
+                            - name: Sticker | Patsi (Glitter) | Antwerp 2022
+                              slot: 0
+                              wear: null
+                            - name: Sticker | Patsi (Glitter) | Antwerp 2022
+                              slot: 1
+                              wear: null
+                            - name: Sticker | Patsi (Glitter) | Antwerp 2022
+                              slot: 2
+                              wear: null
+                            - name: Sticker | Patsi (Glitter) | Antwerp 2022
+                              slot: 3
+                              wear: null
+                          charms: []
+                          patches: []
+                          name_tag: null
+                          asset_id: '54316463799'
+                          inspect_link: steam://rungame/730/76561202255233023/+csgo_econ_action_preview%200010B7ED8DACCA01181320E3042803300438CF98AEF603407B620A080010F52C1D00000000620A080110F52C1D00000000620A080210F52C1D00000000620A080310F52C1D0000000047104918
+                          image_url: https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhx8bf_jdk_6v-V6N_Kf2eMWqVxedjva9qGHHqk0l36jyEwomocnyRawMlCpEjROZZtxS_x9bvNOnqs1CKio1C02yg2ZRsFRzK
+                        detail_query:
+                          path: /v1/live/csfloat/listing_detail
+                          body:
+                            listing:
+                              listing_id: '1048314219952475745'
+                        store_query:
+                          path: /v1/live/csfloat/store
+                          body:
+                            seller_id: '76561198108734820'
+                      - id: '1038434487236693649'
+                        listing_type: buy_now
+                        price: 0.45
+                        currency: USD
+                        seller_id: '76561198108734820'
+                        created_at: '2026-11-05T12:47:54.937899Z'
+                        item:
+                          market_hash_name: StatTrak™ P250 | Iron Clad (Battle-Scarred)
+                          variant: null
+                          float: 0.48127955198287964
+                          paint_seed: 347
+                          paint_index: 592
+                          stickers:
+                            - name: Sticker | Toxic Wave Rider
+                              slot: 0
+                              wear: null
+                            - name: Sticker | Toxic Wave Rider
+                              slot: 1
+                              wear: null
+                            - name: Sticker | Toxic Wave Rider
+                              slot: 2
+                              wear: null
+                            - name: Sticker | Toxic Wave Rider
+                              slot: 3
+                              wear: null
+                          charms: []
+                          patches: []
+                          name_tag: null
+                          asset_id: '54106758067'
+                          inspect_link: steam://rungame/730/76561202255233023/+csgo_econ_action_preview%200010B3B78EC8C901182420D0042803300938C6D4D9F70340DB02480050B90A620A080010F3251D00000000620A080110F3251D00000000620A080210F3251D00000000620A080310F3251D00000000BB31CEDC
+                          image_url: https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLhzMOwwiVI0OL8PfRSLfWHD2uv0e94te16cCG2lAs-_W3Qn9ehdHOTaA51W5pwR-UP5xGww4C1MePg7gHeiI9ExCn6hykbvCp1o7FV59VacmE
+                        detail_query:
+                          path: /v1/live/csfloat/listing_detail
+                          body:
+                            listing:
+                              listing_id: '1038434487236693649'
+                        store_query:
+                          path: /v1/live/csfloat/store
+                          body:
+                            seller_id: '76561198108734820'
+                      - '...'
+                    warnings: []
+                  market: csfloat
+                  operation: store
+                  page:
+                    page_size: 50
+                    has_next: true
+                    next_cursor: eyJ2IjoxLCJrIjoi...
+                    total_count: 322
+                    total_exact: true
+                    cursor_expires_at: '2026-12-19T16:41:49Z'
+                  response_time: '2026-12-19T16:26:49.032441232Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -1093,6 +2095,91 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveOptionsResponse'
+                example:
+                  availability: available
+                  completeness: complete
+                  constraints:
+                    description: Choose a ranking field; direction defaults to that field's documented direction. Item and listing-type restrictions apply.
+                    oneOf:
+                      - type: object
+                        additionalProperties: false
+                        properties:
+                          field:
+                            const: price
+                          direction:
+                            const: asc
+                            default: asc
+                        required:
+                          - field
+                      - type: object
+                        additionalProperties: false
+                        properties:
+                          field:
+                            const: price
+                          direction:
+                            const: desc
+                        required:
+                          - field
+                          - direction
+                      - type: object
+                        additionalProperties: false
+                        properties:
+                          field:
+                            const: float
+                          direction:
+                            const: asc
+                            default: asc
+                        required:
+                          - field
+                      - type: object
+                        additionalProperties: false
+                        properties:
+                          field:
+                            const: float
+                          direction:
+                            const: desc
+                        required:
+                          - field
+                          - direction
+                      - type: object
+                        additionalProperties: false
+                        properties:
+                          field:
+                            const: created_at
+                          direction:
+                            const: desc
+                            default: desc
+                        required:
+                          - field
+                  market: csfloat
+                  operation: store
+                  options:
+                    - label: price asc
+                      query:
+                        path: /v1/live/csfloat/store
+                        body:
+                          sort:
+                            field: price
+                            direction: asc
+                          listing_type: auction
+                    - label: price desc
+                      query:
+                        path: /v1/live/csfloat/store
+                        body:
+                          sort:
+                            field: price
+                            direction: desc
+                          listing_type: auction
+                    - label: float asc
+                      query:
+                        path: /v1/live/csfloat/store
+                        body:
+                          sort:
+                            field: float
+                            direction: asc
+                          listing_type: auction
+                    - '...'
+                  response_time: '2026-12-19T16:26:49.518475422Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -1129,6 +2216,90 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveResponse'
+                example:
+                  data:
+                    listings:
+                      - id: '6065819514147167723'
+                        listing_type: buy_now
+                        price: 148.87
+                        currency: USD
+                        seller_id: null
+                        created_at: null
+                        item:
+                          market_hash_name: AK-47 | Redline (Field-Tested)
+                          variant: null
+                          float: 0.15003645420074463
+                          paint_seed: 678
+                          paint_index: null
+                          stickers: []
+                          charms: []
+                          patches: []
+                          name_tag: null
+                          asset_id: '51766379783'
+                          inspect_link: steam://run/730//+csgo_econ_action_preview%208494030E156844859C83A41E86AC81B480BC2C42627487C42281ECDEF48C19E31504
+                          image_url: https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSI_-RHGavzOtyufRkASq2lkxx4W-HnNyqJC3FZwYoC5p0Q7FfthW6wdWxPu-371Pdit5HnyXgznQeHYY5wyA
+                        detail_query: null
+                        store_query: null
+                      - id: '7552689044911575752'
+                        listing_type: buy_now
+                        price: 114.58
+                        currency: USD
+                        seller_id: null
+                        created_at: null
+                        item:
+                          market_hash_name: AK-47 | Redline (Field-Tested)
+                          variant: null
+                          float: 0.15025097131729126
+                          paint_seed: 315
+                          paint_index: null
+                          stickers:
+                            - name: Sticker | Vitality (Foil) | 2020 RMR
+                              slot: null
+                              wear: 0
+                            - name: Sticker | Vitality (Foil) | 2020 RMR
+                              slot: null
+                              wear: 0
+                            - name: Sticker | Vitality (Foil) | 2020 RMR
+                              slot: null
+                              wear: 0
+                            - name: Sticker | Vitality (Foil) | 2020 RMR
+                              slot: null
+                              wear: 0
+                            - name: Sticker | GuardiaN | Berlin 2019
+                              slot: null
+                              wear: 1
+                          charms:
+                            - name: Charm | Hot Hands
+                              slot: null
+                              pattern: 49227
+                          patches: []
+                          name_tag: 玫瑰盛开我仍在，梦中故人不再来
+                          asset_id: '50343025290'
+                          inspect_link: steam://run/730//+csgo_econ_action_preview%207464FEC1C2B1CF756C7354EE765C7144704C90C293847734CF7616717C7764AB5016717C7664AB5016717C7564AB5016717C7464AB50166D7C76648A54697474F44B59747434364994BE2CC831EC82444A1C40047CD675637C74646849BD10423531F1E09B4A3969680E3424BFF47702ED16B3
+                          image_url: https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSI_-RHGavzOtyufRkASq2lkxx4W-HnNyqJC3FZwYoC5p0Q7FfthW6wdWxPu-371Pdit5HnyXgznQeHYY5wyA
+                        detail_query: null
+                        store_query: null
+                      - '...'
+                    warnings:
+                      - index: 16
+                        field: item.stickers
+                        code: unparsed_value
+                      - index: 16
+                        field: item.charms
+                        code: unparsed_value
+                      - index: 16
+                        field: item.patches
+                        code: unparsed_value
+                  market: steam
+                  operation: listings
+                  page:
+                    page_size: 20
+                    has_next: true
+                    next_cursor: eyJ2IjoxLCJrIjoi...
+                    total_count: 214
+                    total_exact: true
+                    cursor_expires_at: '2026-12-19T16:41:52Z'
+                  response_time: '2026-12-19T16:26:52.113451336Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -1165,6 +2336,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveOptionsResponse'
+                example:
+                  availability: available
+                  completeness: partial
+                  field: filters.stickers.entries[].name
+                  market: steam
+                  metadata:
+                    source: adopted_steam_metadata
+                    adopted_at: '2026-12-19T13:43:28.740Z'
+                    fetched_at: '2026-12-19T13:43:28.740Z'
+                    expires_at: '2026-12-19T19:43:28.740Z'
+                    generation: dd8d3e6c56752bc78bc5710e
+                  operation: listings
+                  options:
+                    - label: Sticker | Crown (Foil)
+                      field: filters.stickers.entries[].name
+                      query:
+                        path: /v1/live/steam/listings
+                        body:
+                          market_hash_name: AK-47 | Redline (Field-Tested)
+                          filters:
+                            stickers:
+                              entries:
+                                - name: Sticker | Crown (Foil)
+                  page:
+                    page_size: 20
+                    has_next: false
+                    next_cursor: null
+                    total_count: 1
+                    total_exact: true
+                    cursor_expires_at: null
+                  response_time: '2026-12-19T16:26:52.651661966Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -1201,6 +2403,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveResponse'
+                example:
+                  data:
+                    items:
+                      - market_hash_name: AK-47 | Redline
+                        item_id: G1807209A023004
+                        lowest_price: 21.54
+                        listing_count: 1542
+                        highest_buy_order: null
+                        buy_order_quantity: null
+                        currency: USD
+                        rental: null
+                        listings_query:
+                          path: /v1/live/steam/listings
+                          body:
+                            item_id: G1807209A023004
+                    warnings: []
+                  market: steam
+                  operation: search
+                  page:
+                    page_size: 30
+                    has_next: false
+                    next_cursor: null
+                    total_count: 1
+                    total_exact: true
+                    cursor_expires_at: null
+                  response_time: '2026-12-19T16:26:54.094797606Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -1237,6 +2465,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveOptionsResponse'
+                example:
+                  availability: available
+                  completeness: complete
+                  field: filters.collection
+                  market: steam
+                  metadata:
+                    source: adopted_steam_metadata
+                    adopted_at: '2026-12-19T13:43:28.988Z'
+                    fetched_at: '2026-12-19T13:43:28.988Z'
+                    expires_at: '2026-12-19T19:43:28.988Z'
+                    generation: faa9fe58a0412705dfcc0e52
+                  operation: search
+                  options:
+                    - label: The Gallery Collection
+                      field: filters.collection
+                      query:
+                        path: /v1/live/steam/search
+                        body:
+                          filters:
+                            collection: set_community_34
+                  page:
+                    page_size: 20
+                    has_next: false
+                    next_cursor: null
+                    total_count: 1
+                    total_exact: true
+                    cursor_expires_at: null
+                  response_time: '2026-12-19T16:26:54.666723717Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -1273,6 +2529,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiveResponse'
+                example:
+                  data:
+                    currency: USD
+                    highest_buy_order: 26.8
+                    lowest_sell_order: 28
+                    buy_order_quantity: 47673
+                    sell_order_quantity: 1117
+                    buy_levels:
+                      - price: 26.8
+                        quantity: 28
+                      - price: 26.41
+                        quantity: 1
+                      - price: 26.4
+                        quantity: 34
+                      - '...'
+                    sell_levels:
+                      - price: 28
+                        quantity: 1
+                      - price: 28.01
+                        quantity: 2
+                      - price: 28.02
+                        quantity: 1
+                      - '...'
+                    warnings: []
+                  market: steam
+                  operation: buy_orders
+                  page: null
+                  response_time: '2026-12-19T16:26:56.304372723Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -1760,6 +3044,66 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /v1/fx/steam:
+    get:
+      operationId: getSteamFX
+      summary: Get Steam's exchange rates
+      description: |
+        Returns the current USD-based exchange rates Steam uses on the Community Market, for all 39 Steam currencies. Rates update ~1x per day, when Steam changes them.
+
+        `currency` conversion uses the rates from `GET /v1/fx`, not these.
+
+        Available on all plans.
+      tags:
+        - FX
+      responses:
+        '200':
+          description: Steam's current exchange rates
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SteamFXResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /v1/fx/steam/history:
+    post:
+      operationId: getSteamFXHistory
+      summary: Get Steam's exchange rate history
+      description: |
+        Returns the exchange rates Steam used between `start` and `end`, oldest first. Each set of rates applies from its `updated_at` until the next set's `updated_at`.
+
+        History starts December 19, 2026. Available on all plans.
+      tags:
+        - FX
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SteamFXHistoryRequest'
+      responses:
+        '200':
+          description: Steam's exchange rates in the range, oldest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SteamFXHistoryResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /health:
     get:
       operationId: getHealth
@@ -2017,7 +3361,7 @@ components:
             $ref: '#/components/schemas/HealthEntry'
         endpoints:
           type: object
-          description: Dataset health keyed by endpoint name. `fx` reports the exchange rates used for currency conversion.
+          description: Dataset health keyed by endpoint name. `fx` reports the exchange rates used for currency conversion, and `fx/steam` reports Steam's exchange rates.
           additionalProperties:
             $ref: '#/components/schemas/HealthEntry'
         stats:
@@ -6350,6 +7694,425 @@ components:
           NZD: 1.83196585
           SGD: 1.29027509
           USD: 1
+    SteamFXResponse:
+      type: object
+      description: Steam's current exchange rates. Returned by `GET /v1/fx/steam`.
+      required:
+        - base
+        - updated_at
+        - collected_at
+        - fresh
+        - rates
+        - rates_low
+        - rates_high
+        - exact
+      properties:
+        base:
+          type: string
+          description: Base currency (always `USD`).
+        updated_at:
+          type: string
+          format: date-time
+          description: When cs2.sh first saw Steam use these rates.
+        collected_at:
+          type: string
+          format: date-time
+          description: When cs2.sh last confirmed that Steam still uses them.
+        fresh:
+          type: boolean
+          description: '`false` when the rates were last confirmed more than 45 minutes ago. The endpoint keeps returning them for up to 24 hours.'
+        rates:
+          type: object
+          description: Units of each currency per 1 USD, keyed by currency code.
+          additionalProperties:
+            type: number
+        rates_low:
+          type: object
+          description: The lowest rate Steam can be using for each currency, keyed by currency code.
+          additionalProperties:
+            type: number
+        rates_high:
+          type: object
+          description: The highest rate Steam can be using for each currency, keyed by currency code.
+          additionalProperties:
+            type: number
+        exact:
+          type: array
+          items:
+            type: string
+          description: The currencies whose `rates` value is Steam's exact rate. For any other currency, `rates` is an estimate between `rates_low` and `rates_high`.
+      example:
+        base: USD
+        updated_at: '2026-12-19T15:58:11.667Z'
+        collected_at: '2026-12-19T15:58:11.667Z'
+        fresh: true
+        rates:
+          AED: 3.676074464181819
+          ARS: 1625.14423155055
+          AUD: 1.5485928138417686
+          BRL: 5.6814766475969805
+          CAD: 1.4455115644466658
+          CHF: 0.8699086043573461
+          CLP: 1015.5583539830199
+          CNY: 6.710695089770981
+          COP: 3468.4887794387987
+          CRC: 444.31016403931255
+          EUR: 0.9359107241498791
+          GBP: 0.7820352366934437
+          HKD: 7.841289170669971
+          IDR: 18419.59845275373
+          ILS: 3.3300309416485003
+          INR: 92.50377184129682
+          JPY: 161.78323957994598
+          KRW: 1345.8044546127448
+          KWD: 0.310467287232406
+          KZT: 464.05435004547735
+          MXN: 20.062542971459226
+          MYR: 4.1929348795703145
+          NOK: 10.012508627027746
+          NZD: 1.8701177770254087
+          PEN: 3.478634021124214
+          PHP: 64.15989672823022
+          PLN: 4.152706823590814
+          QAR: 3.658461542288852
+          RUB: 83.23774865196467
+          SAR: 3.7544282542651994
+          SGD: 1.303711733795414
+          THB: 34.27399453809623
+          TRY: 51.45732284015606
+          TWD: 33.14006050049445
+          UAH: 45.27771539514768
+          USD: 1
+          UYU: 41.6289577690875
+          VND: 26068.821689259647
+          ZAR: 17.77073898551827
+        rates_low:
+          AED: 3.6760727536935187
+          ARS: 1625.1442289262852
+          AUD: 1.5485918364293398
+          BRL: 5.681476086428745
+          CAD: 1.4455108098150422
+          CHF: 0.8699075465204674
+          CLP: 1015.5581962918951
+          CNY: 6.7106924266237336
+          COP: 3468.488774740931
+          CRC: 444.30819494672846
+          EUR: 0.9359094161721244
+          GBP: 0.7820334414843905
+          HKD: 7.841287486743077
+          IDR: 18419.598256898127
+          ILS: 3.330030283282861
+          INR: 92.50364400370289
+          JPY: 161.7831918851672
+          KRW: 1345.804423659294
+          KWD: 0.310467036331386
+          KZT: 464.05425435402054
+          MXN: 20.062541530120377
+          MYR: 4.192934042647262
+          NOK: 10.012508251363652
+          NZD: 1.8701152168284816
+          PEN: 3.4786325494794625
+          PHP: 64.15989445573146
+          PLN: 4.152706556609693
+          QAR: 3.6584597041412046
+          RUB: 83.23774678028246
+          SAR: 3.7544278085643867
+          SGD: 1.3037089863633637
+          THB: 34.273994236066635
+          TRY: 51.45732229335173
+          TWD: 33.13984625148016
+          UAH: 45.27754777557663
+          USD: 1
+          UYU: 41.62868767613766
+          VND: 26068.62327024121
+          ZAR: 17.770736630629855
+        rates_high:
+          AED: 3.6760831954740048
+          ARS: 1625.1473221614658
+          AUD: 1.5485967554313493
+          BRL: 5.6814881230505
+          CAD: 1.4455150466616995
+          CHF: 0.8699113170132825
+          CLP: 1015.5606349527069
+          CNY: 6.7107100913028646
+          COP: 3468.4954601134023
+          CRC: 444.31192122480036
+          EUR: 0.9359138082458813
+          GBP: 0.7820385184366029
+          HKD: 7.84130602245318
+          IDR: 18419.63358202589
+          ILS: 3.330037996849783
+          INR: 92.50410522843431
+          JPY: 161.78362175012225
+          KRW: 1345.8071356625999
+          KWD: 0.31046812904127835
+          KZT: 464.0553373659818
+          MXN: 20.06258271236366
+          MYR: 4.19294359472244
+          NOK: 10.012528481009415
+          NZD: 1.8701238839708538
+          PEN: 3.4786422122601577
+          PHP: 64.16001951608047
+          PLN: 4.152714871808633
+          QAR: 3.6584703103798173
+          RUB: 83.23790775740977
+          SAR: 3.75443570283001
+          SGD: 1.3037169752477265
+          THB: 34.27406013613346
+          TRY: 51.45742356699964
+          TWD: 33.14033764156391
+          UAH: 45.27795261611244
+          USD: 1
+          UYU: 41.629307840933485
+          VND: 26068.892231630514
+          ZAR: 17.770774140729955
+        exact:
+          - ARS
+          - CLP
+          - COP
+          - CRC
+          - IDR
+          - JPY
+          - KRW
+          - KZT
+          - MXN
+          - NOK
+          - PHP
+          - RUB
+          - THB
+          - TRY
+          - VND
+          - ZAR
+    SteamFXHistoryRequest:
+      type: object
+      properties:
+        start:
+          type: string
+          description: Start date/time as YYYY-MM-DD or RFC3339. The response begins with the rates in effect at that time. Without it, the request covers all history.
+          example: '2026-12-18'
+        end:
+          type: string
+          description: End date/time as YYYY-MM-DD or RFC3339, inclusive. Defaults to now.
+          example: '2026-12-20'
+    SteamFXHistoryResponse:
+      type: object
+      description: Response shape for `POST /v1/fx/steam/history`. `data` is empty when the range ends before history starts.
+      required:
+        - response_time
+        - base
+        - start
+        - end
+        - count
+        - data
+      properties:
+        response_time:
+          type: string
+          format: date-time
+          description: When the response was generated.
+        base:
+          type: string
+          description: Base currency (always `USD`).
+        start:
+          type: string
+          format: date-time
+          description: Start of the queried range.
+        end:
+          type: string
+          format: date-time
+          description: End of the queried range.
+        count:
+          type: integer
+          description: Number of sets of rates in `data`.
+        data:
+          type: array
+          description: Each set of rates Steam used in the range, oldest first.
+          items:
+            $ref: '#/components/schemas/SteamFXRates'
+      example:
+        response_time: '2026-12-19T16:08:48.179366581Z'
+        base: USD
+        start: '2026-12-18T00:00:00Z'
+        end: '2026-12-20T00:00:00Z'
+        count: 1
+        data:
+          - updated_at: '2026-12-19T15:58:11.667Z'
+            collected_at: '2026-12-19T15:58:11.667Z'
+            rates:
+              AED: 3.676074464181819
+              ARS: 1625.14423155055
+              AUD: 1.5485928138417686
+              BRL: 5.6814766475969805
+              CAD: 1.4455115644466658
+              CHF: 0.8699086043573461
+              CLP: 1015.5583539830199
+              CNY: 6.710695089770981
+              COP: 3468.4887794387987
+              CRC: 444.31016403931255
+              EUR: 0.9359107241498791
+              GBP: 0.7820352366934437
+              HKD: 7.841289170669971
+              IDR: 18419.59845275373
+              ILS: 3.3300309416485003
+              INR: 92.50377184129682
+              JPY: 161.78323957994598
+              KRW: 1345.8044546127448
+              KWD: 0.310467287232406
+              KZT: 464.05435004547735
+              MXN: 20.062542971459226
+              MYR: 4.1929348795703145
+              NOK: 10.012508627027746
+              NZD: 1.8701177770254087
+              PEN: 3.478634021124214
+              PHP: 64.15989672823022
+              PLN: 4.152706823590814
+              QAR: 3.658461542288852
+              RUB: 83.23774865196467
+              SAR: 3.7544282542651994
+              SGD: 1.303711733795414
+              THB: 34.27399453809623
+              TRY: 51.45732284015606
+              TWD: 33.14006050049445
+              UAH: 45.27771539514768
+              USD: 1
+              UYU: 41.6289577690875
+              VND: 26068.821689259647
+              ZAR: 17.77073898551827
+            rates_low:
+              AED: 3.6760727536935187
+              ARS: 1625.1442289262852
+              AUD: 1.5485918364293398
+              BRL: 5.681476086428745
+              CAD: 1.4455108098150422
+              CHF: 0.8699075465204674
+              CLP: 1015.5581962918951
+              CNY: 6.7106924266237336
+              COP: 3468.488774740931
+              CRC: 444.30819494672846
+              EUR: 0.9359094161721244
+              GBP: 0.7820334414843905
+              HKD: 7.841287486743077
+              IDR: 18419.598256898127
+              ILS: 3.330030283282861
+              INR: 92.50364400370289
+              JPY: 161.7831918851672
+              KRW: 1345.804423659294
+              KWD: 0.310467036331386
+              KZT: 464.05425435402054
+              MXN: 20.062541530120377
+              MYR: 4.192934042647262
+              NOK: 10.012508251363652
+              NZD: 1.8701152168284816
+              PEN: 3.4786325494794625
+              PHP: 64.15989445573146
+              PLN: 4.152706556609693
+              QAR: 3.6584597041412046
+              RUB: 83.23774678028246
+              SAR: 3.7544278085643867
+              SGD: 1.3037089863633637
+              THB: 34.273994236066635
+              TRY: 51.45732229335173
+              TWD: 33.13984625148016
+              UAH: 45.27754777557663
+              USD: 1
+              UYU: 41.62868767613766
+              VND: 26068.62327024121
+              ZAR: 17.770736630629855
+            rates_high:
+              AED: 3.6760831954740048
+              ARS: 1625.1473221614658
+              AUD: 1.5485967554313493
+              BRL: 5.6814881230505
+              CAD: 1.4455150466616995
+              CHF: 0.8699113170132825
+              CLP: 1015.5606349527069
+              CNY: 6.7107100913028646
+              COP: 3468.4954601134023
+              CRC: 444.31192122480036
+              EUR: 0.9359138082458813
+              GBP: 0.7820385184366029
+              HKD: 7.84130602245318
+              IDR: 18419.63358202589
+              ILS: 3.330037996849783
+              INR: 92.50410522843431
+              JPY: 161.78362175012225
+              KRW: 1345.8071356625999
+              KWD: 0.31046812904127835
+              KZT: 464.0553373659818
+              MXN: 20.06258271236366
+              MYR: 4.19294359472244
+              NOK: 10.012528481009415
+              NZD: 1.8701238839708538
+              PEN: 3.4786422122601577
+              PHP: 64.16001951608047
+              PLN: 4.152714871808633
+              QAR: 3.6584703103798173
+              RUB: 83.23790775740977
+              SAR: 3.75443570283001
+              SGD: 1.3037169752477265
+              THB: 34.27406013613346
+              TRY: 51.45742356699964
+              TWD: 33.14033764156391
+              UAH: 45.27795261611244
+              USD: 1
+              UYU: 41.629307840933485
+              VND: 26068.892231630514
+              ZAR: 17.770774140729955
+            exact:
+              - ARS
+              - CLP
+              - COP
+              - CRC
+              - IDR
+              - JPY
+              - KRW
+              - KZT
+              - MXN
+              - NOK
+              - PHP
+              - RUB
+              - THB
+              - TRY
+              - VND
+              - ZAR
+    SteamFXRates:
+      type: object
+      description: One set of Steam exchange rates. Each set applies from its `updated_at` until the next set's `updated_at`.
+      required:
+        - updated_at
+        - collected_at
+        - rates
+        - rates_low
+        - rates_high
+        - exact
+      properties:
+        updated_at:
+          type: string
+          format: date-time
+          description: When cs2.sh first saw Steam use these rates.
+        collected_at:
+          type: string
+          format: date-time
+          description: When cs2.sh last confirmed that Steam still used them.
+        rates:
+          type: object
+          description: Units of each currency per 1 USD, keyed by currency code.
+          additionalProperties:
+            type: number
+        rates_low:
+          type: object
+          description: The lowest rate Steam can be using for each currency, keyed by currency code.
+          additionalProperties:
+            type: number
+        rates_high:
+          type: object
+          description: The highest rate Steam can be using for each currency, keyed by currency code.
+          additionalProperties:
+            type: number
+        exact:
+          type: array
+          items:
+            type: string
+          description: The currencies whose `rates` value is Steam's exact rate. For any other currency, `rates` is an estimate between `rates_low` and `rates_high`.
     ErrorResponse:
       type: object
       required:
@@ -8224,6 +9987,236 @@ components:
         response_contract:
           type: object
           description: Short rules every live response follows.
+      example:
+        continuation_schema:
+          $schema: https://json-schema.org/draft/2020-12/schema
+          additionalProperties: false
+          description: 'Continue a data or options page: send only next_cursor to the path that returned it.'
+          properties:
+            cursor:
+              description: Opaque signed next_cursor. Send alone; expires 15 minutes after the original query.
+              maxLength: 24576
+              minLength: 1
+              type: string
+          required:
+            - cursor
+          type: object
+        contract_version: 1
+        markets:
+          - currency: USD
+            market: steam
+            operations:
+              buy_orders:
+                common_filters: []
+                default_listing_type: null
+                examples:
+                  - market_hash_name: AK-47 | Redline (Field-Tested)
+                listing_modes: {}
+                market_parameters:
+                  - appid
+                options_path: /v1/live/steam/buy_orders/options
+                options_schema:
+                  $defs:
+                    market_parameters:
+                      anyOf:
+                        - additionalProperties: false
+                          properties:
+                            appid:
+                              anyOf:
+                                - const: 730
+                                - maxLength: 128
+                                  pattern: ^(?:[+]?0*730(?:\.0+)?)(?:[eE][+-]?0+)?$
+                                  type: string
+                              x-numeric-type: integer
+                          type: object
+                  $schema: https://json-schema.org/draft/2020-12/schema
+                  additionalProperties: false
+                  description: Catalog choices for one request field. Other fields are optional partial context; continue a page by sending only its cursor to the same path.
+                  properties:
+                    contains:
+                      description: Case-insensitive text that narrows the returned choices.
+                      maxLength: 256
+                      type: string
+                    field:
+                      description: Request field path whose choices to list, such as filters.weapon or sort.
+                      maxLength: 256
+                      minLength: 1
+                      type: string
+                    filters:
+                      additionalProperties: false
+                      properties: {}
+                      type: object
+                    market_hash_name:
+                      description: Exact item name. Buy orders require an exact name.
+                      maxLength: 256
+                      minLength: 1
+                      not:
+                        pattern: ^([0-9]+|G[0-9A-F]{8,})$
+                        type: string
+                      type: string
+                    market_parameters:
+                      $ref: '#/$defs/market_parameters'
+                  required:
+                    - field
+                  type: object
+                page_size: null
+                path: /v1/live/steam/buy_orders
+                request_schema:
+                  $defs:
+                    market_parameters:
+                      anyOf:
+                        - additionalProperties: false
+                          properties:
+                            appid:
+                              anyOf:
+                                - const: 730
+                                - maxLength: 128
+                                  pattern: ^(?:[+]?0*730(?:\.0+)?)(?:[eE][+-]?0+)?$
+                                  type: string
+                              x-numeric-type: integer
+                          type: object
+                      type: object
+                  $schema: https://json-schema.org/draft/2020-12/schema
+                  additionalProperties: false
+                  description: One market, one query. Common/native overlaps, item applicability and catalog-dependent choices are validated before dispatch. Numeric controls accept JSON numbers or numeric strings; bounds and allowed values apply after parsing, and integer controls require whole values.
+                  not:
+                    required:
+                      - search
+                  properties:
+                    filters:
+                      additionalProperties: false
+                      properties: {}
+                      type: object
+                    market_hash_name:
+                      description: Exact item name. Buy orders require an exact name.
+                      maxLength: 256
+                      minLength: 1
+                      not:
+                        pattern: ^([0-9]+|G[0-9A-F]{8,})$
+                        type: string
+                      type: string
+                    market_parameters:
+                      $ref: '#/$defs/market_parameters'
+                    raw_response:
+                      default: true
+                      description: 'true (default) returns the unmodified marketplace JSON in data. false returns the cs2.sh structured form: one row model per operation across marketplaces, native currency, major units.'
+                      type: boolean
+                  required:
+                    - market_hash_name
+                  type: object
+                required_any_of: []
+                required_fields:
+                  - market_hash_name
+                response_schema:
+                  $defs:
+                    price_level:
+                      additionalProperties: false
+                      properties:
+                        price:
+                          type:
+                            - number
+                            - 'null'
+                        quantity:
+                          type:
+                            - integer
+                            - 'null'
+                      required:
+                        - price
+                        - quantity
+                      type: object
+                    warning:
+                      additionalProperties: false
+                      properties:
+                        code:
+                          enum:
+                            - unparsed_value
+                            - unknown_currency
+                            - unknown_variant
+                            - unmapped_condition
+                            - unmapped_row
+                        field:
+                          type:
+                            - string
+                            - 'null'
+                        index:
+                          description: Row index, or null for the response
+                          type:
+                            - integer
+                            - 'null'
+                      required:
+                        - index
+                        - field
+                        - code
+                      type: object
+                  $schema: https://json-schema.org/draft/2020-12/schema
+                  additionalProperties: false
+                  properties:
+                    buy_levels:
+                      items:
+                        $ref: '#/$defs/price_level'
+                      type: array
+                    buy_order_quantity:
+                      description: Units requested across all buy orders
+                      type:
+                        - integer
+                        - 'null'
+                    currency:
+                      type:
+                        - string
+                        - 'null'
+                    highest_buy_order:
+                      type:
+                        - number
+                        - 'null'
+                    lowest_sell_order:
+                      type:
+                        - number
+                        - 'null'
+                    sell_levels:
+                      items:
+                        $ref: '#/$defs/price_level'
+                      type: array
+                    sell_order_quantity:
+                      description: Units listed for sale
+                      type:
+                        - integer
+                        - 'null'
+                    warnings:
+                      items:
+                        $ref: '#/$defs/warning'
+                      type: array
+                  required:
+                    - currency
+                    - highest_buy_order
+                    - lowest_sell_order
+                    - buy_order_quantity
+                    - sell_order_quantity
+                    - buy_levels
+                    - sell_levels
+                    - warnings
+                  type: object
+                semantics:
+                  accessory_matching: {}
+                  buy_order_matching:
+                    predicate_semantics: Exact-item order book; no condition predicates.
+                    quantity_semantics: level
+                    representation: price_levels
+                  currency: USD
+                  price_basis: {}
+                sort_fields: []
+              '...': '...'
+          - '...'
+        response_contract:
+          data: With raw_response true (default), unmodified decoded marketplace JSON, including the marketplace envelope. With raw_response false, the structured object described by response_schema. Operations whose request_schema has no raw_response always return that structured object.
+          discovery: 'POST an operation''s options_path with a required field (a request field path such as filters.weapon) and optional contains to narrow choice labels, plus any partial request context (options_schema). Each choice''s query is a ready-to-send {path, body}: POST body to path. Partial queries may still need required inputs. Sticker choice queries add to existing entries using the marketplace''s matching operator. Fields without a catalog return 400 with details code free_input_field, field "field" and the field''s constraints. completeness describes catalogs only; page totals count suggestions, not all accepted values. Catalog timestamps live only in metadata. Choices are validated before pagination.'
+          errors: Request, transport and marketplace failures use non-2xx HTTP status codes. Errors contain error (string), message, request_id, and optional details (code, field and constraints). required_values identifies incompatible values in present fields. live_rate_limit and live_concurrency_limit have distinct Retry-After guidance. Successful raw data remains the upstream payload.
+          pagination: API page metadata sits outside data. Continue by sending only its next_cursor, as {cursor} (continuation_schema), to the path that issued it. cursor_expires_at is the fixed UTC expiry of the continuation chain, or null without a next cursor. Metadata changes can require restarting before that expiry. Steam listings use page_size 20 for exact names and G-IDs, and 30 for description queries without market_hash_name or item_id; each response reports its actual page_size.
+          raw_response: 'false selects structured rows: prices in major units of the row''s native currency (no conversion), RFC 3339 UTC timestamps, string IDs, English names and canonical variants. Unknown values are null; warnings report values that could not be mapped. A cursor continues in the format of its first page. Row follow-up queries are ready-to-send {path, body} requests.'
+          runtime_validation:
+            - Exact identity and variant compatibility
+            - Metadata-dependent choices, buckets and item applicability
+            - Range ordering and common/native overlaps
+          warnings: 'An optional list beside data of {code, field, message} notes about the request. unknown_item: market_hash_name is not in the item schema; the marketplace was still asked.'
     LiveCapabilitiesMarket:
       type: object
       description: One marketplace's live operations.
@@ -8339,6 +10332,50 @@ components:
           type: string
           format: date-time
           description: When cs2.sh sent the response (UTC).
+      example:
+        market: csfloat
+        market_hash_name: ★ Karambit | Doppler (Factory New)
+        currency: USD
+        start: '2026-11-01T00:00:00Z'
+        end: '2026-11-29T00:00:00Z'
+        sales:
+          - sale_id: '1029657306968752538'
+            time: '2026-11-28T23:32:45.75Z'
+            price: 922.47
+            item:
+              asset_id: '52659553163'
+              float: 0.015220259316265583
+              paint_seed: 78
+              paint_index: 420
+              variant: Phase 3
+              stickers: null
+              charms: null
+              patches: null
+            listing_type: buy_now
+            listed_at: '2026-10-12T07:30:32.089Z'
+          - sale_id: '1043657769078623357'
+            time: '2026-11-28T22:29:57.726Z'
+            price: 955.35
+            item:
+              asset_id: '54528377778'
+              float: 0.007167335133999586
+              paint_seed: 419
+              paint_index: 418
+              variant: Phase 1
+              stickers: null
+              charms: null
+              patches: null
+            listing_type: buy_now
+            listed_at: '2026-11-19T22:43:22.372Z'
+          - '...'
+        page:
+          page_size: 100
+          has_next: true
+          next_cursor: eyJ2IjoyLCJxIjp7...
+          cursor_expires_at: '2026-12-20T16:26:31Z'
+          total_count: null
+          total_exact: false
+        response_time: '2026-12-19T16:26:31.853808098Z'
     Sale:
       type: object
       description: One completed sale.
@@ -8489,7 +10526,7 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
           example:
             error: forbidden
-            message: 'POST /v1/prices/history is not available on the developer plan. Available: GET /v1/prices/latest, POST /v1/prices/latest, GET /v1/market/buff/latest, GET /v1/market/steam/latest, GET /v1/schema, GET /v1/fx, GET /v1/live/capabilities, GET /v1/account. All other endpoints require Scale. If you did not expect this, check the path and method against https://cs2.sh/docs.'
+            message: 'POST /v1/prices/history is not available on the developer plan. Available: GET /v1/prices/latest, POST /v1/prices/latest, GET /v1/market/buff/latest, GET /v1/market/steam/latest, GET /v1/schema, GET /v1/fx, GET /v1/fx/steam, GET /v1/live/capabilities, GET /v1/account. All other endpoints require Scale. If you did not expect this, check the path and method against https://cs2.sh/docs.'
             request_id: 550e8400-e29b-41d4-a716-446655440000
             details:
               plan: developer
@@ -8500,6 +10537,7 @@ components:
                 - GET /v1/market/steam/latest
                 - GET /v1/schema
                 - GET /v1/fx
+                - GET /v1/fx/steam
                 - GET /v1/live/capabilities
                 - GET /v1/account
     ServiceUnavailable:

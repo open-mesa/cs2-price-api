@@ -215,7 +215,7 @@ cs2.sh never converts live prices, and live requests have no `currency` paramete
 | CSFloat | USD |
 | Steam | USD, as the total the buyer pays with Steam's fee included |
 
-A Steam `listings` request [without an item](live-steam-listings.md#requests-without-an-item) can return rows in other currencies, so check each row's `currency`.
+A Steam `listings` request [without an item](live-steam-listings.md#requests-without-an-item) can return rows in other currencies, so check each row's `currency`. Steam converts between currencies at its own rates, which are on [GET /v1/fx/steam](fx-steam.md).
 
 Price filters and price sorting use the same currency. To convert, use the rates from [GET /v1/fx](fx.md).
 

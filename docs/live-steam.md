@@ -20,7 +20,7 @@ Steam prices are in USD, as the buyer's total with Steam's fee included, and cs2
 
 Price filters and the `price` of a structured row are buyer totals in dollars. Raw responses give each price in cents and in two parts, so a listing's buyer total there is `unPrice + unFee`.
 
-A `listings` request [without an item](live-steam-listings.md#requests-without-an-item) can return rows in other currencies, so check each row's `currency`.
+A `listings` request [without an item](live-steam-listings.md#requests-without-an-item) can return rows in other currencies, so check each row's `currency`. Steam converts between currencies at its own rates, which are on [GET /v1/fx/steam](fx-steam.md).
 
 ## Items and groups
 

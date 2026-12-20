@@ -194,25 +194,127 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "data": null,
-  "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
+  "data": {
+    "listings": [
+      {
+        "id": "2119918268",
+        "listing_type": "buy_now",
+        "price": 996.49,
+        "currency": "CNY",
+        "seller_id": "6674377",
+        "created_at": null,
+        "item": {
+          "market_hash_name": "★ Sport Gloves | Omega (Field-Tested)",
+          "variant": null,
+          "float": 0.3788034915924072,
+          "paint_seed": 251,
+          "paint_index": 10047,
+          "stickers": [],
+          "charms": [],
+          "patches": [],
+          "name_tag": null,
+          "asset_id": null,
+          "inspect_link": null,
+          "image_url": "https://youpin.img898.com/csgo/template/2f2c7598b7d34898a2199b6f0740f8d8.png"
+        },
+        "detail_query": {
+          "path": "/v1/live/youpin/listing_detail",
+          "body": {
+            "listing": {
+              "listing_id": "2119918268"
+            }
+          }
+        },
+        "store_query": {
+          "path": "/v1/live/youpin/store",
+          "body": {
+            "seller_id": "6674377"
+          }
+        }
+      },
+      {
+        "id": "2117603516",
+        "listing_type": "buy_now",
+        "price": 4983.74,
+        "currency": "CNY",
+        "seller_id": "6674377",
+        "created_at": null,
+        "item": {
+          "market_hash_name": "StatTrak™ M4A1-S | Printstream (Factory New)",
+          "variant": null,
+          "float": 0.06977815926074982,
+          "paint_seed": 77,
+          "paint_index": 984,
+          "stickers": [
+            {
+              "name": "Sticker | Natus Vincere (Holo) | Paris 2023",
+              "slot": null,
+              "wear": null
+            },
+            {
+              "name": "Sticker | Natus Vincere (Holo) | Paris 2023",
+              "slot": null,
+              "wear": null
+            },
+            {
+              "name": "Sticker | s1mple (Holo) | Paris 2023",
+              "slot": null,
+              "wear": null
+            },
+            {
+              "name": "Sticker | Natus Vincere (Holo) | Paris 2023",
+              "slot": null,
+              "wear": null
+            },
+            {
+              "name": "Sticker | Natus Vincere (Holo) | Paris 2023",
+              "slot": null,
+              "wear": null
+            }
+          ],
+          "charms": [],
+          "patches": [],
+          "name_tag": null,
+          "asset_id": null,
+          "inspect_link": null,
+          "image_url": "https://youpin.img898.com/csgo/template/37119f5ac98349f0b6d6a2a8382ff637.png"
+        },
+        "detail_query": {
+          "path": "/v1/live/youpin/listing_detail",
+          "body": {
+            "listing": {
+              "listing_id": "2117603516"
+            }
+          }
+        },
+        "store_query": {
+          "path": "/v1/live/youpin/store",
+          "body": {
+            "seller_id": "6674377"
+          }
+        }
+      },
+      "..."
+    ],
+    "warnings": [
+      {
+        "index": 54,
+        "field": "item.variant",
+        "code": "unknown_variant"
+      }
+    ]
   },
-  "warnings": [
-    {
-      "code": "string",
-      "field": "string",
-      "message": "string"
-    }
-  ],
-  "response_time": "string"
+  "market": "youpin",
+  "operation": "store",
+  "page": {
+    "page_size": 100,
+    "has_next": false,
+    "next_cursor": null,
+    "total_count": 65,
+    "total_exact": true,
+    "cursor_expires_at": null
+  },
+  "response_time": "2026-12-19T16:26:42.057535402Z"
 }
 ```
 
@@ -406,30 +508,154 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "market": "string",
-  "operation": "string",
-  "field": "string",
-  "availability": "string",
-  "completeness": "string",
+  "availability": "available",
+  "completeness": "complete",
+  "constraints": {
+    "description": "Choose a ranking field; direction defaults to that field's documented direction. Item and listing-type restrictions apply.",
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "const": "short_daily_rent"
+          },
+          "direction": {
+            "const": "asc",
+            "default": "asc"
+          }
+        },
+        "required": [
+          "field"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "const": "short_daily_rent"
+          },
+          "direction": {
+            "const": "desc"
+          }
+        },
+        "required": [
+          "field",
+          "direction"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "const": "long_daily_rent"
+          },
+          "direction": {
+            "const": "asc",
+            "default": "asc"
+          }
+        },
+        "required": [
+          "field"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "const": "long_daily_rent"
+          },
+          "direction": {
+            "const": "desc"
+          }
+        },
+        "required": [
+          "field",
+          "direction"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "const": "deposit"
+          },
+          "direction": {
+            "const": "asc",
+            "default": "asc"
+          }
+        },
+        "required": [
+          "field"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "const": "deposit"
+          },
+          "direction": {
+            "const": "desc"
+          }
+        },
+        "required": [
+          "field",
+          "direction"
+        ]
+      }
+    ]
+  },
+  "market": "youpin",
+  "operation": "store",
   "options": [
     {
-      "label": "string",
+      "label": "short_daily_rent asc",
       "query": {
-        "path": "string",
-        "body": null
+        "path": "/v1/live/youpin/store",
+        "body": {
+          "sort": {
+            "field": "short_daily_rent",
+            "direction": "asc"
+          },
+          "listing_type": "rental"
+        }
       }
-    }
+    },
+    {
+      "label": "short_daily_rent desc",
+      "query": {
+        "path": "/v1/live/youpin/store",
+        "body": {
+          "sort": {
+            "field": "short_daily_rent",
+            "direction": "desc"
+          },
+          "listing_type": "rental"
+        }
+      }
+    },
+    {
+      "label": "long_daily_rent asc",
+      "query": {
+        "path": "/v1/live/youpin/store",
+        "body": {
+          "sort": {
+            "field": "long_daily_rent",
+            "direction": "asc"
+          },
+          "listing_type": "rental"
+        }
+      }
+    },
+    "..."
   ],
-  "metadata": null,
-  "page": {
-    "page_size": 0,
-    "has_next": false,
-    "next_cursor": "string",
-    "cursor_expires_at": "string",
-    "total_count": 0,
-    "total_exact": false
-  },
-  "response_time": "string"
+  "response_time": "2026-12-19T16:26:42.534386224Z"
 }
 ```
 

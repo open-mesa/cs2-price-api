@@ -231,6 +231,34 @@ Current exchange rates. Returned by `GET /v1/fx`.
 | `fresh` | `boolean` | Yes | `false` when the rates are more than 2 hours old. Latest-price conversion keeps using them for up to 24 hours. |
 | `rates` | `Record<string, number>` | Yes | Units of each currency per 1 USD, keyed by currency code. |
 
+### SteamFXResponse
+
+Steam's current exchange rates. Returned by `GET /v1/fx/steam`.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `base` | `string` | Yes | Base currency (always `USD`). |
+| `updated_at` | `string (date-time)` | Yes | When cs2.sh first saw Steam use these rates. |
+| `collected_at` | `string (date-time)` | Yes | When cs2.sh last confirmed that Steam still uses them. |
+| `fresh` | `boolean` | Yes | `false` when the rates were last confirmed more than 45 minutes ago. The endpoint keeps returning them for up to 24 hours. |
+| `rates` | `Record<string, number>` | Yes | Units of each currency per 1 USD, keyed by currency code. |
+| `rates_low` | `Record<string, number>` | Yes | The lowest rate Steam can be using for each currency, keyed by currency code. |
+| `rates_high` | `Record<string, number>` | Yes | The highest rate Steam can be using for each currency, keyed by currency code. |
+| `exact` | `string[]` | Yes | The currencies whose `rates` value is Steam's exact rate. For any other currency, `rates` is an estimate between `rates_low` and `rates_high`. |
+
+### SteamFXHistoryResponse
+
+Response shape for `POST /v1/fx/steam/history`. `data` is empty when the range ends before history starts.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `response_time` | `string (date-time)` | Yes | When the response was generated. |
+| `base` | `string` | Yes | Base currency (always `USD`). |
+| `start` | `string (date-time)` | Yes | Start of the queried range. |
+| `end` | `string (date-time)` | Yes | End of the queried range. |
+| `count` | `integer` | Yes | Number of sets of rates in `data`. |
+| `data` | [SteamFXRates[]](objects.md#steamfxrates) | Yes | Each set of rates Steam used in the range, oldest first. |
+
 ### AccountResponse
 
 The calling API key's plan, limits, and endpoint access.
@@ -875,6 +903,19 @@ One latest-in-bucket full-depth Steam orderbook snapshot. This is not OHLC data.
 | `collected_at` | `string (date-time)` | Yes | When cs2.sh collected the orderbook represented by this bucket. |
 | `top` | [SteamOrderbookTop](objects.md#steamorderbooktop) | Yes | Top of book for a Steam orderbook: lowest ask and highest bid. Each field is `null` when that side is absent. |
 | `depth` | [SteamOrderbookDepth](objects.md#steamorderbookdepth) | Yes | Full-depth Steam orderbook ladders in columnar form. |
+
+### SteamFXRates
+
+One set of Steam exchange rates. Each set applies from its `updated_at` until the next set's `updated_at`.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `updated_at` | `string (date-time)` | Yes | When cs2.sh first saw Steam use these rates. |
+| `collected_at` | `string (date-time)` | Yes | When cs2.sh last confirmed that Steam still used them. |
+| `rates` | `Record<string, number>` | Yes | Units of each currency per 1 USD, keyed by currency code. |
+| `rates_low` | `Record<string, number>` | Yes | The lowest rate Steam can be using for each currency, keyed by currency code. |
+| `rates_high` | `Record<string, number>` | Yes | The highest rate Steam can be using for each currency, keyed by currency code. |
+| `exact` | `string[]` | Yes | The currencies whose `rates` value is Steam's exact rate. For any other currency, `rates` is an estimate between `rates_low` and `rates_high`. |
 
 ## Latest Price Source Data
 
@@ -1611,7 +1652,7 @@ Current health of cs2.sh data sources and public datasets.
 | `schema_ready` | `boolean` | Yes | Whether the item schema is available. |
 | `sources` | [`Record<string, HealthEntry>`](objects.md#healthentry) | Yes | Marketplace health keyed by source. |
 | `variants` | [`Record<string, HealthEntry>`](objects.md#healthentry) | Yes | Variant-price health keyed by source collector. |
-| `endpoints` | [`Record<string, HealthEntry>`](objects.md#healthentry) | Yes | Dataset health keyed by endpoint name. `fx` reports the exchange rates used for currency conversion. |
+| `endpoints` | [`Record<string, HealthEntry>`](objects.md#healthentry) | Yes | Dataset health keyed by endpoint name. `fx` reports the exchange rates used for currency conversion, and `fx/steam` reports Steam's exchange rates. |
 | `stats` | [HealthStats](objects.md#healthstats) | Yes | Aggregate database counts at the last health refresh. |
 
 ### HealthEntry

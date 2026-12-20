@@ -10,6 +10,8 @@ USD 兑 AUD、CAD、CHF、CNY、EUR、GBP、JPY、NZD 和 SGD 的当前汇率，
 
 数据约每 1 小时更新一次。
 
+Steam 换算自身价格时使用另一套汇率，见 [GET /v1/fx/steam](fx-steam.md)。
+
 ## 请求
 
 `GET https://api.cs2.sh/v1/fx`

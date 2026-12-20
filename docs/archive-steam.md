@@ -10,6 +10,8 @@ Available on Scale and [demo keys](pricing.md#demo-key), at [10 requests per sec
 
 Prices are in USD by default, or in any supported [currency](using-the-api.md#currency). Data updates ~1-4x per day. `1d` history starts April 26, 2013, and `1h` history May 9, 2026. Intervals are `1h` and `1d`, with no range limit per request. Variants aren't supported.
 
+For the exchange rates Steam uses on the Community Market, use [GET /v1/fx/steam](fx-steam.md).
+
 `1d` history ends about 30 days before today, because Steam reports a day as one daily figure only once it's about a month old. For the days since, use `1h`.
 
 This is the same data shown in the price graph on a Steam Community Market item page.
