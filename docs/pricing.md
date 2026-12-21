@@ -78,11 +78,11 @@ A request counts when the marketplace responds, even with no rows or a `404`, an
 
 ## Demo key
 
-A demo key is a free API key that lasts 24 hours and can call every endpoint, including the Scale endpoints, within the limits below. To get one, sign up and press Get demo key on your [dashboard](https://cs2.sh/dashboard). An account can get one demo key.
+A demo key is a free API key that lasts 24 hours and can call every endpoint, including the Scale endpoints, within the limits below. To get one, sign up, join the cs2.sh [Discord](https://discord.gg/5AJemzwBtq), open a demo key ticket, and enter the account ID from your [dashboard](https://cs2.sh/dashboard). The key then appears on your dashboard. An account can get one demo key.
 
-**Free 24-hour `developer` key**
+**Free 24-hour `demo` key**
 
-Sign up & try the API.
+Sign up & try every endpoint.
 
 | | Demo key | Developer and Scale |
 | --- | --- | --- |

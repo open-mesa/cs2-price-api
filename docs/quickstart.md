@@ -8,7 +8,7 @@ Get an API key, then give this page to an AI coding agent such as Claude Code or
 
 ## Get an API key
 
-Sign up and press Get demo key on your [dashboard](https://cs2.sh/dashboard) for a free 24-hour [demo key](pricing.md#demo-key), which can call every endpoint with 100 requests in total. A [plan](pricing.md) gives you a regular key on the same dashboard.
+For a free 24-hour [demo key](pricing.md#demo-key), sign up, open a demo key ticket in the cs2.sh [Discord](https://discord.gg/5AJemzwBtq), and enter the account ID from your [dashboard](https://cs2.sh/dashboard). A demo key can call every endpoint with 100 requests in total. A [plan](pricing.md) gives you a regular key on the same dashboard.
 
 ## Set up with your agent
 
@@ -35,11 +35,11 @@ Then ask for what you want to build.
 
 cs2.sh has SDKs for Python, TypeScript, and Go. Their source and examples are on GitHub at [open-mesa/cs2sh-sdks](https://github.com/open-mesa/cs2sh-sdks).
 
-| Language | Install |
-| --- | --- |
-| Python | `pip install cs2sh` |
-| TypeScript | `npm install @cs2sh/client` |
-| Go | `go get github.com/open-mesa/cs2sh-sdks/go` |
+| Language | Package | Install |
+| --- | --- | --- |
+| Python | [PyPI](https://pypi.org/project/cs2sh/) | `pip install cs2sh` |
+| TypeScript | [npm](https://www.npmjs.com/package/@cs2sh/client) | `npm install @cs2sh/client` |
+| Go | [pkg.go.dev](https://pkg.go.dev/github.com/open-mesa/cs2sh-sdks/go) | `go get github.com/open-mesa/cs2sh-sdks/go` |
 
 Each SDK reads your key from the `CS2SH_API_KEY` environment variable.
 

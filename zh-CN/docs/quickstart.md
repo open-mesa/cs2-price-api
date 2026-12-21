@@ -8,7 +8,7 @@
 
 ## 获取 API 密钥
 
-注册并在你的[仪表盘](https://cs2.sh/zh-cn/dashboard)上点击获取演示密钥，获得免费的 24 小时[演示密钥](pricing.md#演示密钥)，它可以调用所有端点，总共有 100 次请求。订阅[套餐](pricing.md)后，你会在同一个仪表盘上获得正式密钥。
+要获得免费的 24 小时[演示密钥](pricing.md#演示密钥)，请先注册，在 cs2.sh 的 [Discord](https://discord.gg/5AJemzwBtq) 中开启 demo key 工单，并输入你的[仪表盘](https://cs2.sh/zh-cn/dashboard)上的账户 ID。演示密钥可以调用所有端点，总共有 100 次请求。订阅[套餐](pricing.md)后，你会在同一个仪表盘上获得正式密钥。
 
 ## 让你的智能体接入
 
@@ -35,11 +35,11 @@
 
 cs2.sh 提供 Python、TypeScript 和 Go 的 SDK。源码和示例在 GitHub 上的 [open-mesa/cs2sh-sdks](https://github.com/open-mesa/cs2sh-sdks)。
 
-| 语言 | 安装 |
-| --- | --- |
-| Python | `pip install cs2sh` |
-| TypeScript | `npm install @cs2sh/client` |
-| Go | `go get github.com/open-mesa/cs2sh-sdks/go` |
+| 语言 | 软件包 | 安装 |
+| --- | --- | --- |
+| Python | [PyPI](https://pypi.org/project/cs2sh/) | `pip install cs2sh` |
+| TypeScript | [npm](https://www.npmjs.com/package/@cs2sh/client) | `npm install @cs2sh/client` |
+| Go | [pkg.go.dev](https://pkg.go.dev/github.com/open-mesa/cs2sh-sdks/go) | `go get github.com/open-mesa/cs2sh-sdks/go` |
 
 每个 SDK 都从 `CS2SH_API_KEY` 环境变量读取你的密钥。
 

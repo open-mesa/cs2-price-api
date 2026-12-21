@@ -245,19 +245,19 @@ How-to guides for specific tasks with the cs2.sh API, each with a request run ag
 
 cs2.sh compared with other CS2 skin price APIs, written from each product's public docs and pricing pages. Index: https://cs2.sh/compare
 
-- [cs2.sh vs Pricempire API](https://cs2.sh/compare/cs2sh-vs-pricempire): cs2.sh vs the Pricempire API for CS2 skin prices: unlimited requests, bid and ask every 5 minutes, live listings, OHLC and sale history from $75 a month.
+- [cs2.sh vs Pricempire API](https://cs2.sh/compare/cs2sh-vs-pricempire): cs2.sh vs the Pricempire API for CS2 skin prices: bulk bids and asks with live listings for $75 a month, or $200 a month with price and sale history.
 - [cs2.sh vs CSPriceAPI](https://cs2.sh/compare/cs2sh-vs-cspriceapi): cs2.sh vs CSPriceAPI for CS2 skin prices: buy orders on every plan, bid and ask OHLC history, Steam sales from 2013, live listings and what each costs a month.
-- [cs2.sh vs SteamAnalyst API](https://cs2.sh/compare/cs2sh-vs-steamanalyst): cs2.sh vs the SteamAnalyst API for CS2 skin prices: each marketplace's bid and ask from $75 a month, intraday OHLC and sale history, live listings and cost.
+- [cs2.sh vs SteamAnalyst API](https://cs2.sh/compare/cs2sh-vs-steamanalyst): Compare cs2.sh and SteamAnalyst for CS2 prices. See how marketplace bids and asks, fair prices, live listings, historical data and monthly costs differ.
 - [cs2.sh vs SteamWebAPI](https://cs2.sh/compare/cs2sh-vs-steamwebapi): cs2.sh vs SteamWebAPI for CS2 skin prices: buy orders on five marketplaces, OHLC down to 5m, sale history from 2013, unlimited requests and monthly cost.
 - [cs2.sh vs CSMarketAPI](https://cs2.sh/compare/cs2sh-vs-csmarketapi): cs2.sh vs CSMarketAPI for CS2 skin prices: every item's bid and ask in one request for a flat $75 a month, or one item per request paid by the credit.
-- [cs2.sh vs CSGOSKINS.GG API](https://cs2.sh/compare/cs2sh-vs-csgoskins-gg): cs2.sh vs the CSGOSKINS.GG API for CS2 skin prices: buy orders, sale prices, intraday OHLC history and public display rights from $75 a month, against €179.
+- [cs2.sh vs CSGOSKINS.GG API](https://cs2.sh/compare/cs2sh-vs-csgoskins-gg): cs2.sh vs the CSGOSKINS.GG API for CS2 skin prices: compare buy orders, sale history, public display rights and monthly costs.
 - [cs2.sh vs Skinstrack API](https://cs2.sh/compare/cs2sh-vs-skinstrack): cs2.sh vs the Skinstrack API for CS2 skin prices: buy orders on five marketplaces, prices every 5 minutes, OHLC history, sale history and unlimited requests.
 - [cs2.sh vs CS2Cap](https://cs2.sh/compare/cs2sh-vs-cs2cap): cs2.sh vs CS2Cap for CS2 skin prices: unlimited bulk bid and ask from $75 a month, bid and ask OHLC history kept longer, full orderbooks and live listings.
 - [Pricempire API alternatives](https://cs2.sh/alternatives/pricempire): The best Pricempire API alternatives for CS2 skin prices: cs2.sh with unlimited requests and bid and ask from $75 a month, and six more compared.
-- [CSGOSkins API alternatives](https://cs2.sh/alternatives/csgoskins-gg): The best alternatives to the CSGOSKINS.GG API for CS2 skin prices: cs2.sh with buy orders, sale prices and OHLC history from $75 a month, and five more.
+- [CSGOSkins API alternatives](https://cs2.sh/alternatives/csgoskins-gg): Compare CSGOSKINS.GG alternatives for CS2 prices, including cs2.sh for buy orders and live listings at $75 a month or $200 a month with sale history.
 - [Steam Web API alternatives for CS2 skin prices](https://cs2.sh/alternatives/steam-web-api): Valve's Steam Web API has no CS2 market price method you can call. What still works after the 2026 rebuild, and why cs2.sh is the replacement for prices.
 - [csgobackpack and SteamApis alternatives](https://cs2.sh/alternatives/csgobackpack-and-steamapis): The csgobackpack API returns zero prices and SteamApis moved to v2. What to use now: cs2.sh for Steam sales from 2013, orderbooks and six more marketplaces.
-- [CS2 skin price APIs compared](https://cs2.sh/compare/cs2-skin-price-apis): The best CS2 skin price APIs compared: cs2.sh, Pricempire, CSPriceAPI, CS2Cap, SteamAnalyst, SteamWebAPI, CSMarketAPI, Skinstrack and CSGOSKINS.GG.
+- [The best CS2 price APIs for 2027](https://cs2.sh/compare/cs2-skin-price-apis): Six CS2 price APIs compared on marketplace coverage, freshness, price history, sale history, live data and the monthly cost of tracking every skin.
 - [Free and cheap CS2 skin price APIs compared](https://cs2.sh/compare/free-cs2-skin-price-apis): Free CS2 skin price APIs and plans under $25 a month: what each returns, its limits and buy orders, and when to move up to cs2.sh's unlimited requests.
 - [Which CS2 marketplaces have a public API?](https://cs2.sh/compare/cs2-marketplace-apis): Steam, BUFF163, Youpin, CSFloat, Skinport, C5Game and DMarket: which has an official API, what it returns and its limits, and one API that covers six.
 - [Scraping Steam, BUFF163 and CSFloat yourself vs using a price API](https://cs2.sh/compare/scraping-vs-price-api): What scraping CS2 skin prices yourself takes in 2026: requests per pass, IP addresses, what broke on Steam and why cs2.sh costs less at $75 a month.
@@ -302,7 +302,7 @@ Developer is $75/month and Scale is $200/month. Both include all seven marketpla
 
 ## Is there a free trial?
 
-Yes. The [live demo](https://cs2.sh/demo) runs on real data in your browser with no key or signup. For your own key, we have a free 24-hour [demo key](docs/pricing.md#demo-key) that works on every endpoint, with 100 requests, 10 items per request, the last 30 days of history, and 100 live requests. You just need to sign up, then press Get demo key on your [dashboard](https://cs2.sh/dashboard).
+Yes. The [live demo](https://cs2.sh/demo) runs on real data in your browser with no key or signup. For your own key, we have a free 24-hour [demo key](docs/pricing.md#demo-key) that works on every endpoint, with 100 requests, 10 items per request, the last 30 days of history, and 100 live requests. You just need to sign up, then open a demo key ticket in our [Discord](https://discord.gg/5AJemzwBtq) with the account ID from your [dashboard](https://cs2.sh/dashboard).
 
 ## Can I get live listings with float, paint seed, and stickers?
 
