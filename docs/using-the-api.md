@@ -403,7 +403,7 @@ Individual endpoint pages document any additional error behavior specific to tha
 
 No plan has a request quota. Live requests don't count toward the 10 requests per second, and each live operation has its own per-minute limit instead.
 
-A [demo key](pricing.md#demo-key) has 100 requests in total, takes up to 10 items per request, and reads the last 30 days of history.
+A [demo key](pricing.md#demo-key) has 200 requests (100 regular endpoint; 100 live requests), up to 10 items per request, and the last 30 days of history.
 
 Historical endpoints also have interval-specific maximum request ranges. These are documented in [Data Coverage](data-coverage.md) and on the relevant endpoint page.
 

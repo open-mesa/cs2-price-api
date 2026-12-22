@@ -7502,6 +7502,7 @@ components:
             - developer
             - scale
             - enterprise
+            - custom
           description: "The key's plan. A demo key's plan is `DEMO`."
         key:
           type: object

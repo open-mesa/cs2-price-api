@@ -77,17 +77,17 @@ cs2.sh 提供所覆盖每个交易平台的最佳数据：约每 5 分钟更新�
 - Doppler、Gamma Doppler 与 Case Hardened 变体单独定价
 - BUFF 按磨损区间与渐变区间划分的价格、Steam 与 CSFloat 订单簿、饰品流动性，以及包含全部 CS2 饰品的饰品目录
 
-## cs2.sh 覆盖哪些交易平台？
-
-七个：Youpin（youpin898）、BUFF（buff.163.com）、CSFloat、Steam 社区市场、Skinport、C5Game 与 CS.MONEY。七个平台都有当前价格与 OHLC 价格历史。Youpin、CSFloat 与 Steam 还提供实时数据。Youpin、BUFF、CSFloat 与 Steam 有成交历史，CSFloat 与 Steam 有订单簿，BUFF 有按磨损区间与渐变区间划分的价格。每个套餐都包含全部交易平台。
-
-## cs2.sh 的价格是多少？
-
-Developer 为 $75/月，Scale 为 $200/月。两者都包含全部七个交易平台、不限量请求与实时数据。Scale 另外提供价格历史、成交历史、单笔成交以及更高的实时限额。完整对比见[定价](https://cs2.sh/pricing)。
-
 ## 是否提供免费试用？
 
 是的。[在线演示](https://cs2.sh/demo)在浏览器中直接使用真实数据，无需密钥或注册。如果想要自己的密钥，我们提供免费的 24 小时[演示密钥](docs/pricing.md#演示密钥)，可用于所有端点，包含 100 次请求、每次最多 10 个饰品、最近 30 天的历史和 100 次实时请求。你只需注册，然后在我们的 [Discord](https://discord.gg/5AJemzwBtq) 中开启 demo key 工单，并输入[仪表盘](https://cs2.sh/dashboard)上的账户 ID 即可。
+
+## 可以在商业产品中使用 cs2.sh 的数据吗？
+
+可以。你可以在自己的应用、工具、分析、模型与出版物中使用这些数据，包括商业用途。你不能将数据本身作为独立数据集转售或再分发，也不能把它放入其他 API、数据源或类似的竞争性数据产品。欢迎注明来源，但并非必须。
+
+## cs2.sh 覆盖哪些交易平台？
+
+七个：Youpin（youpin898）、BUFF（buff.163.com）、CSFloat、Steam 社区市场、Skinport、C5Game 与 CS.MONEY。七个平台都有当前价格与 OHLC 价格历史。Youpin、CSFloat 与 Steam 还提供实时数据。Youpin、BUFF、CSFloat 与 Steam 有成交历史，CSFloat 与 Steam 有订单簿，BUFF 有按磨损区间与渐变区间划分的价格。每个套餐都包含全部交易平台。
 
 ## 可以获取附带磨损、图案模板与印花的实时在售吗？
 

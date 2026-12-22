@@ -78,7 +78,7 @@ Enterprise 是在 Scale 的基础上，加上几乎可用于任何需求的定�
 
 ## 演示密钥
 
-演示密钥是免费的 API 密钥，有效期 24 小时，可以在下列限制内调用所有端点，包括 Scale 端点。要获取演示密钥，请先注册，加入 cs2.sh 的 [Discord](https://discord.gg/5AJemzwBtq)，开启 demo key 工单，并输入你的[仪表盘](https://cs2.sh/zh-cn/dashboard)上的账户 ID。密钥随后会显示在你的仪表盘上。每个账户只能获取一个演示密钥。
+演示密钥是免费的 API 密钥，有效期 24 小时，可以在下列限制内调用所有端点，包括 Scale 端点。要获取演示密钥，请先注册，加入 cs2.sh 的 [Discord](https://discord.gg/5AJemzwBtq)，开启 demo key 工单，并输入你的[仪表盘](https://cs2.sh/zh-cn/dashboard)上的账户 ID。密钥随后会显示在你的仪表盘上。每个账户最多可以获取两个演示密钥，第二个在第一个过期 48 小时后才能获取。
 
 **免费 24 小时 `demo` 密钥**
 

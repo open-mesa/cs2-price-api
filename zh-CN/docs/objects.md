@@ -265,7 +265,7 @@ Steam 的当前汇率。由 `GET /v1/fx/steam` 返回。
 
 | 字段 | 类型 | 必需 | 描述 |
 | --- | --- | --- | --- |
-| `plan` | `string` | 是 | 允许值: `DEMO`, `developer`, `scale`, `enterprise`. 密钥的套餐。演示密钥的套餐为 `DEMO`。 |
+| `plan` | `string` | 是 | 允许值: `DEMO`, `developer`, `scale`, `enterprise`, `custom`. 密钥的套餐。演示密钥的套餐为 `DEMO`。 |
 | `key` | `object` | 是 | 发起请求的 API 密钥。 |
 | `limits` | `object` | 是 | 账户的请求限额。 |
 | `live` | `Record<string, object>` | 否 | 每个实时限额当前的剩余次数，键与 `limits.live_requests_per_minute` 相同。演示密钥没有此字段。 |

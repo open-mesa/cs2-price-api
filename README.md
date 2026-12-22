@@ -292,17 +292,17 @@ cs2.sh has the best data for each marketplace it covers: full bid/ask prices upd
 - Doppler, Gamma Doppler, and Case Hardened variants priced separately
 - BUFF prices by float and fade range, Steam and CSFloat orderbooks, item liquidity, and a schema of every CS2 item
 
-## Which marketplaces does cs2.sh cover?
-
-Seven: Youpin (youpin898), BUFF (buff.163.com), CSFloat, the Steam Community Market, Skinport, C5Game, and CS.MONEY. All seven have current prices and OHLC price history. Youpin, CSFloat, and Steam also have live data. Youpin, BUFF, CSFloat, and Steam have sale history, CSFloat and Steam have orderbooks, and BUFF has prices by float and fade range. Every plan includes every marketplace.
-
-## How much does cs2.sh cost?
-
-Developer is $75/month and Scale is $200/month. Both include all seven marketplaces, unlimited requests, and live data. Scale adds price history, sale history, individual sales, and higher live limits. See [pricing](https://cs2.sh/pricing) for the full comparison.
-
 ## Is there a free trial?
 
 Yes. The [live demo](https://cs2.sh/demo) runs on real data in your browser with no key or signup. For your own key, we have a free 24-hour [demo key](docs/pricing.md#demo-key) that works on every endpoint, with 100 requests, 10 items per request, the last 30 days of history, and 100 live requests. You just need to sign up, then open a demo key ticket in our [Discord](https://discord.gg/5AJemzwBtq) with the account ID from your [dashboard](https://cs2.sh/dashboard).
+
+## Can I use cs2.sh data in a commercial product?
+
+Yes. You can use the data in your own applications, tools, analyses, models, and publications, including commercial ones. You can't resell or redistribute the data itself as a standalone dataset, or put it in another API, data feed, or similar competing data product. Attribution is appreciated but not required.
+
+## Which marketplaces does cs2.sh cover?
+
+Seven: Youpin (youpin898), BUFF (buff.163.com), CSFloat, the Steam Community Market, Skinport, C5Game, and CS.MONEY. All seven have current prices and OHLC price history. Youpin, CSFloat, and Steam also have live data. Youpin, BUFF, CSFloat, and Steam have sale history, CSFloat and Steam have orderbooks, and BUFF has prices by float and fade range. Every plan includes every marketplace.
 
 ## Can I get live listings with float, paint seed, and stickers?
 

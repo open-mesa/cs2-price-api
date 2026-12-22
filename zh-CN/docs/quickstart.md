@@ -8,7 +8,7 @@
 
 ## 获取 API 密钥
 
-要获得免费的 24 小时[演示密钥](pricing.md#演示密钥)，请先注册，在 cs2.sh 的 [Discord](https://discord.gg/5AJemzwBtq) 中开启 demo key 工单，并输入你的[仪表盘](https://cs2.sh/zh-cn/dashboard)上的账户 ID。演示密钥可以调用所有端点，总共有 100 次请求。订阅[套餐](pricing.md)后，你会在同一个仪表盘上获得正式密钥。
+要获得免费的 24 小时[演示密钥](pricing.md#演示密钥)，请先注册，然后在 cs2.sh 的 [Discord](https://discord.gg/5AJemzwBtq) 中开启 demo key 工单，并输入你的[仪表盘](https://cs2.sh/zh-cn/dashboard)上的账户 ID。演示密钥有 200 次请求（100 次常规端点请求；100 次实时请求），每次请求最多 10 个饰品，并且只能读取最近 30 天的历史。
 
 ## 让你的智能体接入
 

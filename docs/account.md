@@ -172,7 +172,7 @@ data <- resp_body_json(resp)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `plan` | `string` | Yes | Allowed: `DEMO`, `developer`, `scale`, `enterprise`. The key's plan. A demo key's plan is `DEMO`. |
+| `plan` | `string` | Yes | Allowed: `DEMO`, `developer`, `scale`, `enterprise`, `custom`. The key's plan. A demo key's plan is `DEMO`. |
 | `key` | `object` | Yes | The API key that made the request. |
 | `limits` | `object` | Yes | Your account's request limits. |
 | `live` | `Record<string, object>` | No | What's left of each live limit now, with the same keys as `limits.live_requests_per_minute`. Absent on a demo key. |

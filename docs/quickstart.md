@@ -8,7 +8,7 @@ Get an API key, then give this page to an AI coding agent such as Claude Code or
 
 ## Get an API key
 
-For a free 24-hour [demo key](pricing.md#demo-key), sign up, open a demo key ticket in the cs2.sh [Discord](https://discord.gg/5AJemzwBtq), and enter the account ID from your [dashboard](https://cs2.sh/dashboard). A demo key can call every endpoint with 100 requests in total. A [plan](pricing.md) gives you a regular key on the same dashboard.
+For a free 24-hour [demo key](pricing.md#demo-key), sign up and open a demo key ticket in the cs2.sh [Discord](https://discord.gg/5AJemzwBtq) with the account ID from your [dashboard](https://cs2.sh/dashboard). A demo key has 200 requests (100 regular endpoint; 100 live requests), up to 10 items per request, and the last 30 days of history.
 
 ## Set up with your agent
 

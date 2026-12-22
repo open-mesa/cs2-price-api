@@ -7502,6 +7502,7 @@ components:
             - developer
             - scale
             - enterprise
+            - custom
           description: "密钥的套餐。演示密钥的套餐为 `DEMO`。"
         key:
           type: object
