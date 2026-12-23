@@ -27,7 +27,7 @@ Every plan includes all marketplaces and unlimited requests. Requests are rate-l
 
 On Developer keys, endpoints outside the Developer column return `403` with `error` set to `forbidden`. A [demo key](#demo-key) can call every endpoint.
 
-Enterprise is Scale plus custom private endpoints for almost anything, such as a real-time CSFloat listing websocket, and higher limits on any endpoint, including live. [Contact us](introduction.md#support) to set it up.
+Enterprise is Scale plus faster data refresh and custom private endpoints for almost anything, such as a real-time CSFloat listing websocket. [Contact us](introduction.md#support) to set it up.
 
 ## Live limits
 

@@ -27,7 +27,7 @@ cs2.sh CS2 价格 API 套餐：Developer 每月 $75，Scale 每月 $200。对比
 
 使用 Developer 密钥时，Developer 一列之外的端点返回 `403`，`error` 为 `forbidden`。[演示密钥](#演示密钥)可以调用所有端点。
 
-Enterprise 是在 Scale 的基础上，加上几乎可用于任何需求的定制私有端点（例如实时的 CSFloat 挂单 websocket），以及任意端点（包括实时端点）更高的限额。[联系我们](introduction.md#支持)即可开通。
+Enterprise 是在 Scale 的基础上，加上更快的数据刷新，以及几乎可用于任何需求的定制私有端点（例如实时的 CSFloat 挂单 websocket）。[联系我们](introduction.md#支持)即可开通。
 
 ## 实时限额
 

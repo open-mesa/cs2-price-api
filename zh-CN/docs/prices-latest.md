@@ -143,86 +143,100 @@ data <- resp_body_json(resp)
 
 ```json
 {
-  "response_time": "2026-11-30T05:56:01.417087907Z",
+  "response_time": "2026-12-22T20:22:21.195366933Z",
   "currency": "USD",
   "items": {
     "USP-S | Printstream (Factory New)": {
       "market_hash_name": "USP-S | Printstream (Factory New)",
       "buff": {
-        "updated_at": "2026-11-30T05:52:51Z",
-        "collected_at": "2026-11-30T05:55:07.253Z",
-        "ask": 70.06,
-        "ask_volume": 411,
-        "bid": 68.19,
-        "bid_volume": 45
+        "updated_at": "2026-12-22T20:18:53Z",
+        "collected_at": "2026-12-22T20:21:12.102Z",
+        "ask": 84.61,
+        "ask_volume": 335,
+        "bid": 79.1,
+        "bid_volume": 56
       },
       "youpin": {
-        "updated_at": "2026-11-30T05:53:13.986Z",
-        "collected_at": "2026-11-30T05:53:42.599Z",
-        "ask": 68.19,
-        "ask_volume": 488,
-        "bid": 67.44,
-        "bid_volume": 48
+        "updated_at": "2026-12-22T20:21:26.619Z",
+        "collected_at": "2026-12-22T20:21:27.98Z",
+        "ask": 82.3,
+        "ask_volume": 348,
+        "bid": 79.99,
+        "bid_volume": 62
       },
       "csfloat": {
-        "updated_at": "2026-11-30T05:55:08.939Z",
-        "collected_at": "2026-11-30T05:55:08.987Z",
-        "ask": 68,
-        "ask_volume": 251,
-        "bid": 63.3
+        "updated_at": "2026-12-22T20:20:56.237Z",
+        "collected_at": "2026-12-22T20:20:56.282Z",
+        "ask": 82.96,
+        "ask_volume": 188,
+        "bid": 77.4
       },
       "skinport": {
-        "updated_at": "2026-11-30T05:55:12.655Z",
-        "collected_at": "2026-11-30T05:55:18.167Z",
-        "ask": 82.71,
-        "ask_volume": 38,
-        "max_ask": 293.87,
-        "mean_ask": 155.55,
-        "median_ask": 132.93,
+        "updated_at": "2026-12-22T20:20:56.984Z",
+        "collected_at": "2026-12-22T20:21:03.868Z",
+        "ask": 86.16,
+        "ask_volume": 33,
+        "max_ask": 286.9,
+        "mean_ask": 156.04,
+        "median_ask": 133,
         "24h_history": {
-          "price": 65.02,
-          "max_price": 65.12,
-          "mean_price": 65.08,
-          "median_price": 65.07,
+          "price": 70.91,
+          "max_price": 74.46,
+          "mean_price": 72.69,
+          "median_price": 72.69,
           "volume": 2
         },
         "7d_history": {
-          "price": 61,
-          "max_price": 90.63,
-          "mean_price": 69.28,
-          "median_price": 65.79,
-          "volume": 13
+          "price": 62.35,
+          "max_price": 92.59,
+          "mean_price": 75,
+          "median_price": 74.64,
+          "volume": 16
         },
         "30d_history": {
-          "price": 61,
-          "max_price": 109.4,
-          "mean_price": 75.27,
-          "median_price": 75.6,
-          "volume": 43
+          "price": 59.6,
+          "max_price": 95.33,
+          "mean_price": 71.66,
+          "median_price": 69.85,
+          "volume": 52
         },
         "90d_history": {
-          "price": 61,
-          "max_price": 219.17,
-          "mean_price": 86.86,
-          "median_price": 87.12,
-          "volume": 130
+          "price": 59.6,
+          "max_price": 214.16,
+          "mean_price": 79.69,
+          "median_price": 77.74,
+          "volume": 139
         }
       },
       "steam": {
-        "updated_at": "2026-11-30T05:55:28.015Z",
-        "collected_at": "2026-11-30T05:55:35.96Z",
-        "ask": 96.29,
-        "ask_volume": 61,
-        "bid": 80.51,
-        "bid_volume": 2203
+        "updated_at": "2026-12-22T20:19:18.972Z",
+        "collected_at": "2026-12-22T20:19:28.748Z",
+        "ask": 98.29,
+        "ask_volume": 53,
+        "bid": 88.52,
+        "bid_volume": 2277
       },
       "c5game": {
-        "updated_at": "2026-11-30T05:55:33.806Z",
-        "collected_at": "2026-11-30T05:55:33.808Z",
-        "ask": 71.35,
-        "ask_volume": 213,
-        "bid": 69.09,
-        "bid_volume": 14
+        "updated_at": "2026-12-22T20:21:10.39Z",
+        "collected_at": "2026-12-22T20:21:14.635Z",
+        "ask": 87.14,
+        "ask_volume": 118,
+        "bid": 79.99,
+        "bid_volume": 22
+      },
+      "csmoney": {
+        "updated_at": "2026-12-22T20:20:54.105Z",
+        "collected_at": "2026-12-22T20:20:54.866Z",
+        "ask": 80.68,
+        "ask_volume": 43,
+        "bid": 72.47
+      },
+      "csmoney_trade": {
+        "updated_at": "2026-12-22T20:20:55.565Z",
+        "collected_at": "2026-12-22T20:20:56.227Z",
+        "ask": 87.41,
+        "ask_volume": 51,
+        "bid": 75.96
       }
     }
   }
