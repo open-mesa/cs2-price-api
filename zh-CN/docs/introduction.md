@@ -6,18 +6,21 @@ cs2.sh 是 Counter-Strike 2 饰品的价格 API：来自每个主要市场的价
 
 cs2.sh 是面向 Counter-Strike 2 饰品市场的价格 API。它提供 Youpin、BUFF、CSFloat、Steam、Skinport、C5Game 和 CS.MONEY 上的价格、实时挂单、价格历史和成交历史。
 
-## 为什么选择 cs2.sh
+<span id="为什么选择-cs2sh" className="scroll-mt-24"></span>
 
-- 全部七个市场上每件饰品的买价（bid）和卖价（ask），约每 5 分钟更新一次
-- Youpin、CSFloat 和 Steam 上的 14 种实时操作：带磨损、图案模板和印花的挂单、求购订单、卖家店铺和搜索
-- 全部七个市场上 `5m`、`30m`、`1h` 和 `1d` 间隔的 OHLC 价格历史，自 2025 年 12 月 24 日起
-- 3 年以上的小时级和日级买/卖价、成交量和饰品供应量
-- 来自真实成交的成交历史：Steam 自 2013 年起，CSFloat 自 2022 年起，BUFF 自 2024 年起，Youpin 自 2025 年起
-- CSFloat 单笔成交，附带磨损、图案模板和印花，自 2026 年 11 月 1 日起覆盖约 99%
+## 什么是 cs2.sh？
+
+cs2.sh 为开发者、交易者、网站和交易市场提供最好的市场数据，累计服务超过 10 万名终端用户。
+
+- 7 个市场的买价（bid）和卖价（ask），约每 5 分钟更新一次
+- Youpin、CSFloat 和 Steam 的实时数据，涵盖出售挂单、求购订单、卖家店铺和搜索。
+- 自 2025 年 12 月起，提供 `5m`、`30m`、`1h` 和 `1d` 间隔的 OHLC 价格历史
+- 3 年以上的小时级和日级价格、成交量和饰品供应量
+- 成交历史最早可追溯至 2013 年（Steam）、2022 年（CSFloat）、2024 年（BUFF）和 2025 年（Youpin）
+- 自 2026 年 11 月起，覆盖约 99% 的 CSFloat 单笔成交，附带磨损、图案模板和印花
 - Doppler 与 Gamma Doppler 各相位、Case Hardened 各等级单独定价
-- 按磨损和渐变区间划分的 BUFF 价格、完整深度的 Steam 订单簿和 CSFloat 求购订单，均有历史数据
+- BUFF 分磨损和渐变区间的价格、Steam 完整深度订单簿和 CSFloat 求购订单，均提供当前和历史数据
 - 饰品流动性，以及涵盖约 50,000 件 CS2 饰品的 schema
-- Steam 社区市场汇率，覆盖全部 39 种 Steam 货币，历史数据自 2026 年 12 月 19 日起
 - 每个套餐都不限请求量
 
 [数据覆盖范围](data-coverage.md)列出每个市场的端点、刷新频率和起始日期。

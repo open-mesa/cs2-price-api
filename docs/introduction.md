@@ -6,18 +6,21 @@ cs2.sh is a price API for Counter-Strike 2 skins: prices, live listings, sales, 
 
 cs2.sh is a price API for the Counter-Strike 2 skin market. It serves prices, live listings, price history, and sale history across Youpin, BUFF, CSFloat, Steam, Skinport, C5Game, and CS.MONEY.
 
-## Why cs2.sh
+<span id="why-cs2sh" className="scroll-mt-24"></span>
 
-- Bid and ask prices for every item on all seven marketplaces, updated every ~5 minutes
-- 14 real-time live operations on Youpin, CSFloat, and Steam: listings with float, paint seed, and stickers, buy orders, seller stores, and search
-- OHLC price history at `5m`, `30m`, `1h`, and `1d` intervals on all seven marketplaces, since December 24, 2025
-- 3+ years of hourly and daily bid and ask prices, sale volume, and item supply
-- Sale history from real sales: Steam since 2013, CSFloat since 2022, BUFF since 2024, and Youpin since 2025
-- Individual CSFloat sales with float, paint seed, and stickers, at ~99% coverage since November 1, 2026
-- Separate prices for Doppler and Gamma Doppler phases and Case Hardened tiers
-- BUFF prices by float and fade range, full-depth Steam orderbooks, and CSFloat buy orders, each with history
+## What is cs2.sh?
+
+cs2.sh provides the best market data to developers, traders, websites, and marketplaces, collectively serving 100,000+ end users.
+
+- Bid and ask prices across 7 marketplaces, updated every ~5 minutes
+- Live data from Youpin, CSFloat, and Steam across sell listings, buy orders, seller stores, and search.
+- OHLC price history at `5m`, `30m`, `1h`, and `1d` intervals since December 2025
+- 3+ years of hourly and daily prices, sale volume, and item supply
+- Sale history dating back to 2013 on Steam, 2022 on CSFloat, 2024 on BUFF, and 2025 on Youpin
+- ~99% of individual CSFloat sales since November 2026, including float, paint seed, and stickers
+- Separate pricing for Doppler and Gamma Doppler phases and Case Hardened tiers
+- Current and historical BUFF float and fade prices, full-depth Steam orderbooks, and CSFloat buy orders
 - Item liquidity and a schema of ~50,000 CS2 items
-- Steam Community Market exchange rates for all 39 Steam currencies, with history since December 19, 2026
 - Unlimited requests on every plan
 
 [Data Coverage](data-coverage.md) has each marketplace's endpoints, refresh rates, and start dates.
