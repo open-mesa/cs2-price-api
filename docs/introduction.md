@@ -31,7 +31,7 @@ In short, cs2.sh is built with care and a focus on quality. If that's something 
 
 ## Try now
 
-If you'd like to try out the API, you can get a free 24-hour demo key by signing up and opening a demo key ticket in our [Discord](https://discord.gg/5AJemzwBtq) with the account ID from your [dashboard](https://cs2.sh/dashboard). It can call every endpoint, within its [limits](pricing.md#demo-key). We also have a live interactive API demo for all endpoints, which you can view [here](https://cs2.sh/demo).
+If you'd like to try out the API, you can get a free 24-hour demo key by signing up and opening a demo key ticket in our [Discord](https://discord.gg/5AJemzwBtq) with the account ID from your [dashboard](https://cs2.sh/dashboard). It can call every endpoint, within its [limits](pricing.md#demo-key). We also have a [live interactive API demo](https://cs2.sh/demo) for all endpoints.
 
 **Free 24-hour `demo` key**
 

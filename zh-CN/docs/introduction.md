@@ -31,7 +31,7 @@ cs2.sh 的目标是提供最好的价格数据，并让它易于用来构建，�
 
 ## 立即试用
 
-如果你想试用 API，可以在注册后到我们的 [Discord](https://discord.gg/5AJemzwBtq) 开启 demo key 工单，并输入你的[仪表盘](https://cs2.sh/zh-cn/dashboard)上的账户 ID，获得一个免费的 24 小时演示密钥。它可以调用所有端点，但有[限额](pricing.md#演示密钥)。我们还提供覆盖所有端点的实时交互式 API 演示，可以在[这里](https://cs2.sh/zh-cn/demo)查看。
+如果你想试用 API，可以在注册后到我们的 [Discord](https://discord.gg/5AJemzwBtq) 开启 demo key 工单，并输入你的[仪表盘](https://cs2.sh/zh-cn/dashboard)上的账户 ID，获得一个免费的 24 小时演示密钥。它可以调用所有端点，但有[限额](pricing.md#演示密钥)。我们还提供覆盖所有端点的[实时交互式 API 演示](https://cs2.sh/zh-cn/demo)。
 
 **免费 24 小时 `demo` 密钥**
 
